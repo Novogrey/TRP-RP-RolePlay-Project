@@ -16,6 +16,8 @@
     statusProfile: null,
     vehicleDatabase: { sections: [], vehicles: [] },
     vehicleSectionFilter: '',
+    selectedVehicleIds: new Set(),
+    savingVehicles: false,
     decisionScores: null,
     decisionAutomaticScores: null
   };
@@ -31,6 +33,9 @@
       vehicleDatabaseText: 'Разделы и записи синхронизируются с Google Sheets.', importCurrent: 'Импортировать текущий список',
       addVehicle: 'Добавить транспорт', sections: 'Категории и разделы', filterSection: 'Фильтр по категории или разделу', allSections: 'Все категории и разделы',
       vehicleCount: 'Показано: {shown} из {total}', noVehiclesInSection: 'В выбранном разделе нет записей.',
+      bulkSelectAll: 'Выбрать все троллейбусы', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
+      bulkCount: 'Выбрано {selected} из {total}', bulkSelectVehicle: 'Выбрать троллейбус {number}',
+      bulkConfirm: 'Установить статус «{status}» для выбранных троллейбусов ({count})?',
       cancel: 'Отмена', confirm: 'Подтвердить', save: 'Сохранить',
       vehicleRecord: 'Запись автотранспорта', addVehicleRecord: 'Регистрация транспорта', editVehicleRecord: 'Редактирование транспорта',
       sectionRecord: 'Категория или раздел списка', section: 'Раздел', sortOrder: 'Порядок',
@@ -54,6 +59,7 @@
       acceptanceDetails: 'Дополнительная информация', rejectionReason: 'Причина отклонения',
       decisionSaved: 'Решение сохранено. Заявление удалено из открытого списка.', statusSaved: 'Статус опубликован.',
       vehicleSaved: 'Изменения сохранены в Google Sheets.', importConfirm: 'Заменить базу в Google Sheets данными текущей страницы списка автотранспорта?',
+      vehicleSavePending: 'Дождитесь завершения текущего сохранения.',
       importDone: 'Текущий список импортирован.', deleteConfirm: 'Удалить эту запись?', edit: 'Изменить', delete: 'Удалить',
       selectModel: 'Выберите модель', selectStatus: 'Выберите статус', selectLivery: 'Выберите окраску',
       liveriesUnavailable: 'Для этой модели окраски недоступны.', duplicateBoard: 'Этот бортовой номер уже используется.',
@@ -88,6 +94,9 @@
       vehicleDatabaseText: 'Sections and records are synchronized with Google Sheets.', importCurrent: 'Import current list',
       addVehicle: 'Add vehicle', sections: 'Categories and sections', filterSection: 'Filter by category or section', allSections: 'All categories and sections',
       vehicleCount: 'Showing {shown} of {total}', noVehiclesInSection: 'There are no records in the selected section.',
+      bulkSelectAll: 'Select all trolleybuses', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
+      bulkCount: '{selected} of {total} selected', bulkSelectVehicle: 'Select trolleybus {number}',
+      bulkConfirm: 'Set the status of the selected trolleybuses ({count}) to “{status}”?',
       cancel: 'Cancel', confirm: 'Confirm', save: 'Save',
       vehicleRecord: 'Vehicle record', addVehicleRecord: 'Register vehicle', editVehicleRecord: 'Edit vehicle',
       sectionRecord: 'List category or section', section: 'Section', sortOrder: 'Order',
@@ -111,6 +120,7 @@
       acceptanceDetails: 'Additional information', rejectionReason: 'Rejection reason',
       decisionSaved: 'The decision was saved. The application was removed from the open list.', statusSaved: 'Status published.',
       vehicleSaved: 'Changes saved to Google Sheets.', importConfirm: 'Replace the Google Sheets database with the current vehicle-list page data?',
+      vehicleSavePending: 'Wait for the current save to finish.',
       importDone: 'The current list was imported.', deleteConfirm: 'Delete this record?', edit: 'Edit', delete: 'Delete',
       selectModel: 'Select a model', selectStatus: 'Select a status', selectLivery: 'Select a livery',
       liveriesUnavailable: 'No liveries are available for this model.', duplicateBoard: 'This fleet number is already in use.',
@@ -948,6 +958,13 @@
     const sections = [...state.vehicleDatabase.sections];
     const orderedSections = orderedVehicleSections(sections);
     const childParentIds = new Set(sections.map(section => section.parentId).filter(Boolean));
+    const trolleybusIds = new Set(getTrolleybusIds());
+    for (const id of state.selectedVehicleIds) {
+      if (!trolleybusIds.has(id)) state.selectedVehicleIds.delete(id);
+    }
+    const bulkStatus = byId('vehicle-bulk-status');
+    populateVehicleSelect(bulkStatus, vehicleStatuses, bulkStatus.value, t('selectStatus'), vehicleStatusLabel);
+    updateVehicleBulkControls();
     if (state.vehicleSectionFilter && !sections.some(section => section.id === state.vehicleSectionFilter)) {
       state.vehicleSectionFilter = '';
     }
@@ -1026,18 +1043,76 @@
       title.textContent = `${vehicle.boardNumber} · ${vehicle.model}`;
       const meta = document.createElement('p');
       meta.className = 'admin-item-meta';
-      meta.textContent = `${sectionMap.get(vehicle.sectionId) || vehicle.sectionId} · ${vehicle.status}`;
+      meta.textContent = `${sectionMap.get(vehicle.sectionId) || vehicle.sectionId} · ${vehicleStatusLabel(vehicle.status)}`;
       info.append(title, meta);
+      const identity = document.createElement('div');
+      identity.className = 'admin-vehicle-identity';
+      if (trolleybusIds.has(vehicle.id)) {
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'admin-vehicle-checkbox';
+        checkbox.value = vehicle.id;
+        checkbox.checked = state.selectedVehicleIds.has(vehicle.id);
+        checkbox.disabled = state.savingVehicles;
+        checkbox.setAttribute('aria-label', t('bulkSelectVehicle').replace('{number}', vehicle.boardNumber));
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) state.selectedVehicleIds.add(vehicle.id);
+          else state.selectedVehicleIds.delete(vehicle.id);
+          updateVehicleBulkControls();
+        });
+        identity.append(checkbox);
+      }
+      identity.append(info);
       const actions = document.createElement('div');
       actions.className = 'admin-item-actions';
       actions.append(
         button(t('edit'), 'admin-secondary-button', () => openVehicle(vehicle)),
         button(t('delete'), 'admin-danger-button', () => deleteVehicle(vehicle))
       );
-      head.append(info, actions);
+      head.append(identity, actions);
       row.append(head);
       vehicleList.append(row);
     });
+  }
+
+  function getTrolleybusIds() {
+    return state.vehicleDatabase.vehicles
+      .filter(vehicle => window.TrpVehicleCatalog?.isTrolleybus(vehicle.model))
+      .map(vehicle => vehicle.id);
+  }
+
+  function updateVehicleBulkControls() {
+    const total = getTrolleybusIds().length;
+    const selected = state.selectedVehicleIds.size;
+    const pending = state.savingVehicles;
+    const selectAll = byId('vehicle-bulk-select-all');
+    const status = byId('vehicle-bulk-status');
+    byId('vehicle-bulk-form').hidden = total === 0;
+    selectAll.textContent = t(selected === total ? 'bulkClear' : 'bulkSelectAll');
+    selectAll.disabled = pending;
+    status.disabled = pending;
+    byId('vehicle-bulk-apply').disabled = pending || !selected || !status.value;
+    byId('vehicle-bulk-count').textContent = t('bulkCount').replace('{selected}', selected).replace('{total}', total);
+    byId('vehicle-list').querySelectorAll('.admin-vehicle-checkbox').forEach(checkbox => {
+      checkbox.checked = state.selectedVehicleIds.has(checkbox.value);
+      checkbox.disabled = pending;
+    });
+  }
+
+  async function saveSelectedVehicleStatuses() {
+    const status = byId('vehicle-bulk-status').value;
+    const vehicleIds = [...state.selectedVehicleIds];
+    if (state.savingVehicles || !vehicleIds.length || !vehicleStatuses.includes(status)) return;
+    if (!confirm(t('bulkConfirm').replace('{count}', vehicleIds.length).replace('{status}', vehicleStatusLabel(status)))) return;
+    setNotice('vehicle-notice', '', '');
+    try {
+      await saveVehicleOperation({ action: 'bulkVehicleStatus', vehicleIds, status });
+      state.selectedVehicleIds.clear();
+      byId('vehicle-bulk-status').value = '';
+      updateVehicleBulkControls();
+    } catch (error) {
+      setNotice('vehicle-notice', error.message, 'error');
+    }
   }
 
   async function loadVehicles() {
@@ -1053,10 +1128,18 @@
   }
 
   async function saveVehicleOperation(operation, successMessage = t('vehicleSaved')) {
-    const result = await post(payload('vehicle-admin-save', { operation }));
-    state.vehicleDatabase = result.database;
-    renderVehicles();
-    setNotice('vehicle-notice', successMessage, 'success');
+    if (state.savingVehicles) throw new Error(t('vehicleSavePending'));
+    state.savingVehicles = true;
+    updateVehicleBulkControls();
+    try {
+      const result = await post(payload('vehicle-admin-save', { operation }));
+      state.vehicleDatabase = result.database;
+      renderVehicles();
+      setNotice('vehicle-notice', successMessage, 'success');
+    } finally {
+      state.savingVehicles = false;
+      updateVehicleBulkControls();
+    }
   }
 
   function openSection(section = null) {
@@ -1149,6 +1232,10 @@
     select.value = selected || '';
   }
 
+  function vehicleStatusLabel(value) {
+    return state.language === 'en' ? vehicleStatusCopy[value] || value : value;
+  }
+
   function populateVehicleChoices(vehicle = null) {
     const catalogModels = window.TrpVehicleCatalog?.getModels?.() || [];
     populateVehicleSelect(
@@ -1162,7 +1249,7 @@
       uniqueVehicleValues('status', [...vehicleStatuses, ...(vehicle?.status ? [vehicle.status] : [])]),
       vehicle?.status || '',
       t('selectStatus'),
-      value => state.language === 'en' ? vehicleStatusCopy[value] || value : value
+      vehicleStatusLabel
     );
     populateLiveryChoices(vehicle?.livery || '', true);
   }
@@ -1461,6 +1548,16 @@
     byId('vehicle-section-filter').addEventListener('change', event => {
       state.vehicleSectionFilter = event.currentTarget.value;
       renderVehicles();
+    });
+    byId('vehicle-bulk-select-all').addEventListener('click', () => {
+      const ids = getTrolleybusIds();
+      state.selectedVehicleIds = new Set(state.selectedVehicleIds.size === ids.length ? [] : ids);
+      updateVehicleBulkControls();
+    });
+    byId('vehicle-bulk-status').addEventListener('change', updateVehicleBulkControls);
+    byId('vehicle-bulk-form').addEventListener('submit', event => {
+      event.preventDefault();
+      saveSelectedVehicleStatuses();
     });
     byId('add-vehicle-photo').addEventListener('click', () => addPhoto());
     byId('vehicle-model').addEventListener('change', () => populateLiveryChoices());

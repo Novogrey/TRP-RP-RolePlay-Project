@@ -108,6 +108,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .admin-status-badge { padding: 8px 11px; border: 1px solid currentColor; font-weight: 800; }
 .admin-status-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
 .admin-vehicle-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 16px; padding: 14px; border: 1px solid var(--admin-border); background: var(--admin-surface); }
+.admin-vehicle-bulk[hidden], #vehicle-notice:empty { display: none; }
+.admin-vehicle-bulk .admin-actions { align-items: center; }
+.admin-vehicle-bulk .admin-field { flex: 1; }
+.admin-vehicle-identity { display: flex; align-items: flex-start; gap: 12px; }
+.admin-vehicle-checkbox { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--admin-primary); }
 .admin-section-filter { width: min(360px, 100%); }
 .admin-vehicle-count { color: var(--admin-muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .admin-vehicle-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; }

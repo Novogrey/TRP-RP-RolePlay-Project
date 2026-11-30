@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/site-core.css?v=20260817a" />
   
-  <link rel="stylesheet" href="../css/admin-portal.css?v=20260815a">
+  <link rel="stylesheet" href="../css/admin-portal.css?v=20261129a">
   <script src="../scripts/site-core.js?v=20260817c" defer></script>
   
   <script src="../scripts/training-applications-config.js?v=20260815d" defer></script>
-  <script src="../scripts/vehicle-catalog.js?v=20260809e" defer></script>
-  <script src="../scripts/admin-portal.js?v=20260815a" defer></script>
+  <script src="../scripts/vehicle-catalog.js?v=20261129a" defer></script>
+  <script src="../scripts/admin-portal.js?v=20261129a" defer></script>
   <script src="../scripts/admin-announcements.js?v=20260809a" defer></script>
 
 </head>
@@ -136,6 +136,18 @@
           </label>
           <span class="admin-vehicle-count" id="vehicle-count" aria-live="polite"></span>
         </div>
+        <form class="admin-vehicle-toolbar admin-vehicle-bulk" id="vehicle-bulk-form" hidden>
+          <div class="admin-actions">
+            <button type="button" class="admin-secondary-button" id="vehicle-bulk-select-all">Выбрать все троллейбусы</button>
+            <span class="admin-vehicle-count" id="vehicle-bulk-count" aria-live="polite"></span>
+          </div>
+          <label class="admin-field">
+            <span data-copy="newStatus">Новый статус</span>
+            <select id="vehicle-bulk-status" required></select>
+          </label>
+          <button type="submit" class="admin-primary-button" id="vehicle-bulk-apply" data-copy="bulkApply" disabled>Применить к выбранным</button>
+        </form>
+        <p class="admin-notice" id="vehicle-notice" role="status"></p>
         <div class="admin-vehicle-layout">
           <aside class="admin-sections">
             <div class="admin-subheading"><h3 data-copy="sections">Категории и разделы</h3><button type="button" class="admin-icon-button" id="new-section" title="Добавить">+</button></div>
@@ -143,7 +155,6 @@
           </aside>
           <div class="admin-list" id="vehicle-list"></div>
         </div>
-        <p class="admin-notice" id="vehicle-notice" role="status"></p>
       </section>
     </section>
   </main>

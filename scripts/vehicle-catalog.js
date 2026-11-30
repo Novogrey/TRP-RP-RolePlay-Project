@@ -16,6 +16,7 @@
     'ZiU-682 (ZiU-9) Service vehicle',
     '(TrP Classic port) Tatra T6B5 (T3M)',
     '(TrP Classic port) Tatra T6B5 (T3M) EMU',
+    '(TrP Classic port) TrolZa-5265 Megapolis',
     'Boat',
     'VAZ-2109 Sputnik',
     '(NonRP) Tow Scooter',
@@ -48,6 +49,19 @@
       'Service1', 'Service2', 'Service3', ...slots
     ])
   });
+  const classicVehiclesWithBoards = new Set([
+    '(TrP Classic port) Tatra T6B5 (T3M)',
+    '(TrP Classic port) Tatra T6B5 (T3M) EMU',
+    '(TrP Classic port) TrolZa-5265 Megapolis'
+  ]);
+
+  function supportsElectronicBoards(model) {
+    return Object.hasOwn(liveries, model) || classicVehiclesWithBoards.has(model);
+  }
+
+  function isTrolleybus(model) {
+    return /троллейбус|trolleybus|зиу|ziu|тролза|trolza|мегаполис|megapolis|бтз|btz/i.test(String(model || ''));
+  }
 
   function editorModel(model) {
     const value = String(model || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
@@ -67,5 +81,5 @@
     return [...models];
   }
 
-  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels });
+  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels, isTrolleybus, supportsElectronicBoards });
 }));

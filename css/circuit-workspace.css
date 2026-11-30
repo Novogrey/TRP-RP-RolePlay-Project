@@ -1,0 +1,342 @@
+body.editor-page.circuit-page #generator {
+  min-height: 0 !important;
+  padding-bottom: 28px !important;
+}
+
+body.circuit-page #generator .generator-container {
+  width: min(100%, 1390px) !important;
+  max-width: none;
+}
+
+body.circuit-page .form-wrapper iframe.circuit-frame--local {
+  height: var(--circuit-frame-height, 768px) !important;
+  min-height: 0 !important;
+  border-radius: 12px;
+  background: var(--trp-editor-bg) !important;
+}
+
+body.circuit-workspace {
+  --circuit-panel: #181f29;
+  --circuit-control: #222d3a;
+  --circuit-line: #364558;
+  --circuit-canvas: #111821;
+  --circuit-grid: #2b3849;
+  --circuit-blue: #376da7;
+  --circuit-blue-hover: #437eb9;
+  --circuit-canvas-height: clamp(510px, 49vw, 620px);
+  margin: 0;
+  padding: 0 !important;
+  min-height: 0;
+  background: var(--trp-editor-bg) !important;
+  color-scheme: dark;
+}
+
+body.circuit-workspace > .app-wrap {
+  grid-template-rows: auto auto auto;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0;
+  margin: 0;
+  border-color: var(--circuit-line) !important;
+  border-radius: 12px !important;
+  background: var(--circuit-panel) !important;
+  box-shadow: none !important;
+}
+
+.circuit-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--circuit-line);
+}
+
+body.circuit-workspace .app-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none;
+  color: var(--trp-editor-text) !important;
+  font-size: clamp(21px, 3vw, 29px) !important;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.circuit-file-actions,
+.circuit-edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+body.circuit-workspace .toolbar {
+  position: relative;
+  z-index: 70;
+  justify-content: space-between;
+  gap: 10px 14px !important;
+  padding: 10px 14px !important;
+  border-color: var(--circuit-line) !important;
+  background: var(--circuit-panel) !important;
+}
+
+body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn),
+.circuit-palette > summary,
+body.circuit-workspace :is(#sim-start-inp, #sim-speed-sel, #zoom-bar button) {
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  border: 1px solid var(--circuit-line) !important;
+  border-radius: 6px !important;
+  background: var(--circuit-control) !important;
+  color: var(--trp-editor-text) !important;
+  box-shadow: none !important;
+  font: 600 13px/1.2 system-ui, sans-serif !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button):hover,
+.circuit-palette > summary:hover {
+  border-color: var(--circuit-blue-hover) !important;
+  background: color-mix(in srgb, var(--circuit-control) 80%, var(--circuit-blue)) !important;
+  filter: none;
+}
+
+body.circuit-workspace :is(.mode-btn.active, #sim-play-btn),
+.circuit-palette[open] > summary {
+  border-color: var(--circuit-blue) !important;
+  background: var(--circuit-blue) !important;
+  color: #fff !important;
+}
+
+body.circuit-workspace .btn-clear {
+  color: #edb6b9 !important;
+}
+
+.circuit-palette > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.circuit-palette > summary::-webkit-details-marker {
+  display: none;
+}
+
+.circuit-palette > summary span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.circuit-palette-menu,
+body.circuit-workspace #props-panel {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 3px);
+  inset-inline-start: 14px;
+  max-height: min(430px, 58vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--circuit-line) !important;
+  border-radius: 9px !important;
+  background: var(--circuit-panel) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .36);
+}
+
+.circuit-palette-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 13px 16px;
+  width: min(562px, calc(100% - 28px));
+  padding: 14px;
+}
+
+.circuit-palette[open] :is(.circuit-palette-menu, #props-panel) {
+  animation: circuit-palette-open 150ms ease-out both;
+}
+
+@keyframes circuit-palette-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.circuit-palette-group {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.circuit-palette-label {
+  color: var(--trp-editor-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+body.circuit-workspace .tb-group {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+body.circuit-workspace #sim-bar {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+}
+
+.circuit-sim-time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--trp-editor-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.circuit-workspace #sim-start-inp {
+  width: 64px;
+  text-align: center;
+}
+
+body.circuit-workspace #sim-speed-sel {
+  width: auto;
+}
+
+.circuit-workspace :is(#sim-clock, #zoom-lbl) {
+  min-width: 45px;
+  color: var(--trp-editor-text);
+  font: 600 13px/1.2 Consolas, monospace;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+body.circuit-workspace .main-area {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) !important;
+  height: auto;
+  min-height: 0 !important;
+  background: var(--circuit-panel) !important;
+}
+
+body.circuit-workspace #canvas-wrap {
+  height: var(--circuit-canvas-height) !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: var(--circuit-canvas) !important;
+}
+
+body.circuit-workspace #canvas {
+  background-color: var(--circuit-canvas) !important;
+  background-image: radial-gradient(circle, var(--circuit-grid) 1px, transparent 1px) !important;
+  background-size: 20px 20px;
+}
+
+body.circuit-workspace #props-panel {
+  width: min(330px, calc(100% - 28px)) !important;
+  min-height: 0;
+  padding: 14px !important;
+  scrollbar-color: var(--circuit-line) transparent;
+}
+
+body.circuit-workspace :is(#props-content, #conn-hint) {
+  font-size: 12px !important;
+}
+
+body.circuit-workspace #conn-hint {
+  position: absolute;
+  top: 11px;
+  inset-inline-end: 11px;
+  z-index: 61;
+  max-width: calc(100% - 22px);
+  padding: 8px 11px;
+  border-color: var(--circuit-line);
+  background: var(--circuit-panel);
+}
+
+body.circuit-workspace #zoom-bar {
+  gap: 5px;
+  padding: 5px;
+  border-color: var(--circuit-line);
+  background: var(--circuit-panel) !important;
+}
+
+body.circuit-workspace #zoom-bar button {
+  min-width: 33px;
+  padding: 5px !important;
+}
+
+body.circuit-workspace #sel-bar {
+  width: max-content;
+  max-width: calc(100% - 20px);
+  white-space: normal;
+  text-align: center;
+}
+
+body.circuit-workspace .gate-body,
+body.circuit-workspace .modal-box {
+  background: var(--circuit-panel) !important;
+}
+
+body.circuit-workspace .modal-title {
+  background: none;
+  color: var(--trp-editor-text);
+}
+
+.circuit-workspace :is(button, summary, #sim-start-inp, #sim-speed-sel):focus-visible {
+  outline: 2px solid var(--circuit-blue-hover);
+  outline-offset: 2px;
+}
+
+@media (max-width: 740px) {
+  body.circuit-workspace {
+    --circuit-canvas-height: clamp(368px, 95vw, 520px);
+  }
+
+  .circuit-heading {
+    padding: 12px;
+  }
+
+  body.circuit-workspace .toolbar {
+    padding: 9px 10px !important;
+  }
+
+  .circuit-palette-menu,
+  body.circuit-workspace #props-panel {
+    inset-inline-start: 8px;
+  }
+
+  .circuit-palette-menu {
+    width: min(100% - 16px, 525px);
+  }
+
+  body.circuit-workspace #props-panel {
+    width: min(100% - 16px, 330px) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .circuit-palette-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button),
+  .circuit-palette > summary,
+  body.circuit-workspace :is(#sim-start-inp, #sim-speed-sel) {
+    min-height: 44px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.circuit-workspace * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
