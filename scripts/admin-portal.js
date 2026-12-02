@@ -33,9 +33,9 @@
       vehicleDatabaseText: 'Разделы и записи синхронизируются с Google Sheets.', importCurrent: 'Импортировать текущий список',
       addVehicle: 'Добавить транспорт', sections: 'Категории и разделы', filterSection: 'Фильтр по категории или разделу', allSections: 'Все категории и разделы',
       vehicleCount: 'Показано: {shown} из {total}', noVehiclesInSection: 'В выбранном разделе нет записей.',
-      bulkSelectAll: 'Выбрать все троллейбусы', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
-      bulkCount: 'Выбрано {selected} из {total}', bulkSelectVehicle: 'Выбрать троллейбус {number}',
-      bulkConfirm: 'Установить статус «{status}» для выбранных троллейбусов ({count})?',
+      bulkSelectAll: 'Выбрать весь транспорт', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
+      bulkCount: 'Выбрано {selected} из {total}', bulkSelectVehicle: 'Выбрать транспорт {number}',
+      bulkConfirm: 'Установить статус «{status}» для выбранного транспорта ({count})?',
       manageVehicleStatuses: 'Статусы транспорта', createVehicleStatus: 'Создать новый статус', close: 'Закрыть',
       vehicleStatusColor: 'Цвет', vehicleStatusPreview: 'Пример статуса',
       removeVehicleStatus: 'Удалить статус', replacementVehicleStatus: 'Статус на замену',
@@ -102,9 +102,9 @@
       vehicleDatabaseText: 'Sections and records are synchronized with Google Sheets.', importCurrent: 'Import current list',
       addVehicle: 'Add vehicle', sections: 'Categories and sections', filterSection: 'Filter by category or section', allSections: 'All categories and sections',
       vehicleCount: 'Showing {shown} of {total}', noVehiclesInSection: 'There are no records in the selected section.',
-      bulkSelectAll: 'Select all trolleybuses', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
-      bulkCount: '{selected} of {total} selected', bulkSelectVehicle: 'Select trolleybus {number}',
-      bulkConfirm: 'Set the status of the selected trolleybuses ({count}) to “{status}”?',
+      bulkSelectAll: 'Select all vehicles', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
+      bulkCount: '{selected} of {total} selected', bulkSelectVehicle: 'Select vehicle {number}',
+      bulkConfirm: 'Set the status of the selected vehicles ({count}) to “{status}”?',
       manageVehicleStatuses: 'Vehicle statuses', createVehicleStatus: 'Create a new status', close: 'Close',
       vehicleStatusColor: 'Color', vehicleStatusPreview: 'Status preview',
       removeVehicleStatus: 'Delete status', replacementVehicleStatus: 'Replacement status',
@@ -974,9 +974,9 @@
     const sections = [...state.vehicleDatabase.sections];
     const orderedSections = orderedVehicleSections(sections);
     const childParentIds = new Set(sections.map(section => section.parentId).filter(Boolean));
-    const trolleybusIds = new Set(getTrolleybusIds());
+    const vehicleIds = new Set(getVehicleIds());
     for (const id of state.selectedVehicleIds) {
-      if (!trolleybusIds.has(id)) state.selectedVehicleIds.delete(id);
+      if (!vehicleIds.has(id)) state.selectedVehicleIds.delete(id);
     }
     const bulkStatus = byId('vehicle-bulk-status');
     populateVehicleSelect(bulkStatus, vehicleStatusValues(), bulkStatus.value, t('selectStatus'), vehicleStatusLabel);
@@ -1063,22 +1063,19 @@
       info.append(title, meta);
       const identity = document.createElement('div');
       identity.className = 'admin-vehicle-identity';
-      if (trolleybusIds.has(vehicle.id)) {
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.className = 'admin-vehicle-checkbox';
-        checkbox.value = vehicle.id;
-        checkbox.checked = state.selectedVehicleIds.has(vehicle.id);
-        checkbox.disabled = state.savingVehicles;
-        checkbox.setAttribute('aria-label', t('bulkSelectVehicle').replace('{number}', vehicle.boardNumber));
-        checkbox.addEventListener('change', () => {
-          if (checkbox.checked) state.selectedVehicleIds.add(vehicle.id);
-          else state.selectedVehicleIds.delete(vehicle.id);
-          updateVehicleBulkControls();
-        });
-        identity.append(checkbox);
-      }
-      identity.append(info);
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'admin-vehicle-checkbox';
+      checkbox.value = vehicle.id;
+      checkbox.checked = state.selectedVehicleIds.has(vehicle.id);
+      checkbox.disabled = state.savingVehicles;
+      checkbox.setAttribute('aria-label', t('bulkSelectVehicle').replace('{number}', vehicle.boardNumber));
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) state.selectedVehicleIds.add(vehicle.id);
+        else state.selectedVehicleIds.delete(vehicle.id);
+        updateVehicleBulkControls();
+      });
+      identity.append(checkbox, info);
       const actions = document.createElement('div');
       actions.className = 'admin-item-actions';
       actions.append(
@@ -1091,14 +1088,12 @@
     });
   }
 
-  function getTrolleybusIds() {
-    return state.vehicleDatabase.vehicles
-      .filter(vehicle => window.TrpVehicleCatalog?.isTrolleybus(vehicle.model))
-      .map(vehicle => vehicle.id);
+  function getVehicleIds() {
+    return state.vehicleDatabase.vehicles.map(vehicle => vehicle.id);
   }
 
   function updateVehicleBulkControls() {
-    const total = getTrolleybusIds().length;
+    const total = state.vehicleDatabase.vehicles.length;
     const selected = state.selectedVehicleIds.size;
     const pending = state.savingVehicles;
     const selectAll = byId('vehicle-bulk-select-all');
@@ -1663,7 +1658,7 @@
       renderVehicles();
     });
     byId('vehicle-bulk-select-all').addEventListener('click', () => {
-      const ids = getTrolleybusIds();
+      const ids = getVehicleIds();
       state.selectedVehicleIds = new Set(state.selectedVehicleIds.size === ids.length ? [] : ids);
       updateVehicleBulkControls();
     });

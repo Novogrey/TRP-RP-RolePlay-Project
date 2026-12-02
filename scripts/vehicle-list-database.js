@@ -3,9 +3,15 @@
 
   const api = String(window.TRP_APPLICATIONS_API_URL || '').trim();
   const registrationPath = '../../forms/applications/registration_&_replacement/';
+  const snapshotKey = 'trp-rp-vehicle-list-v1:' + api;
+  const snapshotMaxAge = 5 * 60 * 1000;
+  const refreshDelay = 5000;
   const collapsedGroupsKey = 'trp-rp-vehicle-list-collapsed';
   const collapsedGroups = loadCollapsedGroups();
   let collapseControlId = 0;
+  let renderedContainer = null;
+  let requestPending = false;
+  let refreshTimer = 0;
   let statusCatalog = new Map();
   const statusCopy = Object.freeze({
     'Эксплуатируется': 'In service',
@@ -313,6 +319,7 @@
   function render(database) {
     const target = container();
     if (!target) return;
+    renderedContainer = target;
     const sections = Array.isArray(database?.sections) ? database.sections : [];
     const vehicles = Array.isArray(database?.vehicles) ? database.vehicles : [];
     statusCatalog = new Map((Array.isArray(database.statuses) ? database.statuses : []).map(status => [status.id, status]));
@@ -373,19 +380,66 @@
     scheduleLocalizedStatusUi();
   }
 
-  async function load() {
-    showState('loading', text().loading);
+  function isVehicleDatabase(database) {
+    return database?.ok && Array.isArray(database.sections) && Array.isArray(database.vehicles);
+  }
+
+  function restoreSnapshot() {
     try {
+      const snapshot = JSON.parse(localStorage.getItem(snapshotKey) || 'null');
+      if (snapshot && Date.now() - snapshot.savedAt < snapshotMaxAge && isVehicleDatabase(snapshot.database)) {
+        return snapshot.database;
+      }
+    } catch {
+      // Storage is optional.
+    }
+    return null;
+  }
+
+  function persistSnapshot(database) {
+    try {
+      localStorage.setItem(snapshotKey, JSON.stringify({ savedAt: Date.now(), database }));
+    } catch {
+      // Storage is optional.
+    }
+  }
+
+  async function load() {
+    window.clearTimeout(refreshTimer);
+    if (requestPending || document.hidden) return;
+    requestPending = true;
+    if (!window.TRPVehicleDatabase) showState('loading', text().loading);
+    try {
+      const current = window.TRPVehicleDatabase;
       const url = new URL(api);
       url.searchParams.set('action', 'vehicle-list');
-      url.searchParams.set('_', String(Date.now()));
-      const response = await fetch(url, { cache: 'no-store' });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.ok) throw new Error(payload?.error || text().failed);
-      render(payload);
+      url.searchParams.set('format', 'compact');
+      if (current?.revision) url.searchParams.set('since', current.revision);
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+      const payload = await response.json();
+      if (response.ok && payload?.ok && payload.unchanged && current) return;
+      if (!response.ok || !isVehicleDatabase(payload)) throw new Error(payload?.error || text().failed);
+
+      const { result, ...database } = payload;
+      if (current && (database.updatedAt || '') < (current.updatedAt || '')) return;
+      const unchanged = database.revision
+        ? database.revision === current?.revision
+        : JSON.stringify(database) === JSON.stringify(current);
+      if (unchanged) return;
+
+      render(database);
+      persistSnapshot(database);
+      if (document.getElementById('tbusModalOverlay')?.classList.contains('active')) {
+        syncVehicleModal(document.getElementById('modalBoardNumber')?.textContent?.trim());
+      }
     } catch (error) {
-      console.error('Vehicle database load failed:', error);
-      showState('error', text().failed, true);
+      if (!window.TRPVehicleDatabase) {
+        console.error('Vehicle database load failed:', error);
+        showState('error', text().failed, true);
+      }
+    } finally {
+      requestPending = false;
+      if (!document.hidden) refreshTimer = window.setTimeout(load, refreshDelay);
     }
   }
 
@@ -580,7 +634,7 @@
     restoreTimer = window.setTimeout(() => {
       const target = container();
       if (!target || !window.TRPVehicleDatabase) return;
-      if (!target.querySelector('.table-block')) render(window.TRPVehicleDatabase);
+      if (target !== renderedContainer) render(window.TRPVehicleDatabase);
       const overlay = document.getElementById('tbusModalOverlay');
       const activeBoardNumber = overlay?.classList.contains('active')
         ? document.getElementById('modalBoardNumber')?.textContent?.trim()
@@ -592,22 +646,17 @@
 
   window.TrpVehicleStatus = {
     label: localizedStatus,
-    paint: applyStatusColor,
-    refresh(payload) {
-      const current = window.TRPVehicleDatabase;
-      if (!current || !payload?.ok || !Array.isArray(payload.statuses)) return false;
-      if (payload.updatedAt > (current.updatedAt || '')) {
-        render(payload);
-        if (document.getElementById('tbusModalOverlay')?.classList.contains('active')) {
-          syncVehicleModal(document.getElementById('modalBoardNumber')?.textContent?.trim());
-        }
-      }
-      return true;
-    }
+    paint: applyStatusColor
   };
 
   syncPageTitle();
+  const snapshot = restoreSnapshot();
+  if (snapshot) render(snapshot);
   load();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.clearTimeout(refreshTimer);
+    else load();
+  });
   document.addEventListener('click', event => {
     const vehicleLink = event.target.closest('.tbus-link');
     if (vehicleLink) {
@@ -618,8 +667,7 @@
     }
   });
 
-  new MutationObserver(mutations => {
-    if (!window.TRPVehicleDatabase) return;
-    if (mutations.some(mutation => mutation.type === 'childList')) restoreAfterBodyReplacement();
+  new MutationObserver(() => {
+    if (window.TRPVehicleDatabase && container() !== renderedContainer) restoreAfterBodyReplacement();
   }).observe(document.documentElement, { childList: true, subtree: true });
 }());
