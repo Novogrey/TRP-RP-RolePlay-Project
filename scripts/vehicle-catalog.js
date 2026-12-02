@@ -8,7 +8,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const slots = Array.from({ length: 15 }, (_, index) => `Slot_${index + 1}`);
+  const slots = Object.freeze(Array.from({ length: 15 }, (_, index) => `Slot_${index + 1}`));
   const models = Object.freeze([
     'ZiU-682 (ZiU-9)',
     'ZiU-6205 (ZiU-10)',
@@ -19,6 +19,7 @@
     '(TrP Classic port) TrolZa-5265 Megapolis',
     'Boat',
     'VAZ-2109 Sputnik',
+    'Monorail',
     '(NonRP) Tow Scooter',
     '(NonRP) Tow ScooterHeavy',
     '(EmptyBase) Monorail'
@@ -47,7 +48,12 @@
     ]),
     'ZiU-682 (ZiU-9) Service vehicle': Object.freeze([
       'Service1', 'Service2', 'Service3', ...slots
-    ])
+    ]),
+    '(TrP Classic port) Tatra T6B5 (T3M)': slots,
+    '(TrP Classic port) Tatra T6B5 (T3M) EMU': slots,
+    '(TrP Classic port) TrolZa-5265 Megapolis': slots,
+    'VAZ-2109 Sputnik': slots,
+    Monorail: slots
   });
   const classicVehiclesWithBoards = new Set([
     '(TrP Classic port) Tatra T6B5 (T3M)',
@@ -56,7 +62,7 @@
   ]);
 
   function supportsElectronicBoards(model) {
-    return Object.hasOwn(liveries, model) || classicVehiclesWithBoards.has(model);
+    return classicVehiclesWithBoards.has(model) || (models.includes(model) && model.startsWith('ZiU-'));
   }
 
   function isTrolleybus(model) {
@@ -65,6 +71,13 @@
 
   function editorModel(model) {
     const value = String(model || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+    if (/tatra|татра/.test(value)) {
+      return /emu|сме/.test(value) ? '(TrP Classic port) Tatra T6B5 (T3M) EMU' : '(TrP Classic port) Tatra T6B5 (T3M)';
+    }
+    if (/trolza|тролза|5265|megapolis|мегаполис/.test(value)) return '(TrP Classic port) TrolZa-5265 Megapolis';
+    if (/2109|sputnik|спутник/.test(value)) return 'VAZ-2109 Sputnik';
+    if (/empty\s*base/.test(value)) return '(EmptyBase) Monorail';
+    if (/monorail|монорельс/.test(value)) return 'Monorail';
     if (/service|техническ|техпомощ/.test(value)) return 'ZiU-682 (ZiU-9) Service vehicle';
     if (/emu|сме/.test(value)) return 'ZiU-682 (ZiU-9) EMU';
     if (/6205|ziu-?10|зиу-?10/.test(value)) return 'ZiU-6205 (ZiU-10)';

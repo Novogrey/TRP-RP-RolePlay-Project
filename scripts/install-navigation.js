@@ -2,15 +2,9 @@
   'use strict';
 
   const MENU_ID = 'trp-install-menu';
-  const scriptSource = document.currentScript
-    && document.currentScript.getAttribute('src');
-  const SITE_ROOT = scriptSource && /scripts\/install-navigation\.js(?:[?#].*)?$/i.test(scriptSource)
-    ? scriptSource.replace(/scripts\/install-navigation\.js(?:[?#].*)?$/i, '')
-    : './';
-  const INSTALL_PAGE = scriptSource && /scripts\/install-navigation\.js(?:[?#].*)?$/i.test(scriptSource)
-    ? scriptSource.replace(/scripts\/install-navigation\.js(?:[?#].*)?$/i, 'added/')
-    : './added/';
+  const SITE_ROOT = new URL('../', document.currentScript?.src || location.href);
   const WORKER_IDENTIFIER_KEY = 'trp-rp-worker-identifier';
+  const assetLoads = new Map();
 
   function currentLanguage() {
     try {
@@ -30,7 +24,7 @@
 
     const link = document.createElement('a');
     link.className = 'nav-link';
-    link.href = INSTALL_PAGE;
+    link.href = siteUrl('added/');
     if (/\/added\/(?:index\.html)?$/i.test(window.location.pathname)) link.classList.add('active');
     item.append(link);
 
@@ -48,31 +42,7 @@
   }
 
   function siteUrl(path) {
-    return new URL(path, new URL(SITE_ROOT, window.location.href)).href;
-  }
-
-  function repairInternalLinks() {
-    const exactReplacements = new Map([
-      ['dtu-dtd-instructions', 'dtc-instructions'],
-      ['dks-dtd-instructions', 'dfs-instructions'],
-      ['driver-instructions', 'drivers-instructions'],
-      ['offical_documentation', 'official_documentation'],
-      ['other/updates', 'other/website_updates'],
-      ['forms/personnel/dtu', 'forms/personnel/dtc']
-    ]);
-    for (const anchor of document.querySelectorAll('a[href]')) {
-      const raw = String(anchor.getAttribute('href') || '').trim();
-      if (!raw || raw.startsWith('#') || /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(raw)) continue;
-      let normalized = raw.replace(/\\/g, '/').replace(/\s+$/, '');
-      for (const [from, to] of exactReplacements) normalized = normalized.replace(from, to);
-      const routeMatch = normalized.match(/(?:^|\/)((?:documentation\/)?(?:employees|departments)\/[^/?#]+\/?|forms\/(?:applications|personnel|tests|others)\/[^?#]*|events\/?|other\/(?:official_documentation|website_updates)\/?)/i);
-      if (routeMatch) {
-        const target = /^(?:employees|departments)\//i.test(routeMatch[1])
-          ? `documentation/${routeMatch[1]}`
-          : routeMatch[1];
-        anchor.href = siteUrl(target);
-      }
-    }
+    return new URL(path, SITE_ROOT).href;
   }
 
   function bindWorkerIdentifierStorage(root = document) {
@@ -176,16 +146,18 @@
   }
 
   function loadAsset(tagName, attributes) {
-    return new Promise((resolve, reject) => {
-      const selector = attributes.src
-        ? `script[src="${attributes.src}"]`
-        : `link[href="${attributes.href}"]`;
-      const existing = document.querySelector(selector);
-      if (existing) {
-        if (existing.dataset.loaded === 'true' || tagName === 'link') resolve();
-        else existing.addEventListener('load', resolve, { once: true });
-        return;
-      }
+    const urlAttribute = tagName === 'script' ? 'src' : 'href';
+    const url = new URL(attributes[urlAttribute]);
+    const key = url.origin + url.pathname;
+    if (assetLoads.has(key)) return assetLoads.get(key);
+    // The shared navigation starts after the page's deferred scripts.
+    const present = [...document.querySelectorAll(`${tagName}[${urlAttribute}]`)].some(element => {
+      const current = new URL(element[urlAttribute]);
+      return current.origin === url.origin && current.pathname === url.pathname;
+    });
+    if (present) return Promise.resolve();
+
+    const loaded = new Promise((resolve, reject) => {
       const element = document.createElement(tagName);
       Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
       element.addEventListener('load', () => {
@@ -195,6 +167,8 @@
       element.addEventListener('error', reject, { once: true });
       document.head.append(element);
     });
+    assetLoads.set(key, loaded);
+    return loaded;
   }
 
   async function loadPersonnelApplicationPage() {
@@ -246,12 +220,11 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-      await loadAsset('script', { src: siteUrl('scripts/vehicle-list-database.js?v=20260811a') });
+    await loadAsset('script', { src: siteUrl('scripts/vehicle-list-database.js?v=20261202b') });
   }
 
   function boot() {
     createMenu();
-    repairInternalLinks();
     bindWorkerIdentifierStorage();
     createAdministrativeSubmenu();
     injectCurrentWebsiteUpdate();

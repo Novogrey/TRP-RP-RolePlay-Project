@@ -8,6 +8,9 @@ const LG_MODEL_PREVIEWS = new Map([
   ['(TrP Classic port) Tatra T6B5 (T3M) EMU', 'tatra-t6b5-emu.webp'],
   ['(TrP Classic port) TrolZa-5265 Megapolis', 'trolza-5265.webp'],
   ['VAZ-2109 Sputnik', 'vaz-2109.webp'],
+  ['Monorail', 'monorail.webp'],
+  ['(EmptyBase) Monorail', 'monorail-empty-base.webp'],
+  ['Boat', 'boat.webp'],
   ['(NonRP) Tow Scooter', 'tow-scooter.webp'],
   ['(NonRP) Tow ScooterHeavy', 'tow-scooter.webp']
 ]);
