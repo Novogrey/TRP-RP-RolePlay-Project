@@ -178,6 +178,35 @@ h1 {
   background: var(--green);
 }
 
+:root[data-trp-palette] {
+  --bg: var(--trp-scheme-background);
+  --surface: var(--trp-scheme-surface);
+  --surface-strong: var(--trp-scheme-subtle);
+  --border: var(--trp-scheme-border);
+  --text: var(--trp-scheme-text);
+  --muted: var(--trp-scheme-muted);
+  --blue: var(--trp-scheme-accent);
+  --blue-hover: var(--trp-scheme-accent-hover);
+}
+
+[data-trp-palette] .site-header {
+  --text: var(--trp-scheme-on-nav);
+  --muted: var(--trp-scheme-on-nav);
+  --border: var(--trp-scheme-nav-border);
+  background: var(--trp-scheme-navigation);
+}
+
+[data-trp-palette] .hero-backdrop {
+  background:
+    linear-gradient(90deg, var(--bg) 26%, color-mix(in srgb, var(--bg) 70%, transparent)),
+    image-set(url("../images/background.avif") type("image/avif"), url("../images/background.webp") type("image/webp")) center / cover no-repeat;
+}
+
+[data-trp-palette] :is(.eyebrow, .section-label) { color: var(--trp-scheme-accent-ink); }
+[data-trp-palette] :is(.hero-description, .requirement) { color: var(--muted); }
+[data-trp-palette] .button-primary { border-color: var(--blue); color: var(--trp-scheme-on-accent); }
+[data-trp-palette] .button-secondary { background: var(--surface); }
+
 .process-section,
 .security-section,
 footer {

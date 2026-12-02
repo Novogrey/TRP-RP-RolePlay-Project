@@ -72,8 +72,8 @@ body {
   padding: 4px 9px;
   border: 1px solid rgba(75, 156, 255, 0.45);
   border-radius: 4px;
-  background: var(--accent-soft);
-  color: #9bc8ff;
+  background: var(--trp-scheme-accent-soft, var(--accent-soft));
+  color: var(--trp-scheme-accent-ink, #9bc8ff);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -139,7 +139,7 @@ strong {
 
 .legal-footer {
   margin-top: 24px;
-  color: #7f8996;
+  color: var(--trp-scheme-muted, #7f8996);
   font-size: 13px;
   text-align: center;
 }

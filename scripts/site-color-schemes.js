@@ -5,19 +5,22 @@
   const fields = ['background', 'surface', 'text', 'accent', 'navigation'];
   const presets = [
     ['obsidian', 'dark', 'Обсидиан', 'Obsidian', '#08090b', '#15171c', '#f0f1f3', '#a8bfff', '#0b0c10'],
-    ['dark', 'dark', 'Классическая тёмная', 'Classic dark', '#0a0a0a', '#1f1f1f', '#e8e8e8', '#5a9fff', '#1a1a1a'],
+    ['dark', 'dark', 'Классическая тёмная', 'Classic dark', '#0a0a0a', '#1f1f1f', '#d0d0d0', '#5a9fff', '#1a1a1a'],
     ['midnight', 'dark', 'Полночь', 'Midnight', '#101827', '#1d2b42', '#edf4ff', '#93b7ff', '#0d1421'],
     ['pine', 'dark', 'Хвоя', 'Pine', '#101b17', '#1c332a', '#e7f4ec', '#85d8b0', '#0d2019'],
     ['slate', 'medium', 'Сланец', 'Slate', '#4b5668', '#374252', '#f6f8fc', '#a8ceff', '#273142'],
     ['clay', 'medium', 'Глина', 'Clay', '#c4a89e', '#e5cdc3', '#302121', '#8e3846', '#493135'],
     ['sage', 'medium', 'Шалфей', 'Sage', '#a7b0a2', '#d2dbcc', '#25372f', '#275d48', '#34493e'],
-    ['light', 'light', 'Классическая светлая', 'Classic light', '#e8e5e0', '#f7f6f3', '#2a2a2a', '#4a90e2', '#1a1a1a'],
+    ['light', 'light', 'Классическая светлая', 'Classic light', '#e8e5e0', '#dedad4', '#2a2a2a', '#4a90e2', '#1a1a1a'],
     ['paper', 'light', 'Бумага', 'Paper', '#f6efe3', '#fffbf3', '#372a22', '#9c4a28', '#372a22'],
     ['frost', 'light', 'Иней', 'Frost', '#eaf2f8', '#fafcff', '#1b3249', '#1d5da3', '#213b54']
   ].map(([id, group, ru, en, ...values]) => ({
     id, group, ru, en, colors: Object.fromEntries(fields.map((field, index) => [field, values[index]]))
   }));
   const byId = new Map(presets.map(preset => [preset.id, preset]));
+  let appliedColors;
+  let appliedId;
+  let switchFrame;
 
   function normalizeCustom(value, fallbackId) {
     if (!value || typeof value !== 'object') return null;
@@ -73,19 +76,34 @@
     const root = document.documentElement;
     const dark = preferences.theme === 'dark';
     const id = preferences.colorScheme;
-    const usesPalette = id !== 'light' && id !== 'dark';
+    const usesPalette = root.hasAttribute('data-trp-classic-palette') || (id !== 'light' && id !== 'dark');
+    const colors = resolve(id, preferences.customColors);
+    const changed = appliedId !== id || fields.some(field => colors[field] !== appliedColors?.[field]);
+    if (changed) {
+      // Paint the palette before restoring transitions, including during rapid switches.
+      root.classList.add('trp-palette-switch');
+      window.cancelAnimationFrame(switchFrame);
+      switchFrame = window.requestAnimationFrame(() => {
+        switchFrame = window.requestAnimationFrame(() => root.classList.remove('trp-palette-switch'));
+      });
+    }
+
     root.classList.toggle('trp-theme-dark', dark);
     document.body?.classList.toggle('dark-mode', dark);
     const button = document.getElementById('theme-btn');
-    if (button) button.textContent = dark ? '☀️' : '🌙';
+    const icon = dark ? '☀️' : '🌙';
+    if (button && button.textContent !== icon) button.textContent = icon;
+    if (!changed) return;
     if (usesPalette) {
-      paint(root, resolve(id, preferences.customColors));
+      paint(root, colors);
       root.dataset.trpPalette = id;
       root.style.colorScheme = preferences.theme;
     } else {
       delete root.dataset.trpPalette;
       root.style.removeProperty('color-scheme');
     }
+    appliedColors = colors;
+    appliedId = id;
   }
 
   function restoreStandalone() {
@@ -105,6 +123,9 @@
   window.TrpColorSchemes = { storageKey, fields, presets, normalizeCustom, normalizeId, resolve, contrast, mode, paint, apply };
   if (document.currentScript?.hasAttribute('data-restore-palette')) {
     restoreStandalone();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) restoreStandalone();
+    });
     window.addEventListener('storage', event => {
       if (event.key === storageKey || event.key === 'theme' || event.key === null) restoreStandalone();
     });

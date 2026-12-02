@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <link rel="stylesheet" href="css/site-announcements.css" />
+    <link rel="stylesheet" href="/TRP-RP-RolePlay-Project/css/site-announcements.css" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 - TRP RP</title>
@@ -573,8 +573,20 @@
           }
         }
       }
+      [data-trp-palette] body {
+        --sky-top: var(--trp-scheme-background);
+        --sky-bot: var(--trp-scheme-subtle);
+        --road: var(--trp-scheme-navigation);
+        --mark: var(--trp-scheme-nav-border);
+        --tx: var(--trp-scheme-text);
+        --tx2: var(--trp-scheme-muted);
+        --ac: var(--trp-scheme-accent-ink);
+        --ac2: var(--trp-scheme-accent-ink);
+        --card: var(--trp-scheme-surface);
+      }
     </style>
-    <script src="scripts/site-core.js?v=20261202b" defer></script>
+    <link rel="stylesheet" href="/TRP-RP-RolePlay-Project/css/site-color-schemes.css?v=20261202c" />
+    <script src="/TRP-RP-RolePlay-Project/scripts/site-core.js?v=20261202c" defer></script>
     
   
 </head>
@@ -778,7 +790,7 @@
 
     <!-- TROLLEYBUS — fixed, z-index above everything -->
     <div class="troll" id="troll">
-      <picture><source srcset="images/404-illustration.avif" type="image/avif"><img src="images/404-illustration.png" alt="ЗиУ-682" width="900" height="250" decoding="async" fetchpriority="high" /></picture>
+      <picture><source srcset="/TRP-RP-RolePlay-Project/images/404-illustration.avif" type="image/avif"><img src="/TRP-RP-RolePlay-Project/images/404-illustration.png" alt="ЗиУ-682" width="900" height="250" decoding="async" fetchpriority="high" /></picture>
     </div>
     <script>
       // ── TRANSLATIONS ──
@@ -812,7 +824,9 @@
         if (themeMeta) {
           themeMeta.setAttribute(
             "content",
-            theme === "dark" ? "#0b1220" : "#dbe8f5",
+            (document.documentElement.dataset.trpPalette
+              && document.documentElement.style.getPropertyValue("--trp-scheme-navigation"))
+              || (theme === "dark" ? "#0b1220" : "#dbe8f5"),
           );
         }
       }
@@ -832,17 +846,6 @@
 
       // ── THEME ──
       const themeBtn = document.getElementById("theme");
-      const dark0 = localStorage.getItem("theme") === "dark";
-      if (dark0) {
-        document.body.classList.add("dark");
-        themeBtn.textContent = "☀️";
-      }
-      themeBtn.addEventListener("click", () => {
-        const d = document.body.classList.toggle("dark");
-        themeBtn.textContent = d ? "☀️" : "🌙";
-        localStorage.setItem("theme", d ? "dark" : "light");
-      });
-
       // ── LANGUAGE ──
       const langBtn = document.getElementById("lang");
       let currentLang =
@@ -855,9 +858,6 @@
         applyLang(currentLang);
       });
 
-      const syncedThemeBtn = themeBtn.cloneNode(true);
-      themeBtn.replaceWith(syncedThemeBtn);
-
       const syncedLangBtn = langBtn.cloneNode(true);
       langBtn.replaceWith(syncedLangBtn);
 
@@ -866,8 +866,8 @@
         const isDark = normalizedTheme === "dark";
         document.body.classList.toggle("dark", isDark);
         document.body.classList.toggle("dark-mode", isDark);
-        syncedThemeBtn.textContent = isDark ? "\u2600\uFE0F" : "\uD83C\uDF19";
-        localStorage.setItem(STORAGE_KEYS.theme, normalizedTheme);
+        themeBtn.textContent = isDark ? "\u2600\uFE0F" : "\uD83C\uDF19";
+
         syncThemeMeta(normalizedTheme);
       }
 
@@ -885,13 +885,17 @@
           : "light");
       applyTheme(initialTheme);
 
-      syncedThemeBtn.addEventListener("click", () => {
-        applyTheme(
-          document.body.classList.contains("dark") ||
-            document.body.classList.contains("dark-mode")
-            ? "light"
-            : "dark",
-        );
+      themeBtn.addEventListener("click", () => {
+        const theme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+        if (window.TrpSiteSettings) {
+          window.TrpSiteSettings.setPreferences({ theme });
+        } else {
+          localStorage.setItem(STORAGE_KEYS.theme, theme);
+          applyTheme(theme);
+        }
+      });
+      window.addEventListener("trp-site-settings-change", event => {
+        applyTheme(event.detail.preferences.theme);
       });
 
       syncedLangBtn.addEventListener("click", () => {

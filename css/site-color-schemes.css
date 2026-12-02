@@ -1,3 +1,10 @@
+:root.trp-palette-switch,
+:root.trp-palette-switch *,
+:root.trp-palette-switch *::before,
+:root.trp-palette-switch *::after {
+  transition: none !important;
+}
+
 :root[data-trp-palette] {
   --trp-scheme-subtle: color-mix(in srgb, var(--trp-scheme-surface) 75%, var(--trp-scheme-background));
   --trp-scheme-muted: color-mix(in srgb, var(--trp-scheme-text) 76%, var(--trp-scheme-surface));
