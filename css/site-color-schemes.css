@@ -1,0 +1,131 @@
+:root[data-trp-palette] {
+  --trp-scheme-subtle: color-mix(in srgb, var(--trp-scheme-surface) 75%, var(--trp-scheme-background));
+  --trp-scheme-muted: color-mix(in srgb, var(--trp-scheme-text) 76%, var(--trp-scheme-surface));
+  --trp-scheme-border: color-mix(in srgb, var(--trp-scheme-text) 22%, var(--trp-scheme-surface));
+  --trp-scheme-border-strong: color-mix(in srgb, var(--trp-scheme-text) 42%, var(--trp-scheme-surface));
+  --trp-scheme-accent-soft: color-mix(in srgb, var(--trp-scheme-accent) 15%, transparent);
+  --trp-scheme-accent-hover: color-mix(in srgb, var(--trp-scheme-accent) 92%, var(--trp-scheme-on-accent));
+  --trp-scheme-nav-border: color-mix(in srgb, var(--trp-scheme-on-nav) 22%, var(--trp-scheme-navigation));
+  --trp-announcement-page-bg: var(--trp-scheme-background);
+}
+
+:root[data-trp-palette],
+:root[data-trp-palette] body {
+  --bg-color: var(--trp-scheme-background) !important;
+  --bg-secondary: var(--trp-scheme-subtle) !important;
+  --card-bg: var(--trp-scheme-surface) !important;
+  --text-color: var(--trp-scheme-text) !important;
+  --heading-color: var(--trp-scheme-text) !important;
+  --text-light: var(--trp-scheme-muted) !important;
+  --border-color: var(--trp-scheme-border) !important;
+  --primary-color: var(--trp-scheme-navigation) !important;
+  --secondary-color: var(--trp-scheme-on-nav) !important;
+  --navbar-bg: var(--trp-scheme-navigation) !important;
+  --accent-color: var(--trp-scheme-accent-ink) !important;
+  --accent-color-soft: var(--trp-scheme-accent-soft) !important;
+  --table-header-bg: var(--trp-scheme-subtle) !important;
+  --table-even-bg: var(--trp-scheme-subtle) !important;
+  --table-hover-bg: color-mix(in srgb, var(--trp-scheme-accent) 12%, var(--trp-scheme-surface)) !important;
+  --form-surface: var(--trp-scheme-surface) !important;
+  --form-control: var(--trp-scheme-subtle) !important;
+  --form-muted: var(--trp-scheme-subtle) !important;
+  --form-accent: var(--trp-scheme-accent-ink) !important;
+  --admin-bg: var(--trp-scheme-background) !important;
+  --admin-surface: var(--trp-scheme-surface) !important;
+  --admin-surface-2: var(--trp-scheme-subtle) !important;
+  --admin-text: var(--trp-scheme-text) !important;
+  --admin-muted: var(--trp-scheme-muted) !important;
+  --admin-border: var(--trp-scheme-border) !important;
+  --admin-primary: var(--trp-scheme-accent-ink) !important;
+  --admin-primary-hover: var(--trp-scheme-accent-hover) !important;
+  --trp-editor-bg: var(--trp-scheme-background) !important;
+  --trp-editor-surface: var(--trp-scheme-surface) !important;
+  --trp-editor-surface-2: var(--trp-scheme-subtle) !important;
+  --trp-editor-text: var(--trp-scheme-text) !important;
+  --trp-editor-muted: var(--trp-scheme-muted) !important;
+  --trp-editor-border: var(--trp-scheme-border) !important;
+  --trp-editor-border-strong: var(--trp-scheme-border-strong) !important;
+  --trp-editor-accent: var(--trp-scheme-accent-ink) !important;
+  --trp-editor-accent-hover: var(--trp-scheme-accent-hover) !important;
+  --settings-hero-base: var(--trp-scheme-background) !important;
+  --settings-bg: var(--trp-scheme-background) !important;
+  --settings-surface: var(--trp-scheme-surface) !important;
+  --settings-surface-strong: var(--trp-scheme-subtle) !important;
+  --settings-text: var(--trp-scheme-text) !important;
+  --settings-muted: var(--trp-scheme-muted) !important;
+  --settings-border: var(--trp-scheme-border) !important;
+  --settings-accent: var(--trp-scheme-accent-ink) !important;
+  --settings-accent-strong: var(--trp-scheme-accent-hover) !important;
+  --settings-accent-soft: var(--trp-scheme-accent-soft) !important;
+  --settings-glow-a: var(--trp-scheme-accent-soft) !important;
+  --settings-glow-b: transparent !important;
+  --page-bg: var(--trp-scheme-background) !important;
+  --page-surface: var(--trp-scheme-surface) !important;
+  --page-surface-strong: var(--trp-scheme-subtle) !important;
+  --page-text: var(--trp-scheme-text) !important;
+  --page-muted: var(--trp-scheme-muted) !important;
+  --page-border: var(--trp-scheme-border) !important;
+  --panel-bg: var(--trp-scheme-surface) !important;
+  --panel-border: var(--trp-scheme-border) !important;
+  --text-primary: var(--trp-scheme-text) !important;
+  --text-secondary: var(--trp-scheme-muted) !important;
+  --text-main: var(--trp-scheme-text) !important;
+  --text-muted: var(--trp-scheme-muted) !important;
+  --surface-bg: var(--trp-scheme-subtle) !important;
+  --surface-border: var(--trp-scheme-border) !important;
+  --input-bg: var(--trp-scheme-surface) !important;
+  --readonly-bg: var(--trp-scheme-subtle) !important;
+  --trp-nav-surface: var(--trp-scheme-navigation) !important;
+  --trp-nav-surface-strong: var(--trp-scheme-navigation) !important;
+  --trp-nav-text: var(--trp-scheme-on-nav) !important;
+  --trp-nav-accent: var(--trp-scheme-nav-highlight) !important;
+  --trp-nav-border: var(--trp-scheme-nav-border) !important;
+}
+
+:root[data-trp-palette] :is(.navbar, .dropdown-menu, .dropdown-submenu-list) {
+  background-color: var(--trp-scheme-navigation);
+  border-color: var(--trp-scheme-nav-border);
+}
+
+:root[data-trp-palette] .navbar :is(.logo, .lang-btn, .theme-btn, .menu-back-btn) {
+  color: var(--trp-scheme-on-nav);
+}
+
+:root[data-trp-palette] .navbar .menu-toggle {
+  color: var(--trp-scheme-on-nav);
+}
+
+:root[data-trp-palette] :is(.footer, .contacts-section, .docs-section) {
+  background-color: var(--trp-scheme-navigation);
+  color: var(--trp-scheme-on-nav);
+}
+
+:root[data-trp-palette] :is(.footer p, .contacts-section h2, .docs-section h2, .docs-section .disclaimer) {
+  color: var(--trp-scheme-on-nav) !important;
+}
+
+:root[data-trp-palette] :is(.contact-btn, .doc-btn):not(:hover) {
+  border-color: var(--trp-scheme-on-nav);
+  color: var(--trp-scheme-on-nav);
+}
+
+:root[data-trp-palette] :is(.contact-btn, .doc-btn):hover {
+  background-color: var(--trp-scheme-on-nav);
+  color: var(--trp-scheme-navigation);
+}
+
+:root[data-trp-palette] .tbus-modal {
+  background: var(--trp-scheme-surface);
+  color: var(--trp-scheme-text);
+}
+
+:root[data-trp-palette] :is(.admin-primary-button, .settings-action--primary),
+:root[data-trp-palette] .local-generator-wrap .lg-btn--blue {
+  background: var(--trp-scheme-accent) !important;
+  color: var(--trp-scheme-on-accent) !important;
+}
+
+:root[data-trp-palette] :is(.admin-primary-button, .settings-action--primary):hover,
+:root[data-trp-palette] .local-generator-wrap .lg-btn--blue:hover {
+  background: var(--trp-scheme-accent-hover) !important;
+}

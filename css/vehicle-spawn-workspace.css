@@ -169,6 +169,42 @@ html.dark-mode body.vehicle-spawn-page {
   display: none;
 }
 
+.spawn-summary {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--trp-editor-border);
+  border-radius: 8px;
+  background: var(--trp-editor-surface-2);
+}
+
+.spawn-summary h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.spawn-summary-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  column-gap: 16px;
+  margin: 0;
+}
+
+.spawn-summary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 4px;
+  border-top: 1px solid var(--trp-editor-border);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.spawn-summary-row dt { color: var(--trp-editor-muted); }
+.spawn-summary-row dd { margin: 0; font-weight: 650; }
+.spawn-summary-note { margin: 8px 0 0; color: var(--trp-editor-muted); font-size: 12px; }
+
 .spawn-code {
   display: grid;
   gap: 10px;
