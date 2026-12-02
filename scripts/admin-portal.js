@@ -36,6 +36,14 @@
       bulkSelectAll: 'Выбрать все троллейбусы', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
       bulkCount: 'Выбрано {selected} из {total}', bulkSelectVehicle: 'Выбрать троллейбус {number}',
       bulkConfirm: 'Установить статус «{status}» для выбранных троллейбусов ({count})?',
+      manageVehicleStatuses: 'Статусы транспорта', createVehicleStatus: 'Создать новый статус', close: 'Закрыть',
+      vehicleStatusColor: 'Цвет', vehicleStatusPreview: 'Пример статуса',
+      removeVehicleStatus: 'Удалить статус', replacementVehicleStatus: 'Статус на замену',
+      vehicleStatusUseCount: 'Машин с этим статусом: {count}',
+      confirmDeleteVehicleStatus: 'Удалить статус «{status}»?',
+      confirmReplaceVehicleStatus: 'Удалить статус «{status}» и назначить «{replacement}» для машин ({count})?',
+      vehicleStatusNeedsDeployment: 'Чтобы управлять статусами, обновите версию веб-приложения Google Apps Script.',
+      vehicleBulkNeedsDeployment: 'Массовое обновление недоступно в текущей версии Google Apps Script. Обновите веб-приложение.',
       cancel: 'Отмена', confirm: 'Подтвердить', save: 'Сохранить',
       vehicleRecord: 'Запись автотранспорта', addVehicleRecord: 'Регистрация транспорта', editVehicleRecord: 'Редактирование транспорта',
       sectionRecord: 'Категория или раздел списка', section: 'Раздел', sortOrder: 'Порядок',
@@ -97,6 +105,14 @@
       bulkSelectAll: 'Select all trolleybuses', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
       bulkCount: '{selected} of {total} selected', bulkSelectVehicle: 'Select trolleybus {number}',
       bulkConfirm: 'Set the status of the selected trolleybuses ({count}) to “{status}”?',
+      manageVehicleStatuses: 'Vehicle statuses', createVehicleStatus: 'Create a new status', close: 'Close',
+      vehicleStatusColor: 'Color', vehicleStatusPreview: 'Status preview',
+      removeVehicleStatus: 'Delete status', replacementVehicleStatus: 'Replacement status',
+      vehicleStatusUseCount: 'Vehicles using this status: {count}',
+      confirmDeleteVehicleStatus: 'Delete the status “{status}”?',
+      confirmReplaceVehicleStatus: 'Delete “{status}” and assign “{replacement}” to the affected vehicles ({count})?',
+      vehicleStatusNeedsDeployment: 'Update the Google Apps Script web app deployment to manage statuses.',
+      vehicleBulkNeedsDeployment: 'Bulk updates are unavailable in the current Google Apps Script deployment. Update the web app.',
       cancel: 'Cancel', confirm: 'Confirm', save: 'Save',
       vehicleRecord: 'Vehicle record', addVehicleRecord: 'Register vehicle', editVehicleRecord: 'Edit vehicle',
       sectionRecord: 'List category or section', section: 'Section', sortOrder: 'Order',
@@ -963,7 +979,7 @@
       if (!trolleybusIds.has(id)) state.selectedVehicleIds.delete(id);
     }
     const bulkStatus = byId('vehicle-bulk-status');
-    populateVehicleSelect(bulkStatus, vehicleStatuses, bulkStatus.value, t('selectStatus'), vehicleStatusLabel);
+    populateVehicleSelect(bulkStatus, vehicleStatusValues(), bulkStatus.value, t('selectStatus'), vehicleStatusLabel);
     updateVehicleBulkControls();
     if (state.vehicleSectionFilter && !sections.some(section => section.id === state.vehicleSectionFilter)) {
       state.vehicleSectionFilter = '';
@@ -1102,7 +1118,7 @@
   async function saveSelectedVehicleStatuses() {
     const status = byId('vehicle-bulk-status').value;
     const vehicleIds = [...state.selectedVehicleIds];
-    if (state.savingVehicles || !vehicleIds.length || !vehicleStatuses.includes(status)) return;
+    if (state.savingVehicles || !vehicleIds.length || !vehicleStatusValues().includes(status)) return;
     if (!confirm(t('bulkConfirm').replace('{count}', vehicleIds.length).replace('{status}', vehicleStatusLabel(status)))) return;
     setNotice('vehicle-notice', '', '');
     try {
@@ -1111,7 +1127,8 @@
       byId('vehicle-bulk-status').value = '';
       updateVehicleBulkControls();
     } catch (error) {
-      setNotice('vehicle-notice', error.message, 'error');
+      const message = /Unknown vehicle database operation/i.test(error.message) ? t('vehicleBulkNeedsDeployment') : error.message;
+      setNotice('vehicle-notice', message, 'error');
     }
   }
 
@@ -1232,8 +1249,91 @@
     select.value = selected || '';
   }
 
+  function vehicleStatusValues() {
+    const statuses = state.vehicleDatabase.statuses;
+    return Array.isArray(statuses) ? statuses.map(status => status.id) : vehicleStatuses;
+  }
+
   function vehicleStatusLabel(value) {
+    const status = state.vehicleDatabase.statuses?.find(entry => entry.id === value);
+    if (status) return (state.language === 'en' && status.nameEn) || status.nameRu || value;
     return state.language === 'en' ? vehicleStatusCopy[value] || value : value;
+  }
+
+  function updateVehicleStatusPreview() {
+    const preview = byId('vehicle-status-preview');
+    const nameRu = byId('vehicle-status-name-ru').value.trim();
+    const nameEn = byId('vehicle-status-name-en').value.trim();
+    preview.textContent = (state.language === 'en' && nameEn) || nameRu || t('vehicleStatusPreview');
+    preview.style.setProperty('--vehicle-status-preview-color', byId('vehicle-status-color').value);
+  }
+
+  function selectVehicleStatusEntry() {
+    const id = byId('vehicle-status-entry').value;
+    const status = state.vehicleDatabase.statuses?.find(entry => entry.id === id);
+    byId('vehicle-status-name-ru').value = status?.nameRu || '';
+    byId('vehicle-status-name-en').value = status?.nameEn || '';
+    byId('vehicle-status-color').value = status?.color || '#6c757d';
+    const assigned = state.vehicleDatabase.vehicles.filter(vehicle => vehicle.status === id).length;
+    const remove = byId('vehicle-status-remove');
+    remove.hidden = !status;
+    remove.open = false;
+    byId('vehicle-status-use-count').textContent = t('vehicleStatusUseCount').replace('{count}', assigned);
+    byId('vehicle-status-replacement-field').hidden = !assigned;
+    const replacement = byId('vehicle-status-replacement');
+    replacement.required = false;
+    populateVehicleSelect(replacement, vehicleStatusValues().filter(value => value !== id), '', t('selectStatus'), vehicleStatusLabel);
+    byId('vehicle-status-delete').disabled = Boolean(assigned);
+    setNotice('vehicle-status-notice', '', '');
+    updateVehicleStatusPreview();
+  }
+
+  function renderVehicleStatusDialog(id = '') {
+    populateVehicleSelect(byId('vehicle-status-entry'), vehicleStatusValues(), id, t('createVehicleStatus'), vehicleStatusLabel);
+    selectVehicleStatusEntry();
+  }
+
+  function openVehicleStatusDialog() {
+    if (!Array.isArray(state.vehicleDatabase.statuses)) {
+      setNotice('vehicle-notice', t('vehicleStatusNeedsDeployment'), 'error');
+      return;
+    }
+    renderVehicleStatusDialog();
+    byId('vehicle-status-dialog').showModal();
+  }
+
+  async function submitVehicleStatus(remove = false) {
+    const id = byId('vehicle-status-entry').value;
+    const nameRu = byId('vehicle-status-name-ru').value.trim();
+    const replacement = byId('vehicle-status-replacement').value;
+    if (remove) {
+      const count = state.vehicleDatabase.vehicles.filter(vehicle => vehicle.status === id).length;
+      if (!id || (count && !replacement)) return;
+      const message = t(count ? 'confirmReplaceVehicleStatus' : 'confirmDeleteVehicleStatus')
+        .replace('{status}', vehicleStatusLabel(id)).replace('{replacement}', vehicleStatusLabel(replacement)).replace('{count}', count);
+      if (!confirm(message)) return;
+    }
+    const operation = remove ? { action: 'deleteVehicleStatus', statusId: id, replacementStatusId: replacement } : {
+      action: 'upsertVehicleStatus',
+      status: { id, nameRu, nameEn: byId('vehicle-status-name-en').value, color: byId('vehicle-status-color').value }
+    };
+    const form = byId('vehicle-status-form');
+    const controls = [...form.querySelectorAll('input, select, button')].map(control => [control, control.disabled]);
+    controls.forEach(([control]) => { control.disabled = true; });
+    setNotice('vehicle-status-notice', '', '');
+    let saved = false;
+    try {
+      await saveVehicleOperation(operation);
+      saved = true;
+    } catch (error) {
+      setNotice('vehicle-status-notice', error.message, 'error');
+    } finally {
+      controls.forEach(([control, disabled]) => { control.disabled = disabled; });
+    }
+    if (saved) {
+      renderVehicleStatusDialog(remove ? '' : id || nameRu.replace(/\s+/g, ' '));
+      setNotice('vehicle-status-notice', t('vehicleSaved'), 'success');
+    }
   }
 
   function populateVehicleChoices(vehicle = null) {
@@ -1246,7 +1346,7 @@
     );
     populateVehicleSelect(
       byId('vehicle-status'),
-      uniqueVehicleValues('status', [...vehicleStatuses, ...(vehicle?.status ? [vehicle.status] : [])]),
+      uniqueVehicleValues('status', vehicleStatusValues()),
       vehicle?.status || '',
       t('selectStatus'),
       vehicleStatusLabel
@@ -1545,6 +1645,19 @@
     });
     byId('new-section').addEventListener('click', () => openSection());
     byId('new-vehicle').addEventListener('click', () => openVehicle());
+    byId('manage-vehicle-statuses').addEventListener('click', openVehicleStatusDialog);
+    byId('vehicle-status-entry').addEventListener('change', selectVehicleStatusEntry);
+    ['vehicle-status-name-ru', 'vehicle-status-name-en', 'vehicle-status-color'].forEach(id => {
+      byId(id).addEventListener('input', updateVehicleStatusPreview);
+    });
+    byId('vehicle-status-replacement').addEventListener('change', event => {
+      byId('vehicle-status-delete').disabled = !event.currentTarget.value;
+    });
+    byId('vehicle-status-delete').addEventListener('click', () => submitVehicleStatus(true));
+    byId('vehicle-status-form').addEventListener('submit', event => {
+      event.preventDefault();
+      submitVehicleStatus();
+    });
     byId('vehicle-section-filter').addEventListener('change', event => {
       state.vehicleSectionFilter = event.currentTarget.value;
       renderVehicles();

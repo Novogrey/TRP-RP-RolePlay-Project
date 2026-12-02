@@ -6,6 +6,7 @@
   const collapsedGroupsKey = 'trp-rp-vehicle-list-collapsed';
   const collapsedGroups = loadCollapsedGroups();
   let collapseControlId = 0;
+  let statusCatalog = new Map();
   const statusCopy = Object.freeze({
     'Эксплуатируется': 'In service',
     'В ремонте': 'Under repair',
@@ -53,7 +54,7 @@
       : 'Официально зарегистрированный подвижной состав "TRP RP"';
     document.title = title;
     const heading = document.querySelector('.hero-list-content h1, .hero-list h1');
-    if (heading) heading.textContent = title;
+    if (heading && heading.textContent !== title) heading.textContent = title;
   }
 
   function text() {
@@ -64,7 +65,22 @@
 
   function localizedStatus(status, lang = language()) {
     const canonical = String(status || '').trim();
+    const entry = statusCatalog.get(canonical);
+    if (entry) return (lang === 'en' && entry.nameEn) || entry.nameRu || canonical;
     return lang === 'en' ? statusCopy[canonical] || canonical : canonical;
+  }
+
+  function applyStatusColor(badge, id) {
+    const color = statusCatalog.get(id)?.color;
+    if (!/^#[0-9a-f]{6}$/i.test(color || '')) return false;
+    const [red, green, blue] = color.slice(1).match(/../g).map(channel => {
+      const value = Number.parseInt(channel, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    badge.style.backgroundColor = color;
+    badge.style.color = luminance > 0.179 ? '#000000' : '#ffffff';
+    return true;
   }
 
   function syncLocalizedStatusUi() {
@@ -73,6 +89,7 @@
       const canonical = String(status.dataset.status || '').trim();
       const translated = localizedStatus(canonical, lang);
       if (canonical && status.textContent !== translated) status.textContent = translated;
+      applyStatusColor(status, canonical);
     });
 
     const filter = document.getElementById('vehicle-filter-status');
@@ -80,7 +97,8 @@
     const selected = filter.value;
     const desired = [
       { value: '', label: lang === 'en' ? 'All statuses' : 'Все статусы' },
-      ...Object.keys(statusCopy).map(status => ({ value: status, label: localizedStatus(status, lang) }))
+      ...(Array.isArray(window.TRPVehicleDatabase?.statuses) ? [...statusCatalog.keys()] : Object.keys(statusCopy))
+        .map(status => ({ value: status.replace(/\s+/g, ' '), label: localizedStatus(status, lang) }))
     ];
     const current = [...filter.options].map(option => ({ value: option.value, label: option.textContent }));
     const matches = current.length === desired.length
@@ -243,6 +261,7 @@
       );
       const status = row.querySelector('.status');
       status.dataset.status = vehicle.status || '';
+      applyStatusColor(status, status.dataset.status);
       body.append(row);
     });
     table.append(head, body);
@@ -296,6 +315,7 @@
     if (!target) return;
     const sections = Array.isArray(database?.sections) ? database.sections : [];
     const vehicles = Array.isArray(database?.vehicles) ? database.vehicles : [];
+    statusCatalog = new Map((Array.isArray(database.statuses) ? database.statuses : []).map(status => [status.id, status]));
     window.TRPVehicleDatabase = { ...database, sections, vehicles };
     clearTables(target);
     target.querySelector('.vehicle-database-state')?.remove();
@@ -348,6 +368,7 @@
     sortedSections.forEach(section => {
       if (!rendered.has(section.id)) appendSection(section);
     });
+    window.applyVehicleListSorting?.();
     window.dispatchEvent(new CustomEvent('trp-vehicle-database-rendered', { detail: window.TRPVehicleDatabase }));
     scheduleLocalizedStatusUi();
   }
@@ -511,6 +532,7 @@
     if (status) {
       status.dataset.status = vehicle.status || '';
       status.textContent = localizedStatus(vehicle.status, lang) || modalCopy().noData;
+      if (!applyStatusColor(status, status.dataset.status)) window.updateStatusStyle?.(status, status.dataset.status);
     }
     const copyButton = document.getElementById('modalCopyBtn');
     if (copyButton) {
@@ -567,6 +589,22 @@
       scheduleLocalizedStatusUi();
     }, 40);
   }
+
+  window.TrpVehicleStatus = {
+    label: localizedStatus,
+    paint: applyStatusColor,
+    refresh(payload) {
+      const current = window.TRPVehicleDatabase;
+      if (!current || !payload?.ok || !Array.isArray(payload.statuses)) return false;
+      if (payload.updatedAt > (current.updatedAt || '')) {
+        render(payload);
+        if (document.getElementById('tbusModalOverlay')?.classList.contains('active')) {
+          syncVehicleModal(document.getElementById('modalBoardNumber')?.textContent?.trim());
+        }
+      }
+      return true;
+    }
+  };
 
   syncPageTitle();
   load();

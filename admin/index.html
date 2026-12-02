@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/site-core.css?v=20260817a" />
   
-  <link rel="stylesheet" href="../css/admin-portal.css?v=20261129a">
+  <link rel="stylesheet" href="../css/admin-portal.css?v=20261202a">
   <script src="../scripts/site-core.js?v=20260817c" defer></script>
   
   <script src="../scripts/training-applications-config.js?v=20260815d" defer></script>
   <script src="../scripts/vehicle-catalog.js?v=20261129a" defer></script>
-  <script src="../scripts/admin-portal.js?v=20261129a" defer></script>
+  <script src="../scripts/admin-portal.js?v=20261202a" defer></script>
   <script src="../scripts/admin-announcements.js?v=20260809a" defer></script>
 
 </head>
@@ -125,6 +125,7 @@
         <div class="admin-panel-heading">
           <div><h2 data-copy="vehicleDatabase">База автотранспорта</h2><p data-copy="vehicleDatabaseText">Разделы и записи синхронизируются с Google Sheets.</p></div>
           <div class="admin-actions">
+            <button type="button" class="admin-secondary-button" id="manage-vehicle-statuses" data-copy="manageVehicleStatuses">Статусы транспорта</button>
             <button type="button" class="admin-secondary-button" id="import-vehicle-list" data-copy="importCurrent">Импортировать текущий список</button>
             <button type="button" class="admin-primary-button" id="new-vehicle" data-copy="addVehicle">Добавить транспорт</button>
           </div>
@@ -254,6 +255,30 @@
         </section>
       </div>
       <div class="admin-dialog-actions admin-dialog-actions--sticky"><p class="admin-notice" id="vehicle-dialog-notice" role="status"></p><button type="button" value="cancel" class="admin-secondary-button" data-copy="cancel">Отмена</button><button value="default" class="admin-primary-button" id="save-vehicle" data-copy="save">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="admin-dialog" id="vehicle-status-dialog" aria-labelledby="vehicle-status-title">
+    <h2 id="vehicle-status-title" data-copy="manageVehicleStatuses">Статусы транспорта</h2>
+    <form method="dialog" id="vehicle-status-form" class="admin-status-form">
+      <label class="admin-field"><span data-copy="status">Статус</span><select id="vehicle-status-entry"></select></label>
+      <label class="admin-field"><span data-copy="nameRu">Название (RU)</span><input id="vehicle-status-name-ru" maxlength="100" required></label>
+      <label class="admin-field"><span data-copy="nameEn">Название (EN)</span><input id="vehicle-status-name-en" maxlength="100"></label>
+      <div class="admin-status-preview-row">
+        <label class="admin-field"><span data-copy="vehicleStatusColor">Цвет</span><input type="color" id="vehicle-status-color" value="#6c757d"></label>
+        <span class="admin-status-preview" id="vehicle-status-preview"></span>
+      </div>
+      <details id="vehicle-status-remove" hidden>
+        <summary data-copy="removeVehicleStatus">Удалить статус</summary>
+        <p id="vehicle-status-use-count"></p>
+        <label class="admin-field" id="vehicle-status-replacement-field" hidden><span data-copy="replacementVehicleStatus">Статус на замену</span><select id="vehicle-status-replacement"></select></label>
+        <button type="button" class="admin-danger-button" id="vehicle-status-delete" data-copy="removeVehicleStatus">Удалить статус</button>
+      </details>
+      <p class="admin-notice" id="vehicle-status-notice" role="status"></p>
+      <div class="admin-dialog-actions">
+        <button type="button" value="cancel" class="admin-secondary-button" data-copy="close">Закрыть</button>
+        <button type="submit" class="admin-primary-button" id="vehicle-status-save" data-copy="save">Сохранить</button>
+      </div>
     </form>
   </dialog>
 
