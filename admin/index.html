@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/site-core.css?v=20260817a" />
   
-  <link rel="stylesheet" href="../css/admin-portal.css?v=20261202a">
+  <link rel="stylesheet" href="../css/admin-portal.css?v=20261202c">
   <script src="../scripts/site-core.js?v=20260817c" defer></script>
   
   <script src="../scripts/training-applications-config.js?v=20260815d" defer></script>
   <script src="../scripts/vehicle-catalog.js?v=20261129a" defer></script>
-  <script src="../scripts/admin-portal.js?v=20261202b" defer></script>
+  <script src="../scripts/admin-portal.js?v=20261202c" defer></script>
   <script src="../scripts/admin-announcements.js?v=20260809a" defer></script>
 
 </head>
@@ -139,7 +139,9 @@
         </div>
         <form class="admin-vehicle-toolbar admin-vehicle-bulk" id="vehicle-bulk-form" hidden>
           <div class="admin-actions">
-            <button type="button" class="admin-secondary-button" id="vehicle-bulk-select-all">Выбрать весь транспорт</button>
+            <button type="button" class="admin-secondary-button admin-vehicle-picker-trigger" id="vehicle-bulk-select" aria-haspopup="dialog" aria-controls="vehicle-picker">
+              <span data-copy="bulkSelect">Выбрать транспорт</span>
+            </button>
             <span class="admin-vehicle-count" id="vehicle-bulk-count" aria-live="polite"></span>
           </div>
           <label class="admin-field">
@@ -255,6 +257,37 @@
         </section>
       </div>
       <div class="admin-dialog-actions admin-dialog-actions--sticky"><p class="admin-notice" id="vehicle-dialog-notice" role="status"></p><button type="button" value="cancel" class="admin-secondary-button" data-copy="cancel">Отмена</button><button value="default" class="admin-primary-button" id="save-vehicle" data-copy="save">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="admin-dialog admin-dialog-wide admin-vehicle-picker" id="vehicle-picker" aria-labelledby="vehicle-picker-title" aria-describedby="vehicle-picker-hint">
+    <form method="dialog" id="vehicle-picker-form">
+      <header class="admin-dialog-header">
+        <h2 id="vehicle-picker-title" data-copy="bulkSelect">Выбрать транспорт</h2>
+      </header>
+      <div class="admin-dialog-scroll">
+        <p id="vehicle-picker-hint" class="admin-vehicle-picker-hint" data-copy="bulkSelectionHint">Отметьте нужные категории и модели. Если в списке нет отметок, подходят все его варианты.</p>
+        <div class="admin-vehicle-picker-shortcuts">
+          <button type="button" class="admin-secondary-button" id="vehicle-picker-all" data-copy="bulkSelectAll">Выбрать весь транспорт</button>
+          <button type="button" class="admin-secondary-button" id="vehicle-picker-clear" data-copy="bulkClear" hidden>Снять выбор</button>
+        </div>
+        <div class="admin-vehicle-picker-groups">
+          <fieldset>
+            <legend data-copy="sections">Категории и разделы</legend>
+            <div class="admin-vehicle-picker-options" id="vehicle-picker-sections"></div>
+          </fieldset>
+          <fieldset>
+            <legend data-copy="bulkModels">Модели</legend>
+            <div class="admin-vehicle-picker-options" id="vehicle-picker-models"></div>
+            <p class="admin-vehicle-picker-hint" id="vehicle-picker-no-models" data-copy="bulkNoModels" hidden>В выбранных категориях нет транспорта.</p>
+          </fieldset>
+        </div>
+      </div>
+      <div class="admin-dialog-actions admin-dialog-actions--sticky">
+        <p class="admin-vehicle-count admin-vehicle-picker-count" id="vehicle-picker-count" aria-live="polite"></p>
+        <button type="button" class="admin-secondary-button" value="cancel" data-copy="cancel">Отмена</button>
+        <button type="submit" class="admin-primary-button" id="vehicle-picker-confirm" data-copy="bulkConfirmSelection">Выбрать</button>
+      </div>
     </form>
   </dialog>
 

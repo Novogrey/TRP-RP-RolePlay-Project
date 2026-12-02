@@ -33,9 +33,12 @@
       vehicleDatabaseText: 'Разделы и записи синхронизируются с Google Sheets.', importCurrent: 'Импортировать текущий список',
       addVehicle: 'Добавить транспорт', sections: 'Категории и разделы', filterSection: 'Фильтр по категории или разделу', allSections: 'Все категории и разделы',
       vehicleCount: 'Показано: {shown} из {total}', noVehiclesInSection: 'В выбранном разделе нет записей.',
-      bulkSelectAll: 'Выбрать весь транспорт', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
+      bulkSelect: 'Выбрать транспорт', bulkSelectAll: 'Выбрать весь транспорт', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
       bulkCount: 'Выбрано {selected} из {total}', bulkSelectVehicle: 'Выбрать транспорт {number}',
       bulkConfirm: 'Установить статус «{status}» для выбранного транспорта ({count})?',
+      bulkSelectionHint: 'Отметьте нужные категории и модели. Если в списке нет отметок, подходят все его варианты.',
+      bulkModels: 'Модели', bulkNoModel: 'Модель не указана', bulkNoModels: 'В выбранных категориях нет транспорта.',
+      bulkMatchingCount: 'Подходит {selected} из {total}', bulkConfirmSelection: 'Выбрать',
       manageVehicleStatuses: 'Статусы транспорта', createVehicleStatus: 'Создать новый статус', close: 'Закрыть',
       vehicleStatusColor: 'Цвет', vehicleStatusPreview: 'Пример статуса',
       removeVehicleStatus: 'Удалить статус', replacementVehicleStatus: 'Статус на замену',
@@ -102,9 +105,12 @@
       vehicleDatabaseText: 'Sections and records are synchronized with Google Sheets.', importCurrent: 'Import current list',
       addVehicle: 'Add vehicle', sections: 'Categories and sections', filterSection: 'Filter by category or section', allSections: 'All categories and sections',
       vehicleCount: 'Showing {shown} of {total}', noVehiclesInSection: 'There are no records in the selected section.',
-      bulkSelectAll: 'Select all vehicles', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
+      bulkSelect: 'Select vehicles', bulkSelectAll: 'Select all vehicles', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
       bulkCount: '{selected} of {total} selected', bulkSelectVehicle: 'Select vehicle {number}',
       bulkConfirm: 'Set the status of the selected vehicles ({count}) to “{status}”?',
+      bulkSelectionHint: 'Check the categories and models you need. Leaving a list unchecked includes all its options.',
+      bulkModels: 'Models', bulkNoModel: 'Model not specified', bulkNoModels: 'There are no vehicles in the selected categories.',
+      bulkMatchingCount: '{selected} of {total} match', bulkConfirmSelection: 'Select',
       manageVehicleStatuses: 'Vehicle statuses', createVehicleStatus: 'Create a new status', close: 'Close',
       vehicleStatusColor: 'Color', vehicleStatusPreview: 'Status preview',
       removeVehicleStatus: 'Delete status', replacementVehicleStatus: 'Replacement status',
@@ -1092,15 +1098,86 @@
     return state.vehicleDatabase.vehicles.map(vehicle => vehicle.id);
   }
 
+  function vehiclePickerOption(value, name, count, depth = 0) {
+    const option = document.createElement('label');
+    option.className = 'admin-vehicle-picker-option';
+    option.style.setProperty('--section-depth', String(Math.min(depth, 4)));
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = value;
+    const label = document.createElement('span');
+    label.textContent = name;
+    const badge = document.createElement('span');
+    badge.className = 'admin-vehicle-picker-option-count';
+    badge.textContent = count;
+    badge.setAttribute('aria-hidden', 'true');
+    option.append(checkbox, label, badge);
+    return option;
+  }
+
+  function openVehiclePicker() {
+    const { sections, vehicles } = state.vehicleDatabase;
+    const categoryOptions = orderedVehicleSections(sections).map(({ section, depth }) => {
+      const sectionIds = vehicleSectionFilterIds(section.id, sections);
+      const count = vehicles.filter(vehicle => sectionIds.has(vehicle.sectionId)).length;
+      const name = vehicleSectionLabel(section) || section.nameRu || section.id;
+      const option = vehiclePickerOption(section.id, name, count, depth);
+      option.querySelector('input').checked = section.id === state.vehicleSectionFilter;
+      return option;
+    });
+    const modelNames = [...new Set(vehicles.map(vehicle => vehicle.model || ''))]
+      .sort((left, right) => left.localeCompare(right, state.language, { numeric: true }));
+    byId('vehicle-picker-sections').replaceChildren(...categoryOptions);
+    byId('vehicle-picker-models').replaceChildren(...modelNames.map(name => vehiclePickerOption(name, name || t('bulkNoModel'), 0)));
+    byId('vehicle-picker-clear').hidden = !state.selectedVehicleIds.size;
+    updateVehiclePicker();
+    byId('vehicle-picker').showModal();
+  }
+
+  function updateVehiclePicker() {
+    const { sections, vehicles } = state.vehicleDatabase;
+    const chosenCategories = byId('vehicle-picker-sections').querySelectorAll('input:checked');
+    const sectionIds = new Set();
+    chosenCategories.forEach(input => {
+      vehicleSectionFilterIds(input.value, sections).forEach(id => sectionIds.add(id));
+    });
+    const modelOptions = byId('vehicle-picker-models');
+    const chosenModels = new Set(Array.from(modelOptions.querySelectorAll('input:checked'), input => input.value));
+    const modelCounts = new Map();
+    const matches = [];
+    for (const vehicle of vehicles) {
+      if (sectionIds.size && !sectionIds.has(vehicle.sectionId)) continue;
+      const model = vehicle.model || '';
+      modelCounts.set(model, (modelCounts.get(model) || 0) + 1);
+      if (!chosenModels.size || chosenModels.has(model)) matches.push(vehicle.id);
+    }
+
+    for (const option of modelOptions.children) {
+      const input = option.querySelector('input');
+      const count = modelCounts.get(input.value) || 0;
+      option.hidden = !count && !input.checked;
+      option.lastElementChild.textContent = count;
+    }
+    byId('vehicle-picker-no-models').hidden = Boolean(modelCounts.size || chosenModels.size);
+    byId('vehicle-picker-count').textContent = t('bulkMatchingCount')
+      .replace('{selected}', matches.length).replace('{total}', vehicles.length);
+    byId('vehicle-picker-confirm').disabled = matches.length === 0;
+    return matches;
+  }
+
+  function applyVehicleSelection(ids) {
+    state.selectedVehicleIds = new Set(ids);
+    byId('vehicle-picker').close();
+    updateVehicleBulkControls();
+  }
+
   function updateVehicleBulkControls() {
     const total = state.vehicleDatabase.vehicles.length;
     const selected = state.selectedVehicleIds.size;
     const pending = state.savingVehicles;
-    const selectAll = byId('vehicle-bulk-select-all');
     const status = byId('vehicle-bulk-status');
     byId('vehicle-bulk-form').hidden = total === 0;
-    selectAll.textContent = t(selected === total ? 'bulkClear' : 'bulkSelectAll');
-    selectAll.disabled = pending;
+    byId('vehicle-bulk-select').disabled = pending;
     status.disabled = pending;
     byId('vehicle-bulk-apply').disabled = pending || !selected || !status.value;
     byId('vehicle-bulk-count').textContent = t('bulkCount').replace('{selected}', selected).replace('{total}', total);
@@ -1657,10 +1734,15 @@
       state.vehicleSectionFilter = event.currentTarget.value;
       renderVehicles();
     });
-    byId('vehicle-bulk-select-all').addEventListener('click', () => {
-      const ids = getVehicleIds();
-      state.selectedVehicleIds = new Set(state.selectedVehicleIds.size === ids.length ? [] : ids);
-      updateVehicleBulkControls();
+    byId('vehicle-bulk-select').addEventListener('click', openVehiclePicker);
+    byId('vehicle-picker-all').addEventListener('click', () => applyVehicleSelection(getVehicleIds()));
+    byId('vehicle-picker-clear').addEventListener('click', () => applyVehicleSelection([]));
+    const pickerForm = byId('vehicle-picker-form');
+    pickerForm.addEventListener('change', updateVehiclePicker);
+    pickerForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const ids = updateVehiclePicker();
+      if (ids.length) applyVehicleSelection(ids);
     });
     byId('vehicle-bulk-status').addEventListener('change', updateVehicleBulkControls);
     byId('vehicle-bulk-form').addEventListener('submit', event => {

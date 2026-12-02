@@ -158,6 +158,40 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .admin-form-section-heading--actions { grid-template-columns: 36px minmax(0, 1fr) auto; }
 .admin-dialog-actions--sticky { align-items: center; margin: 0; padding: 15px 22px; border-top: 1px solid var(--admin-border); background: var(--admin-surface); }
 .admin-dialog-actions--sticky .admin-notice { flex: 1; min-width: 0; margin: 0 auto 0 0; }
+.admin-vehicle-picker-trigger { display: inline-flex; align-items: center; gap: 12px; }
+.admin-vehicle-picker-trigger::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.admin-vehicle-picker { width: min(720px, calc(100vw - 32px)); }
+.admin-vehicle-picker-hint { margin: 0; color: var(--admin-muted); font-size: .9rem; }
+.admin-vehicle-picker-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-vehicle-picker-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.admin-vehicle-picker-groups fieldset { min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--admin-border); border-radius: 4px; }
+.admin-vehicle-picker-groups legend { padding: 0 5px; font-size: .88rem; font-weight: 800; }
+.admin-vehicle-picker-options { max-height: 230px; overflow-y: auto; }
+.admin-vehicle-picker-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 8px 5px calc(8px + var(--section-depth, 0) * 10px);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.admin-vehicle-picker-option[hidden] { display: none; }
+.admin-vehicle-picker-option:hover, .admin-vehicle-picker-option:has(input:checked) { background: var(--admin-surface-2); }
+.admin-vehicle-picker-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--admin-primary); cursor: pointer; }
+.admin-vehicle-picker-option-count { color: var(--admin-muted); font-variant-numeric: tabular-nums; }
+.admin-vehicle-picker-count { flex: 1; margin: 0; }
 .admin-photo-list { display: grid; gap: 12px; }
 .admin-photo-card { position: relative; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; padding: 14px; border: 1px solid var(--admin-border); background: var(--admin-surface); }
 .admin-photo-preview { position: relative; display: grid; place-items: center; min-height: 154px; overflow: hidden; border: 1px solid var(--admin-border); background: #101317; }
@@ -223,6 +257,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .admin-score-field { grid-template-columns: 1fr; }
   .admin-score-control { grid-template-columns: 38px minmax(58px, 1fr) 44px 38px; width: 100%; }
   .admin-score-control input { width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .admin-vehicle-picker-groups { grid-template-columns: 1fr; }
+  .admin-vehicle-picker-options { max-height: 180px; }
 }
 
 @keyframes adminDialogIn {
