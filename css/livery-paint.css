@@ -417,6 +417,36 @@
 .paint-effect-value input { flex: 1; min-width: 0; }
 .paint-effect-value output { min-width: 3em; text-align: right; }
 .paint-card-actions { display: flex; justify-content: flex-end; gap: 5px; }
+.paint-card-slots { width: min(600px, 100%); }
+.paint-slot-controls,
+.paint-slot-list,
+.paint-slot-create {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.paint-slot-list { list-style: none; }
+.paint-slot-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--paint-edge);
+  border-radius: 8px;
+}
+.paint-slot-list .paint-slot-current { border-color: var(--paint-accent); }
+.paint-slot-caption { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.paint-slot-caption span, .paint-slots-note { color: var(--paint-muted); }
+.paint-slot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.paint-slot-actions input[type="text"] { flex: 1 1 144px; min-width: 0; }
+.paint-slot-status:empty { display: none; }
+.paint-slot-status.paint-slot-error { color: var(--trp-editor-danger, #c94747); }
+#livery-paint .paint-slot-controls button:not(.paint-primary) { border-color: var(--paint-edge); }
 .paint-card-fonts {
   display: flex;
   flex-direction: column;
@@ -539,6 +569,7 @@
   .paint-menu > div { inset: calc(100% + 2px) 6px auto; min-width: 0; }
   .paint-footer { gap: 3px 5px; padding-inline: 6px; }
   .paint-zoom { margin-left: auto; }
+  #livery-paint .paint-slot-actions input[type="text"] { min-height: 36px; font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

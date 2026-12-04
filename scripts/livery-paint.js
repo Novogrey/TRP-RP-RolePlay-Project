@@ -9,6 +9,7 @@
   } = paint.engine;
   const { effects, interfaceMarkup, loadTemplates, models, templates, tools, translate } = paint.ui;
   const { defaultFont, picker: fontPicker, prepare: prepareFont } = paint.fonts;
+  const slots = paint.slots;
 
   const launch = document.getElementById('livery-paint-open');
   const dialog = document.getElementById('livery-paint');
@@ -28,6 +29,7 @@
   let language;
   let project;
   let currentTemplate;
+  let currentSlot;
   let selectedModel = 'ziu';
   let activeTool = 'brush';
   let activePanel = 'layers';
@@ -195,18 +197,24 @@
       await image.decode();
       if (sequence !== loadSequence || !dialog.open || refs.library.hidden || template.model !== selectedModel) return;
       if (!validSize(image.naturalWidth, image.naturalHeight, 2)) throw new Error('Invalid template dimensions');
-      project = new PaintDocument(image, t('base'), t('paint'), 'start');
-      currentTemplate = template;
-      selection = null;
-      cloneSource = null;
-      choosingSource = false;
-      setTool('brush');
-      positions.fit = true;
-      showWorkspace();
-      status();
+      activateProject(PaintDocument.fromTemplate(image, t('base'), t('paint'), 'start'), template);
     } catch {
       if (sequence === loadSequence) refs.libraryStatus.textContent = t('imageError');
     }
+  }
+
+  function activateProject(nextProject, template, slot) {
+    project = nextProject;
+    currentTemplate = template;
+    currentSlot = slot;
+    selectedModel = template.model;
+    selection = null;
+    cloneSource = null;
+    choosingSource = false;
+    setTool('brush');
+    positions.fit = true;
+    showWorkspace();
+    status();
   }
 
   function renderOptions() {
@@ -274,6 +282,7 @@
     const editing = Boolean(project) && !refs.work.hidden;
     refs.heading.classList.toggle('paint-sr-only', editing);
     refs.commandButtons.hidden = !editing;
+    button('slots').disabled = Boolean(placement);
     button('png').hidden = !editing;
     button('png').disabled = !editing || Boolean(placement);
     button('templates').disabled = !editing || Boolean(placement);
@@ -288,7 +297,8 @@
     }
     const { width, height, layers } = project.state;
     refs.modelName.textContent = currentTemplate.group;
-    refs.subtitle.textContent = `${t(currentTemplate.label)}${project.dirty ? ' •' : ''}`;
+    const label = currentSlot ? `${t(currentTemplate.label)} · ${currentSlot.name}` : t(currentTemplate.label);
+    refs.subtitle.textContent = `${label}${project.dirty ? ' •' : ''}`;
     refs.size.textContent = `${width} × ${height} px`;
     refs.coords.textContent = '';
     if (refs.art.width !== width || refs.art.height !== height) {
@@ -1121,11 +1131,168 @@
     popup = null;
     refs.popup.hidden = true;
     refs.work.inert = false;
+    refs.library.inert = false;
     refs.card.replaceChildren();
-    refs.card.classList.remove('paint-card-fonts');
+    refs.card.classList.remove('paint-card-fonts', 'paint-card-slots');
     if (lastFocus?.isConnected && !lastFocus.closest('details:not([open])')) lastFocus.focus();
     else refs.viewport.focus();
     renderArtwork();
+  }
+
+  function openSlots() {
+    lastFocus = document.activeElement;
+    const panel = popup = { action: 'slots', canSave: Boolean(project && refs.library.hidden) };
+    refs.work.inert = true;
+    refs.library.inert = true;
+    refs.popup.hidden = false;
+    refs.card.classList.add('paint-card-slots');
+    refs.card.innerHTML = `
+      <h3 id="paint-popup-title">${t('slotsTitle')}</h3>
+      <p class="paint-slots-note">${t('slotsLocal')}</p>
+      <fieldset class="paint-slot-controls">
+        ${panel.canSave ? `<form class="paint-slot-create">
+          <label for="paint-slot-name">${t('slotName')}</label>
+          <div class="paint-slot-actions">
+            <input id="paint-slot-name" type="text" maxlength="100" required>
+            <button type="submit" class="paint-primary">${t('slotSaveNew')}</button>
+          </div>
+        </form>` : ''}
+        <ul class="paint-slot-list"></ul>
+        <div class="paint-slot-actions">
+          <button type="button" data-slot-action="export">${t('slotsExport')}</button>
+          <button type="button" data-slot-action="import">${t('slotsImport')}</button>
+          <input type="file" accept=".json,application/json" hidden>
+        </div>
+      </fieldset>
+      <p class="paint-slot-status" role="status"></p>
+      <div class="paint-card-actions"><button type="button" data-action="popupClose">${t('close')}</button></div>`;
+    panel.controls = refs.card.querySelector('fieldset');
+    panel.list = refs.card.querySelector('.paint-slot-list');
+    panel.status = refs.card.querySelector('.paint-slot-status');
+
+    const form = panel.controls.querySelector('form');
+    if (form) form.addEventListener('submit', event => {
+      event.preventDefault();
+      const input = form.querySelector('input');
+      const name = input.value.trim();
+      if (!name) {
+        input.value = '';
+        input.reportValidity();
+        return;
+      }
+      void runSlotTask(panel, 'slotSaved', async () => {
+        await saveSlot(name);
+        input.value = '';
+        await renderSlotList(panel);
+      });
+    });
+
+    const exportButton = panel.controls.querySelector('[data-slot-action="export"]');
+    exportButton.addEventListener('click', () => void runSlotTask(panel, 'slotsExported', exportSlots));
+    const file = panel.controls.querySelector('input[type="file"]');
+    panel.controls.querySelector('[data-slot-action="import"]').addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const backup = file.files[0];
+      file.value = '';
+      if (!backup) return;
+      void runSlotTask(panel, 'slotsImported', async () => {
+        await slots.importFile(backup);
+        await renderSlotList(panel);
+      });
+    });
+
+    refs.card.querySelector('[data-action="popupClose"]').focus();
+    void runSlotTask(panel, '', () => renderSlotList(panel));
+  }
+
+  async function runSlotTask(panel, done, task) {
+    if (panel.controls.disabled) return;
+    panel.controls.disabled = true;
+    panel.status.classList.remove('paint-slot-error');
+    panel.status.textContent = t('slotBusy');
+    try {
+      await task();
+      panel.status.textContent = done ? t(done) : '';
+    } catch {
+      panel.status.classList.add('paint-slot-error');
+      panel.status.textContent = t('slotsError');
+    } finally {
+      panel.controls.disabled = false;
+    }
+  }
+
+  async function renderSlotList(panel) {
+    const records = await slots.list();
+    const rows = records.map(record => {
+      const template = templates.find(item => item.key === record.templateKey);
+      const current = record.id === currentSlot?.id;
+      const row = element('li', current ? 'paint-slot-current' : '');
+      const caption = element('div', 'paint-slot-caption');
+      caption.append(element('strong', '', record.name));
+      if (template) caption.append(element('span', '', `${template.group} · ${t(template.label)}`));
+      const actions = element('div', 'paint-slot-actions');
+      const action = (name, label, handler) => {
+        const button = element('button', '', t(label));
+        button.type = 'button';
+        button.dataset.slotAction = name;
+        button.addEventListener('click', handler);
+        actions.append(button);
+      };
+      action('open', 'slotOpen', () => {
+        if (project?.dirty && !window.confirm(t('slotOpenConfirm'))) return;
+        void runSlotTask(panel, '', async () => {
+          const slot = await slots.load(record.id);
+          if (popup !== panel) return;
+          closePopup();
+          activateProject(PaintDocument.fromSlot(slot), template, record);
+          status('slotLoaded');
+        });
+      });
+      if (panel.canSave) action('update', current ? 'slotSaveChanges' : 'slotUpdate', () => {
+        if (!current && !window.confirm(t('slotReplaceConfirm'))) return;
+        void runSlotTask(panel, 'slotSaved', async () => {
+          await saveSlot(record.name, record.id);
+          await renderSlotList(panel);
+        });
+      });
+      action('delete', 'slotDelete', () => {
+        if (!window.confirm(t('slotDeleteConfirm'))) return;
+        void runSlotTask(panel, 'slotRemoved', async () => {
+          await slots.remove(record.id);
+          if (currentSlot?.id === record.id) {
+            currentSlot = undefined;
+            project.saved = null;
+            renderDocument(null);
+          }
+          await renderSlotList(panel);
+        });
+      });
+      row.append(caption, actions);
+      return row;
+    });
+    panel.list.replaceChildren(...(rows.length ? rows : [element('li', 'paint-slots-note', t('slotsEmpty'))]));
+  }
+
+  async function saveSlot(name, id) {
+    const editing = project;
+    const { state, activeId } = editing;
+    const savedId = await slots.save({ id, name, templateKey: currentTemplate.key, state, activeId });
+    editing.saved = state;
+    if (project === editing) {
+      currentSlot = { id: savedId, name };
+      renderDocument(null);
+    }
+  }
+
+  async function exportSlots() {
+    const url = URL.createObjectURL(await slots.exportFile());
+    const link = element('a');
+    link.href = url;
+    link.download = 'trp-livery-slots.json';
+    dialog.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   function openFontPicker() {
@@ -1197,8 +1364,7 @@
   async function downloadPng() {
     if (!project) return;
     const documentAtExport = project;
-    const exportedState = project.state;
-    const { width, height, layers } = exportedState;
+    const { width, height, layers } = documentAtExport.state;
     const name = currentTemplate.key.replace(/_guide$/, '') + '-livery.png';
     const image = bitmap(width, height);
     composite(image, layers);
@@ -1213,9 +1379,7 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      documentAtExport.saved = exportedState;
       if (project === documentAtExport && refs.library.hidden) {
-        renderDocument();
         status('exported');
       }
     } catch {
@@ -1314,16 +1478,20 @@
       void toggleFullscreen();
       return;
     }
+    if (action === 'slots') {
+      if (!gesture && !placement && !popup) openSlots();
+      return;
+    }
+    if (action === 'popupClose') {
+      closePopup();
+      return;
+    }
     if (!project) return;
     if (action === 'backToWork') {
       showWorkspace();
       return;
     }
     if (refs.work.hidden) return;
-    if (action === 'popupClose') {
-      closePopup();
-      return;
-    }
     if (action === 'popupApply') {
       applyPopup();
       return;
@@ -1423,14 +1591,14 @@
   }
 
   function handleKeys(event) {
-    if (!dialog.open || refs.work.hidden) return;
+    if (!dialog.open) return;
     if (popup) {
       if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type === 'number') {
         event.preventDefault();
         applyPopup();
       }
       if (event.key === 'Tab') {
-        const inputs = [...refs.card.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)')];
+        const inputs = [...refs.card.querySelectorAll('button:enabled, input:enabled:not([hidden]), select:enabled')];
         if ((event.shiftKey && event.target === inputs[0]) || (!event.shiftKey && event.target === inputs.at(-1))) {
           event.preventDefault();
           (event.shiftKey ? inputs.at(-1) : inputs[0]).focus();
@@ -1438,6 +1606,7 @@
       }
       return;
     }
+    if (refs.work.hidden) return;
     if (placement && event.key === 'Enter' && !event.target.closest('button')) {
       event.preventDefault();
       if (event.target.dataset.placement) updatePlacement(event.target);

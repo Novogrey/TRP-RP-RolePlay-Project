@@ -155,18 +155,29 @@
   }
 
   class PaintDocument {
-    constructor(source, sourceName, paintName, label) {
+    static fromTemplate(source, sourceName, paintName, label) {
       const width = source.naturalWidth;
       const height = source.naturalHeight;
       const background = bitmap(width, height);
       background.getContext('2d').drawImage(source, 0, 0);
       const paint = layer(paintName, bitmap(width, height));
-      this.history = [{
+      return new PaintDocument({
         label, width, height, layers: [layer(sourceName, background), paint], activeId: paint.id
-      }];
+      });
+    }
+
+    static fromSlot({ width, height, layers, activeIndex }) {
+      const restored = layers.map(({ name, image, visible, opacity, blend }) => ({
+        ...layer(name, image), visible, opacity, blend
+      }));
+      return new PaintDocument({ label: 'slotLoaded', width, height, layers: restored, activeId: restored[activeIndex].id });
+    }
+
+    constructor(state) {
+      this.history = [state];
       this.index = 0;
-      this.saved = this.state;
-      this.activeId = paint.id;
+      this.saved = state;
+      this.activeId = state.activeId;
     }
 
     get state() { return this.history[this.index]; }

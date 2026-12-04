@@ -11,7 +11,7 @@
     ['slate', 'medium', 'Сланец', 'Slate', '#4b5668', '#374252', '#f6f8fc', '#a8ceff', '#273142'],
     ['clay', 'medium', 'Глина', 'Clay', '#c4a89e', '#e5cdc3', '#302121', '#8e3846', '#493135'],
     ['sage', 'medium', 'Шалфей', 'Sage', '#a7b0a2', '#d2dbcc', '#25372f', '#275d48', '#34493e'],
-    ['light', 'light', 'Классическая светлая', 'Classic light', '#e8e5e0', '#dedad4', '#2a2a2a', '#4a90e2', '#1a1a1a'],
+    ['light', 'light', 'Классическая светлая', 'Classic light', '#f1f3f8', '#ffffff', '#182335', '#0967ce', '#f8f9fd'],
     ['paper', 'light', 'Бумага', 'Paper', '#f6efe3', '#fffbf3', '#372a22', '#9c4a28', '#372a22'],
     ['frost', 'light', 'Иней', 'Frost', '#eaf2f8', '#fafcff', '#1b3249', '#1d5da3', '#213b54']
   ].map(([id, group, ru, en, ...values]) => ({
@@ -98,6 +98,7 @@
       paint(root, colors);
       root.dataset.trpPalette = id;
       root.style.colorScheme = preferences.theme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.navigation);
     } else {
       delete root.dataset.trpPalette;
       root.style.removeProperty('color-scheme');

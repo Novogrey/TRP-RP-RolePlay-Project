@@ -28,7 +28,7 @@
   });
 
   function container() {
-    return document.querySelector('.tables-section .container');
+    return document.getElementById('vehicle-list-content') || document.querySelector('.tables-section .container');
   }
 
   function loadCollapsedGroups() {
@@ -55,12 +55,14 @@
   }
 
   function syncPageTitle() {
-    const title = language() === 'en'
+    const english = language() === 'en';
+    const title = english
       ? 'Officially registered rolling stock of "TRP RP"'
       : 'Официально зарегистрированный подвижной состав "TRP RP"';
     document.title = title;
     const heading = document.querySelector('.hero-list-content h1, .hero-list h1');
-    if (heading && heading.textContent !== title) heading.textContent = title;
+    const pageHeading = english ? 'Transport' : 'Транспорт';
+    if (heading && heading.textContent !== pageHeading) heading.textContent = pageHeading;
   }
 
   function text() {
@@ -217,6 +219,7 @@
       state.append(retry);
     }
     target.append(state);
+    window.TrpVehicleWorkspace?.refresh();
   }
 
   function cellWithSpan(className, vehicle, value, dataAttribute = 'id') {

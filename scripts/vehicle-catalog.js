@@ -94,5 +94,29 @@
     return [...models];
   }
 
-  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels, isTrolleybus, supportsElectronicBoards });
+  const previewAssets = Object.freeze({
+    'ZiU-682 (ZiU-9)': 'ziu-9.webp',
+    'ZiU-6205 (ZiU-10)': 'ziu-10.webp',
+    'ZiU-682 (ZiU-9) EMU': 'ziu-9-emu.webp',
+    'ZiU-682 (ZiU-9) Service vehicle': 'ziu-9-service.webp',
+    '(TrP Classic port) Tatra T6B5 (T3M)': 'tatra-t6b5.webp',
+    '(TrP Classic port) Tatra T6B5 (T3M) EMU': 'tatra-t6b5-emu.webp',
+    '(TrP Classic port) TrolZa-5265 Megapolis': 'trolza-5265.webp',
+    'Boat': 'boat.webp',
+    'VAZ-2109 Sputnik': 'vaz-2109.webp',
+    'Monorail': 'monorail.webp',
+    '(EmptyBase) Monorail': 'monorail-empty-base.webp',
+    '(NonRP) Tow Scooter': 'tow-scooter.webp',
+    '(NonRP) Tow ScooterHeavy': 'tow-scooter.webp'
+  });
+
+  function getPreviewAsset(model) {
+    const name = String(model || '');
+    if (Object.hasOwn(previewAssets, name)) return previewAssets[name];
+    if (/корабль|катер/i.test(name)) return previewAssets.Boat;
+    if (/scooter|скутер/i.test(name)) return previewAssets['(NonRP) Tow Scooter'];
+    return previewAssets[editorModel(name)] || '';
+  }
+
+  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels, getPreviewAsset, isTrolleybus, supportsElectronicBoards });
 }));

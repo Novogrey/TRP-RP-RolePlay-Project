@@ -117,6 +117,28 @@
     loading: ['Загружаем шаблон…', 'Loading template…'], imageError: ['Шаблон не загрузился. Повторите попытку.', 'Could not load template. Try again.'],
     packError: ['Шаблоны не загрузились. Нажмите на модель, чтобы повторить.', 'Could not load templates. Select the model to try again.'],
     replace: ['Открыть другой шаблон? Несохранённые правки будут потеряны.', 'Open another template? Unsaved edits will be lost.'],
+    slots: ['Слоты', 'Slots'],
+    slotsTitle: ['Слоты окрасок', 'Livery slots'],
+    slotName: ['Название слота', 'Slot name'],
+    slotSaveNew: ['Сохранить в новый слот', 'Save to a new slot'],
+    slotOpen: ['Открыть', 'Open'],
+    slotUpdate: ['Перезаписать', 'Overwrite'],
+    slotSaveChanges: ['Сохранить изменения', 'Save changes'],
+    slotDelete: ['Удалить', 'Delete'],
+    slotsEmpty: ['Сохранённых окрасок пока нет.', 'There are no saved liveries yet.'],
+    slotsLocal: ['Слоты хранятся в этом браузере. Для переноса скачайте JSON со всеми слотами.', 'Slots are stored in this browser. Download the JSON file to transfer all slots.'],
+    slotsExport: ['Экспорт JSON', 'Export JSON'],
+    slotsImport: ['Импорт JSON', 'Import JSON'],
+    slotSaved: ['Окраска сохранена в слот.', 'Livery saved to the slot.'],
+    slotLoaded: ['Слот открыт', 'Slot opened'],
+    slotBusy: ['Подождите…', 'Please wait…'],
+    slotRemoved: ['Слот удалён.', 'Slot deleted.'],
+    slotsExported: ['Файл со всеми слотами готов к скачиванию.', 'The file with all slots is ready to download.'],
+    slotsImported: ['Слоты из файла добавлены.', 'Slots from the file were added.'],
+    slotsError: ['Не удалось выполнить операцию. Проверьте доступность хранилища браузера и формат файла.', 'Could not complete the operation. Check that browser storage is available and the file format is correct.'],
+    slotDeleteConfirm: ['Удалить этот слот?', 'Delete this slot?'],
+    slotReplaceConfirm: ['Заменить содержимое этого слота текущей окраской?', 'Replace this slot with the current livery?'],
+    slotOpenConfirm: ['Открыть выбранный слот? Несохранённые правки будут потеряны.', 'Open this slot? Unsaved edits will be lost.'],
     exported: ['PNG подготовлен к скачиванию.', 'PNG is ready to download.'],
     pngError: ['Не удалось создать PNG.', 'Could not create PNG.'],
     tooLarge: ['Достигнут лимит размера изображения или количества слоёв.', 'The image size or layer limit has been reached.'],
@@ -202,6 +224,7 @@
           ${menu('adjustments', Object.keys(effects))}
         </nav>
         <div class="paint-header-actions">
+          ${action('slots')}
           ${action('png', '', 'png', 'paint-primary')}
           ${action('fullscreen', '⛶', 'fullscreen', 'paint-icon')} ${action('close', '×', 'close', 'paint-icon')}
         </div>
@@ -274,5 +297,5 @@
     `;
   }
 
-  paint.ui = { effects, interfaceMarkup, loadTemplates, models, templates, tools, translate };
+  paint.ui = { blends, effects, interfaceMarkup, loadTemplates, models, templates, tools, translate };
 })();
