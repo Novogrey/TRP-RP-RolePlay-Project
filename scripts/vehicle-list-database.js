@@ -407,13 +407,27 @@
     }
   }
 
+  let pendingDatabase;
+
+  function applyDatabase(database) {
+    pendingDatabase = undefined;
+    render(database);
+    persistSnapshot(database);
+  }
+
+  function applyPendingDatabase() {
+    if (!pendingDatabase || document.getElementById('tbusModalOverlay')?.open) return;
+    applyDatabase(pendingDatabase);
+  }
+
   async function load() {
     window.clearTimeout(refreshTimer);
     if (requestPending || document.hidden) return;
     requestPending = true;
     if (!window.TRPVehicleDatabase) showState('loading', text().loading);
     try {
-      const current = window.TRPVehicleDatabase;
+      applyPendingDatabase();
+      const current = pendingDatabase || window.TRPVehicleDatabase;
       const url = new URL(api);
       url.searchParams.set('action', 'vehicle-list');
       url.searchParams.set('format', 'compact');
@@ -430,11 +444,8 @@
         : JSON.stringify(database) === JSON.stringify(current);
       if (unchanged) return;
 
-      render(database);
-      persistSnapshot(database);
-      if (document.getElementById('tbusModalOverlay')?.classList.contains('active')) {
-        syncVehicleModal(document.getElementById('modalBoardNumber')?.textContent?.trim());
-      }
+      if (document.getElementById('tbusModalOverlay')?.open) pendingDatabase = database;
+      else applyDatabase(database);
     } catch (error) {
       if (!window.TRPVehicleDatabase) {
         console.error('Vehicle database load failed:', error);
@@ -467,9 +478,7 @@
   }
 
   function modalCopy() {
-    return language() === 'en'
-      ? { noData: 'Not specified', author: 'Author', photoAlt: 'Vehicle photo' }
-      : { noData: 'Не указано', author: 'Автор', photoAlt: 'Фотография транспорта' };
+    return language() === 'en' ? 'Not specified' : 'Не указано';
   }
 
   function setModalValue(id, value) {
@@ -478,7 +487,7 @@
     const normalized = String(value == null ? '' : value).trim();
     target.textContent = normalized && normalized !== '-' && normalized !== '—'
       ? normalized
-      : modalCopy().noData;
+      : modalCopy();
   }
 
   function formatVehicleDate(value) {
@@ -516,68 +525,13 @@
       : [];
   }
 
-  function renderVehiclePhotos(vehicle) {
-    const section = document.getElementById('modalPhotosSection');
-    const list = document.getElementById('modalPhotosList');
-    if (!section || !list) return;
-    const photos = vehiclePhotos(vehicle);
-    list.replaceChildren();
-    section.hidden = !photos.length;
-    section.style.display = photos.length ? '' : 'none';
-    photos.forEach((photo, index) => {
-      const card = element('article', 'tbus-photo-card');
-      card.style.setProperty('--photo-index', String(index));
-      const imageWrap = element('div', 'tbus-photo-img-wrap');
-      const image = document.createElement('img');
-      image.className = 'tbus-photo-img';
-      image.src = resolvePhotoUrl(photo.img);
-      image.alt = `${modalCopy().photoAlt} ${vehicle.boardNumber || vehicle.id}`;
-      image.loading = 'lazy';
-      image.addEventListener('error', () => card.remove());
-      imageWrap.append(image);
-
-      const meta = element('div', 'tbus-photo-meta');
-      const depot = language() === 'en' ? photo.depot_en || photo.depot_ru : photo.depot_ru || photo.depot_en;
-      if (depot) meta.append(element('div', 'tbus-photo-depot', depot));
-      if (photo.date) meta.append(element('div', 'tbus-photo-date', photo.date));
-      if (photo.author) {
-        const authorRow = element('div', 'tbus-photo-author-row');
-        authorRow.append(document.createTextNode(`${modalCopy().author}: `));
-        const authorUrl = resolvePhotoUrl(photo.authorUrl);
-        if (authorUrl) {
-          const author = element('a', 'tbus-photo-author', photo.author);
-          author.href = authorUrl;
-          author.target = '_blank';
-          author.rel = 'noopener noreferrer';
-          authorRow.append(author);
-        } else {
-          authorRow.append(element('span', 'tbus-photo-author', photo.author));
-        }
-        meta.append(authorRow);
-      }
-      const event = language() === 'en'
-        ? photo.event_en || photo.event_ru || photo.event
-        : photo.event_ru || photo.event || photo.event_en;
-      if (event) meta.append(element('div', 'tbus-photo-event', event));
-      card.append(imageWrap, meta);
-      list.append(card);
-    });
-  }
-
   function syncVehicleModal(boardNumber) {
     const vehicle = vehicleByBoardNumber(boardNumber);
     if (!vehicle) {
       updateRegistrationButton('');
-      return;
+      return false;
     }
     const lang = language();
-    const modal = document.getElementById('tbusModal');
-    const overlay = document.getElementById('tbusModalOverlay');
-    if (overlay) {
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-labelledby', 'modalBoardNumber');
-    }
     setModalValue('modalBoardNumber', vehicle.boardNumber || vehicle.id);
     setModalValue('modalDepot', vehicleSectionPath(vehicle, lang));
     setModalValue('modalModel', vehicle.model);
@@ -593,7 +547,7 @@
     const status = document.getElementById('modalStatusBadge');
     if (status) {
       status.dataset.status = vehicle.status || '';
-      status.textContent = localizedStatus(vehicle.status, lang) || modalCopy().noData;
+      status.textContent = localizedStatus(vehicle.status, lang) || modalCopy();
       if (!applyStatusColor(status, status.dataset.status)) window.updateStatusStyle?.(status, status.dataset.status);
     }
     const copyButton = document.getElementById('modalCopyBtn');
@@ -601,18 +555,13 @@
       copyButton.dataset.code = String(vehicle.code || '').trim();
       copyButton.disabled = !copyButton.dataset.code;
     }
-    ['modalLivery', 'modalInfo', 'modalDrivers', 'modalCode'].forEach(id => {
-      document.getElementById(id)?.closest('.tbus-info-row')?.classList.add('tbus-info-row--wide');
+    window.TrpVehicleWorkspace?.setPhotos(document.getElementById('modalPhotosSection'), {
+      board: String(boardNumber),
+      model: vehicle.model,
+      items: vehiclePhotos(vehicle)
     });
-    document.querySelectorAll('#tbusModal .tbus-info-row').forEach((row, index) => {
-      row.style.setProperty('--row-index', String(index));
-    });
-    renderVehiclePhotos(vehicle);
     updateRegistrationButton(boardNumber);
-    if (modal) {
-      modal.classList.remove('is-populated');
-      window.requestAnimationFrame(() => modal.classList.add('is-populated'));
-    }
+    return true;
   }
 
   function updateRegistrationButton(boardNumber) {
@@ -640,11 +589,12 @@
   function restoreAfterBodyReplacement() {
     clearTimeout(restoreTimer);
     restoreTimer = window.setTimeout(() => {
+      applyPendingDatabase();
       const target = container();
       if (!target || !window.TRPVehicleDatabase) return;
       if (target !== renderedContainer) render(window.TRPVehicleDatabase);
       const overlay = document.getElementById('tbusModalOverlay');
-      const activeBoardNumber = overlay?.classList.contains('active')
+      const activeBoardNumber = overlay?.open
         ? document.getElementById('modalBoardNumber')?.textContent?.trim()
         : '';
       updateRegistrationButton(activeBoardNumber);
@@ -660,6 +610,7 @@
     forBoard: number => vehiclePhotos(vehicleByBoardNumber(number)),
     url: resolvePhotoUrl
   };
+  window.TrpVehicleDetails = { populate: syncVehicleModal };
 
   syncPageTitle();
   const snapshot = restoreSnapshot();
@@ -670,14 +621,13 @@
     else load();
   });
   document.addEventListener('click', event => {
-    const vehicleLink = event.target.closest('.tbus-link');
-    if (vehicleLink) {
-      window.setTimeout(() => syncVehicleModal(vehicleLink.dataset.id), 0);
-    }
     if (event.target.closest('#lang-btn')) {
       [100, 500, 1000, 1800, 2600].forEach(delay => window.setTimeout(restoreAfterBodyReplacement, delay));
     }
   });
+  document.addEventListener('close', event => {
+    if (event.target.id === 'tbusModalOverlay' && pendingDatabase) window.requestAnimationFrame(applyPendingDatabase);
+  }, true);
 
   new MutationObserver(() => {
     if (window.TRPVehicleDatabase && container() !== renderedContainer) restoreAfterBodyReplacement();

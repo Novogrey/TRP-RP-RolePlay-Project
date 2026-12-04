@@ -10,10 +10,7 @@
   let searchFrame;
   let currentLayout;
   let previewedRow;
-  let photoIndex = 0;
-  let photos = [];
-  let modelPreview = '';
-  let infoOpen = false;
+  const galleries = new WeakMap();
 
   function normalize(value) {
     return String(value || '').toLocaleLowerCase().replace(/ё/g, 'е').trim();
@@ -70,16 +67,10 @@
     if (empty) empty.textContent = copy.noResults;
   }
 
-  function showPhoto() {
-    const image = document.getElementById('vehicle-preview-image');
-    const media = image.parentElement;
-    const info = document.getElementById('vehicle-photo-info');
-    const toggle = document.getElementById('vehicle-photo-info-toggle');
-    const previous = document.getElementById('vehicle-photo-prev');
-    const next = document.getElementById('vehicle-photo-next');
-    const counter = document.getElementById('vehicle-photo-count');
-    const photo = photos[photoIndex];
-    const url = photo?.url || modelPreview;
+  function showPhoto(gallery) {
+    const { media, image, info, toggle, previous, next, counter, photos, index } = gallery;
+    const photo = photos[index];
+    const url = photo?.url || gallery.fallback;
     const copy = words();
     const english = document.documentElement.lang === 'en';
     media.hidden = !url;
@@ -88,11 +79,11 @@
     previous.hidden = next.hidden = counter.hidden = photos.length < 2;
     previous.setAttribute('aria-label', copy.previous);
     next.setAttribute('aria-label', copy.next);
-    counter.textContent = photos.length ? `${photoIndex + 1} / ${photos.length}` : '';
+    counter.textContent = photos.length ? `${index + 1} / ${photos.length}` : '';
     toggle.setAttribute('aria-label', copy.photoInfo);
-    toggle.setAttribute('aria-expanded', String(infoOpen));
+    toggle.setAttribute('aria-expanded', String(gallery.infoOpen));
     media.classList.toggle('is-photo', Boolean(photo));
-    media.classList.toggle('shows-info', infoOpen);
+    media.classList.toggle('shows-info', gallery.infoOpen);
 
     info.replaceChildren();
     if (photo) {
@@ -127,6 +118,74 @@
     toggle.hidden = info.hidden = !info.childElementCount;
   }
 
+  function createGallery(media) {
+    const gallery = {
+      media,
+      image: media.querySelector('img'),
+      info: media.querySelector('[data-photo-info]'),
+      counter: media.querySelector('[data-photo-count]'),
+      previous: media.querySelector('[data-photo-action="previous"]'),
+      next: media.querySelector('[data-photo-action="next"]'),
+      toggle: media.querySelector('[data-photo-action="info"]'),
+      failed: new Set(),
+      photos: [],
+      index: 0,
+      infoOpen: false
+    };
+    function advance(direction) {
+      const length = gallery.photos.length;
+      if (length < 2) return;
+      gallery.index = (gallery.index + length + direction) % length;
+      showPhoto(gallery);
+    }
+
+    gallery.previous.addEventListener('click', () => advance(-1));
+    gallery.next.addEventListener('click', () => advance(1));
+    gallery.toggle.addEventListener('click', () => {
+      gallery.infoOpen = !gallery.infoOpen;
+      gallery.toggle.setAttribute('aria-expanded', String(gallery.infoOpen));
+      media.classList.toggle('shows-info', gallery.infoOpen);
+    });
+    media.addEventListener('keydown', event => {
+      if (gallery.photos.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      advance(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    gallery.image.addEventListener('error', () => {
+      const photo = gallery.photos[gallery.index];
+      if (photo) {
+        gallery.failed.add(photo.url);
+        gallery.photos.splice(gallery.index, 1);
+        gallery.index = Math.min(gallery.index, Math.max(gallery.photos.length - 1, 0));
+      } else {
+        gallery.failed.add(gallery.fallback);
+        gallery.fallback = '';
+      }
+      showPhoto(gallery);
+    });
+    galleries.set(media, gallery);
+    return gallery;
+  }
+
+  function setPhotos(media, { board, model, items }) {
+    if (!media) return;
+    const gallery = galleries.get(media) || createGallery(media);
+    const current = gallery.board === board ? gallery.photos[gallery.index]?.url : '';
+    if (gallery.board !== board) {
+      gallery.failed.clear();
+      gallery.infoOpen = false;
+    }
+    gallery.board = board;
+    gallery.photos = (items || []).map(photo => ({ ...photo, url: window.TrpVehiclePhotos?.url(photo?.img) }))
+      .filter(photo => photo.url && !gallery.failed.has(photo.url));
+    gallery.index = Math.max(0, gallery.photos.findIndex(photo => photo.url === current));
+    const asset = window.TrpVehicleCatalog?.getPreviewAsset(model);
+    const fallback = asset ? new URL(asset, imageBase).href : '';
+    gallery.fallback = gallery.failed.has(fallback) ? '' : fallback;
+    gallery.image.alt = model || board;
+    showPhoto(gallery);
+  }
+
   function selectBoard(board) {
     const preview = document.getElementById('vehicle-browser-preview');
     const image = document.getElementById('vehicle-preview-image');
@@ -145,12 +204,9 @@
       return;
     }
 
-    const priorUrl = selectedBoard === id ? photos[photoIndex]?.url : '';
-    if (selectedBoard !== id) infoOpen = false;
     selectedBoard = id;
     const copy = words();
     const model = row.querySelector('.model')?.textContent?.trim() || row.cells[2]?.textContent?.trim() || '—';
-    const asset = window.TrpVehicleCatalog?.getPreviewAsset(model);
     const status = row.querySelector('.status, .statusdop');
     const badge = document.getElementById('vehicle-preview-status');
     const name = document.getElementById('vehicle-preview-model');
@@ -163,12 +219,7 @@
     badge.dataset.status = status?.dataset.status || '';
     badge.style.backgroundColor = status?.style.backgroundColor || '';
     badge.style.color = status?.style.color || '';
-    const gallery = window.TrpVehiclePhotos;
-    photos = (gallery?.forBoard(id) ?? []).map(photo => ({ ...photo, url: gallery.url(photo.img) }));
-    photoIndex = Math.max(0, photos.findIndex(photo => photo.url === priorUrl));
-    modelPreview = asset ? new URL(asset, imageBase).href : '';
-    image.alt = model;
-    showPhoto();
+    setPhotos(image.parentElement, { board: id, model, items: window.TrpVehiclePhotos?.forBoard(id) });
   }
 
   function refresh() {
@@ -196,7 +247,7 @@
     if (empty) empty.hidden = boards.length !== 0 || !list.querySelector('tbody > tr');
   }
 
-  window.TrpVehicleWorkspace = { matchesSearch, refresh };
+  window.TrpVehicleWorkspace = { matchesSearch, refresh, setPhotos };
 
   document.addEventListener('input', ({ target }) => {
     if (target.id !== 'vehicle-search') return;
@@ -225,27 +276,11 @@
       [...document.querySelectorAll(boardSelector)].find(board => board.dataset.id === selectedBoard)?.click();
       return;
     }
-    const photoButton = event.target.closest('#vehicle-photo-prev, #vehicle-photo-next, #vehicle-photo-info-toggle');
-    if (photoButton) {
-      if (photoButton.id === 'vehicle-photo-info-toggle') infoOpen = !infoOpen;
-      else if (photos.length) photoIndex = (photoIndex + photos.length + (photoButton.id === 'vehicle-photo-next' ? 1 : -1)) % photos.length;
-      showPhoto();
-      return;
-    }
     const row = event.target.closest('#vehicle-list-content .table-block tbody > tr:not([hidden])');
     const board = row?.querySelector('.tbus-link');
     if (!board) return;
     selectBoard(board);
   });
-
-  document.addEventListener('error', event => {
-    if (event.target.id !== 'vehicle-preview-image') return;
-    if (photos[photoIndex]) {
-      photos.splice(photoIndex, 1);
-      photoIndex = Math.min(photoIndex, Math.max(photos.length - 1, 0));
-    } else modelPreview = '';
-    showPhoto();
-  }, true);
 
   document.addEventListener('keydown', event => {
     const board = event.target.closest('#vehicle-list-content .tbus-link[role="button"]');
