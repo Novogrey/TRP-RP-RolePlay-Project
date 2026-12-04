@@ -1,178 +1,775 @@
-"undefined"==typeof window||window.__TRP_INTERACTION_GUARD__||(window.__TRP_INTERACTION_GUARD__=!0,document.addEventListener("contextmenu",(function(e){e.preventDefault()}),!0),document.addEventListener("keydown",(function(e){var t="F12"===e.key||"F12"===e.code||123===e.keyCode,n="ContextMenu"===e.key||"ContextMenu"===e.code||e.shiftKey&&"F10"===e.key,o=e.ctrlKey&&("s"===e.key||"S"===e.key||"KeyS"===e.code||83===e.keyCode);(t||n||o)&&(e.preventDefault(),e.stopPropagation())}),!0));const translations={ru:{"Главная":"Главная","Команда проекта":"Команда проекта","События и смены":"События и смены","Документация":"Документация","Анкеты":"Анкеты","Прочее":"Прочее","Социальные сети":"Социальные сети","TRP RP":"TRP RP","← Назад":"← Назад","Устав проекта":"Устав проекта","ПДД":"ПДД","Для сотрудников":"Для сотрудников","Маршруты":"Маршруты","Регламент радиообмена":"Регламент радиообмена","Инструкция ДТУ и ДТД":"Инструкция ДТУ и ДТД","Инструкция ДКС и ДТД":"Инструкция ДКС и ДТД","Инструкция водителей":"Инструкция водителей","Для отделов":"Для отделов","Директор ГТОП/ТПОХ":"Директор ГТОП/ТПОХ","КОУП":"КОУП","ФАО":"ФАО","ОБД":"ОБД","УбЦ":"УбЦ","Лекции":"Лекции","Запуск троллейбусов":"Запуск троллейбусов","Схемы депо и маршрутов":"Схемы депо и маршрутов","Заявления":"Заявления","Экзамен и обучение": "Экзамен и обучение","Отпуск & Больничный":"Отпуск & Больничный","Увольнение & Восстановление":"Увольнение & Восстановление","Регистрация & Замена троллейбуса":"Регистрация & Замена троллейбуса","Ремонт троллейбусов":"Ремонт троллейбусов","Персонал":"Персонал","ЗНГТУ":"ЗНГТУ","ДТПГО & ДТПоХ":"ДТПГО & ДТПоХ","ДТУ":"ДТУ","ДКС":"ДКС","Тесты":"Тесты","Теоретический экзамен":"Теоретический экзамен","Подать апелляцию":"Подать апелляцию","Регистрация на смену":"Регистрация на смену","Прочие анкеты":"Прочие анкеты","Редакторы и генераторы":"Редакторы и генераторы","Генератор спавна машин":"Генератор спавна машин","Логические схемы":"Логические схемы","Создание окрасок":"Создание окрасок","Редактор маршрутов":"Редактор маршрутов","Редактор карт":"Редактор карт","Конфигуратор опубликованной карты":"Конфигуратор опубликованной карты","Информатор":"Информатор","Расписание":"Расписание","Трибуна TDW":"Трибуна TDW",'Правила проекта "TRP RP"':'Правила проекта "TRP RP"',"ЧАВО - Частые вопросы":"ЧАВО - Частые вопросы","Официальная документация":"Официальная документация","Обновления сайта":"Обновления сайта","База данных":"База данных","Список автотранспорта":"Список автотранспорта","Команды":"Команды","Идентификатор работника":"Идентификатор работника","Административный сайт":"Административный сайт",Discord:"Discord",TeamSpeak:"TeamSpeak",YouTube:"YouTube",TikTok:"TikTok",Telegram:"Telegram","ВКонтакте":"ВКонтакте",'Контакты проекта "TRP RP"':'Контакты проекта "TRP RP"','Юридическая документация проекта "TRP RP"':'Юридическая документация проекта "TRP RP"',"Политика конфиденциальности":"Политика конфиденциальности","Пользовательское соглашение":"Пользовательское соглашение",'Проект "TRP RP" не является юридическим лицом и не предоставляет никаких услуг!':'Проект "TRP RP" не является юридическим лицом и не предоставляет никаких услуг!',"© 2026 TRP RP. Все права защищены.":"© 2026 TRP RP. Все права защищены.",},en:{"Главная":"Home","Команда проекта":"Project Team","События и смены":"Events and Shifts","Документация":"Documentation","Анкеты":"Forms","Прочее":"Other","Социальные сети":"Social Media","TRP RP":"TRP RP","← Назад":"← Back","Устав проекта":"Project Charter","ПДД":"Traffic Rules","Для сотрудников":"For Employees","Маршруты":"Routes","Регламент радиообмена":"Radio Communication Regulations","Инструкция ДТУ и ДТД":"DTU and DTD Instructions","Инструкция ДКС и ДТД":"DKS and DTD Instructions","Инструкция водителей":"Driver Instructions","Для отделов":"For Departments","Директор ГТОП/ТПОХ":"Director GTOP/TPOH","КОУП":"KOUP","ФАО":"FAO","ОБД":"OBD","УбЦ":"UbTs","Лекции":"Lectures","Запуск троллейбусов":"Trolleybus Launch","Схемы депо и маршрутов":"Depot and Route Schemes","Заявления":"Applications","Экзамен и обучение": "Exam and Training","Отпуск & Больничный":"Vacation & Sick Leave","Увольнение & Восстановление":"Dismissal & Reinstatement","Регистрация & Замена троллейбуса":"Registration & Trolleybus Replacement","Ремонт троллейбусов":"Trolleybus Repair","Персонал":"Personnel","ЗНГТУ":"ZNGTU","ДТПГО & ДТПоХ":"DTPGO & DTPokH","ДТУ":"DTU","ДКС":"DKS","Тесты":"Tests","Теоретический экзамен":"Theoretical Exam","Подать апелляцию":"Submit Appeal","Регистрация на смену":"Shift Registration","Прочие анкеты":"Other Forms","Редакторы и генераторы":"Editors and Generators","Генератор спавна машин":"Vehicle Spawn Generator","Логические схемы":"Logical Circuits","Создание окрасок":"Create Liveries","Редактор маршрутов":"Route Editor","Редактор карт":"Map Editor","Конфигуратор опубликованной карты":"Published Map Configurator","Информатор":"Informer","Расписание":"Schedule","Трибуна TDW":"TDW Tribune",'Правила проекта "TRP RP"':"TRP RP Project Rules","ЧАВО - Частые вопросы":"FAQ - Frequently Asked Questions","Официальная документация":"Official Documentation","Обновления сайта":"Website Updates","База данных":"Database","Список автотранспорта":"Vehicle List","Команды":"Commands","Идентификатор работника":"Employee ID","Административный сайт":"Admin Site",Discord:"Discord",TeamSpeak:"TeamSpeak",YouTube:"YouTube",TikTok:"TikTok",Telegram:"Telegram","ВКонтакте":"VKontakte",'Контакты проекта "TRP RP"':"TRP RP Project Contacts",'Юридическая документация проекта "TRP RP"':"Legal Documentation of the TRP RP Project","Политика конфиденциальности":"Privacy Policy","Пользовательское соглашение":"Terms of Use",'Проект "TRP RP" не является юридическим лицом и не предоставляет никаких услуг!':'The "TRP RP" project is not a legal entity and does not provide any services!',"© 2026 TRP RP. Все права защищены.":"© 2026 TRP RP. All rights reserved.",}};let originalHTML=null;function getCurrentLanguage(){return localStorage.getItem("language")||"ru"}function t(e){const t=getCurrentLanguage();return translations[t]&&translations[t][e]||translations.ru[e]||e}const CIRCUIT_DEFAULT_THEME="dark",CIRCUIT_THEME_ICON="🌙";function normalizeCircuitTheme(e,t="dark"){return"dark"===e||"light"===e?e:t}function getCachedTheme(){return"dark"}function handleCircuitThemeStorageSync(e){e.key&&"theme"!==e.key||applyTheme("dark")}function applyTheme(e){const t=normalizeCircuitTheme(e,"dark"),n=document.getElementById("theme-btn");document.body.classList.toggle("dark-mode","dark"===t),n&&(n.textContent="🌙",n.disabled=!0,n.setAttribute("aria-disabled","true"),n.title="Dark theme fixed")}function handleThemeClick(){applyTheme("dark")}function initThemeSystem(){applyTheme("dark");const e=document.getElementById("theme-btn");e&&(e.onclick=handleThemeClick)}function updateLangButton(e){const t=document.getElementById("lang-btn");t&&(t.textContent="ru"===e?"EN":"RU")}function setLanguage(e){function t(n){if(3===n.nodeType){const t=n.textContent.trim();t&&translations[e]&&translations[e][t]&&(n.textContent=n.textContent.replace(t,translations[e][t]))}else if(1===n.nodeType&&"SCRIPT"!==n.tagName)for(let e=0;e<n.childNodes.length;e++)t(n.childNodes[e])}localStorage.setItem("language",e),document.documentElement.lang=e,document.body.innerHTML=originalHTML;for(let e=0;e<document.body.childNodes.length;e++)t(document.body.childNodes[e]);initThemeSystem(),initMobileMenu(),initDropdowns(),updateLangButton(e),renderLocalCircuit(e),updateLogicReference(e);const n=document.getElementById("lang-btn");n&&(n.onclick=function(){setLanguage("ru"===getCurrentLanguage()?"en":"ru")})}function initLanguageSystem(){originalHTML||(originalHTML=document.body.innerHTML),setLanguage(getCurrentLanguage())}function escapeForSrcdoc(e){return e.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}function renderLocalCircuit(e){const t=document.getElementById("form-wrapper");if(!t)return;const n=e||getCurrentLanguage(),o=getCachedTheme();t.innerHTML=`\n    <div style="width:100%;">\n      <iframe\n        class="circuit-frame circuit-frame--local"\n        id="circuit-frame"\n        srcdoc="${escapeForSrcdoc(getCircuitEditorHTML(n,o))}"\n        style="width:100%;border:none;display:block;"\n        sandbox="allow-scripts allow-forms allow-same-origin allow-modals allow-downloads"\n      ></iframe>\n    </div>`,syncCircuitFrameTheme(getCachedTheme());document.getElementById("circuit-frame").addEventListener("load",setupCircuitWorkspace,{once:true})}
+TrpNativeEditor.mount();
+const UI = TrpNativeEditor.copy({"ru":{"inPort":"Вход","outPort":"Выход","sSet":"S — Установить","rReset":"R — Сбросить","tTrig":"T — Триггер","qOut":"Q (выход)","rangeFrom":"С","rangeTo":"По","lampOn":"ГОРИТ","lampOff":"ВЫКЛ","propWireSel":"Провод выбран","propPowered":"⚡ Под током","propNoPower":"○ Нет тока","propWireIdTitle":"🔢 Изменить ID провода","propCurrent":"Текущий:","propBusN":"🔀 Шина —","propRecvs":"приёмника","propSource":"Источник","propTarget":"Приёмник","propOut":"вых.","propIn_":"вх.","propDelWire":"✕ Удалить провод","propDelBus":"🗑 Вся шина #","propElement":"Элемент","propBlockId":"ID блока","propOutSig":"Выходной сигнал","propHigh":"1 (HIGH)","propLow":"0 (LOW)","propLampLbl":"Лампа","propLampOn":"💡 ГОРИТ","propLampOff":"🔦 ВЫКЛ","propTimeNow":"Время сейчас","propActFrom":"Активен с","propActTo":"Активен по","propConns":"Соединений","propDelEl":"✕ Удалить элемент","propShiftClk":"Shift+клик — мульти-выбор","propDelKey":"Del — удалить","propApplyBtn":"✔ Применить","wireIdHint":"Введите 1–9999 → нажмите ✔ или Enter","multiSel":"элементов выделено","multiWires":"Проводов:","multiDel":"✕ Удалить всё выделенное","multiDesel":"☐ Снять выделение","multiHint":"Del — удалить всё\nEsc — снять выделение\nCtrl+A — выбрать всё\nТащи любой → двигаются все","selBarTpl":"⬚ Выделено: {n} эл. — тащи любой · Del удалить","defSel":"Выберите элемент\nили провод","defHint":"✋ Холст — панорамирование\n⬚ Выбор — рамка выделения\nSpace — временно ✋\nS — переключить на ⬚\nShift+клик — мульти-выбор\nCtrl+A — выбрать всё\nCtrl+колёсико — зум\nКлик по проводу — выбрать\nDel — удалить выбранное","nPortBusy":"Порт занят!","nLimit":"Лимит 9999!","nWireCreated":"Провод #","nWireCreatedSfx":" создан","nWireDeleted":"Провод удалён","nBusDeleted":"Шина #","nBusDeletedMid":" удалена (","nBusDeletedSfx":" пр.)","nCanvasCleared":"Холст очищен","nSelAll":"Выбраны все: ","nDeleted":"Удалено: ","nIdRange":"ID: 1–99999","nIdTaken":" занят!","nIdChanged":"ID блока → #","nWireNotFound":"Провод не найден — выберите снова","nWireUnchgd":"ID не изменился","nWireIdOk":"✔ ID провода → #","nWireIdOkMid":" (","nWireIdOkSfx":" пр.)","nWireOtherSrc":"ID #","nWireOtherSrcSfx":" уже занят другим выходом!","nSaveEnterName":"Введите название!","nSaveEmpty":"Схема пуста.","nSaved":"\" сохранена!","nSaveErr":"Ошибка: ","nLoaded":"\" загружена!","nLoadErr":"Ошибка: ","nNoCircuits":"Нет схем","nLoadBtn":"⬆ Загрузить","nDelBtn":"✕","nDelConfirm":"Удалить «","nDelConfirmSfx":"»?","nDeleted2":"\" удалена.","nExportDone":"Экспорт выполнен!","nImportDone":"Импорт выполнен!","nImportErr":"Неверный JSON.","simStart":"▶ Старт","simPause":"⏸ Пауза","cfgDelay":"Задержка (тики)","cfgPeriod":"Период (тики)","cfgTime":"Время (тики)","df":{"BUTTON":{"title":"Кнопка (Button)","rows":[{"k":"Тип","v":"Ручной ввод"},{"k":"Выход 0","v":"1 при нажатии, 0 иначе"}],"note":"HIGH только на время удержания."},"LEVER":{"title":"Рычаг (Lever)","rows":[{"k":"Тип","v":"Ввод с памятью"},{"k":"Выход 0","v":"1 (ON) или 0 (OFF)"}],"note":"Переключает ON↔OFF по клику."},"DELAY":{"title":"Задержка (Delay)","rows":[{"k":"Вход 0","v":"сигнал"},{"k":"Выход 0","v":"тот же, через N тиков"}],"note":"Синхронизация цепей."},"AND":{"title":"Логическое И (AND)","rows":[{"k":"0,0 →","v":"0"},{"k":"1,1 →","v":"1 ✓"}],"note":"HIGH только при двух активных входах."},"NAND":{"title":"НЕ-И (NAND)","rows":[{"k":"1,1 →","v":"0"},{"k":"иначе →","v":"1 ✓"}],"note":"Инверсия AND."},"NOR":{"title":"НЕ-ИЛИ (NOR)","rows":[{"k":"0,0 →","v":"1 ✓"},{"k":"иначе →","v":"0"}],"note":"HIGH только при полном молчании."},"NOT":{"title":"Инвертор (NOT)","rows":[{"k":"0 →","v":"1 ✓"},{"k":"1 →","v":"0"}],"note":"Переворачивает сигнал."},"OR":{"title":"Логическое ИЛИ (OR)","rows":[{"k":"0,0 →","v":"0"},{"k":"иначе →","v":"1 ✓"}],"note":"HIGH при любом активном входе."},"XNOR":{"title":"Равенство (XNOR)","rows":[{"k":"равные →","v":"1 ✓"},{"k":"разные →","v":"0"}],"note":"HIGH когда оба входа одинаковы."},"XOR":{"title":"Исключающее ИЛИ (XOR)","rows":[{"k":"равные →","v":"0"},{"k":"разные →","v":"1 ✓"}],"note":"HIGH только при разных входах."},"SR_LATCH":{"title":"SR-защёлка","rows":[{"k":"S=1,R=0","v":"Q → 1"},{"k":"S=0,R=1","v":"Q → 0"},{"k":"S=0,R=0","v":"Q не меняется"}],"note":"Элемент памяти."},"T_LATCH":{"title":"T-триггер","rows":[{"k":"0→1 фронт","v":"Q инвертируется"}],"note":"Реагирует на нарастающий фронт."},"OSCILLATOR":{"title":"Осциллятор","rows":[{"k":"Выход 0","v":"меандр 0/1 авто"}],"note":"Генерирует тактовые импульсы."},"SUSTAIN":{"title":"Удержание (Sustain)","rows":[{"k":"Вход 0","v":"импульс"},{"k":"Выход 0","v":"N тиков"}],"note":"Растягивает короткий импульс."},"TIME_TRIGGER":{"title":"Таймер (Clock Trigger)","rows":[{"k":"С","v":"начало ЧЧ:ММ"},{"k":"По","v":"конец ЧЧ:ММ"}],"note":"Расписание по игровому времени."},"LAMP":{"title":"Лампа (Lamp)","rows":[{"k":"Вход 0","v":"управляющий"},{"k":"💡","v":"при HIGH"}],"note":"Конечный индикатор."}},"LS_KEY":"trprp_circuits"},"en":{"inPort":"Input","outPort":"Output","sSet":"S — Set","rReset":"R — Reset","tTrig":"T — Trigger","qOut":"Q (output)","rangeFrom":"From","rangeTo":"To","lampOn":"ON","lampOff":"OFF","propWireSel":"Wire selected","propPowered":"⚡ Powered","propNoPower":"○ No signal","propWireIdTitle":"🔢 Change wire ID","propCurrent":"Current:","propBusN":"🔀 Bus —","propRecvs":"receivers","propSource":"Source","propTarget":"Target","propOut":"out.","propIn_":"in.","propDelWire":"✕ Delete wire","propDelBus":"🗑 Entire bus #","propElement":"Element","propBlockId":"Block ID","propOutSig":"Output signal","propHigh":"1 (HIGH)","propLow":"0 (LOW)","propLampLbl":"Lamp","propLampOn":"💡 ON","propLampOff":"🔦 OFF","propTimeNow":"Current time","propActFrom":"Active from","propActTo":"Active until","propConns":"Connections","propDelEl":"✕ Delete element","propShiftClk":"Shift+click — multi-select","propDelKey":"Del — delete","propApplyBtn":"✔ Apply","wireIdHint":"Enter 1–9999 → press ✔ or Enter","multiSel":"items selected","multiWires":"Wires:","multiDel":"✕ Delete all selected","multiDesel":"☐ Deselect","multiHint":"Del — delete all\nEsc — deselect\nCtrl+A — select all\nDrag any → all move","selBarTpl":"⬚ Selected: {n} items — drag any · Del to delete","defSel":"Select an element\nor wire","defHint":"✋ Canvas — pan\n⬚ Select — selection box\nSpace — temporarily ✋\nS — switch to ⬚\nShift+click — multi-select\nCtrl+A — select all\nCtrl+wheel — zoom\nClick wire — select\nDel — delete selected","nPortBusy":"Port busy!","nLimit":"Limit 9999!","nWireCreated":"Wire #","nWireCreatedSfx":" created","nWireDeleted":"Wire deleted","nBusDeleted":"Bus #","nBusDeletedMid":" deleted (","nBusDeletedSfx":" wires)","nCanvasCleared":"Canvas cleared","nSelAll":"All selected: ","nDeleted":"Deleted: ","nIdRange":"ID: 1–99999","nIdTaken":" taken!","nIdChanged":"Block ID → #","nWireNotFound":"Wire not found — select again","nWireUnchgd":"ID unchanged","nWireIdOk":"✔ Wire ID → #","nWireIdOkMid":" (","nWireIdOkSfx":" wires)","nWireOtherSrc":"ID #","nWireOtherSrcSfx":" used by another output!","nSaveEnterName":"Enter a name!","nSaveEmpty":"Circuit is empty.","nSaved":"\" saved!","nSaveErr":"Error: ","nLoaded":"\" loaded!","nLoadErr":"Error: ","nNoCircuits":"No circuits","nLoadBtn":"⬆ Load","nDelBtn":"✕","nDelConfirm":"Delete «","nDelConfirmSfx":"»?","nDeleted2":"\" deleted.","nExportDone":"Export done!","nImportDone":"Import done!","nImportErr":"Invalid JSON.","simStart":"▶ Start","simPause":"⏸ Pause","cfgDelay":"Delay (ticks)","cfgPeriod":"Period (ticks)","cfgTime":"Duration (ticks)","df":{"BUTTON":{"title":"Button","rows":[{"k":"Type","v":"Manual input"},{"k":"Output 0","v":"1 when held, 0 otherwise"}],"note":"HIGH only while held."},"LEVER":{"title":"Lever","rows":[{"k":"Type","v":"Toggle input"},{"k":"Output 0","v":"1 (ON) or 0 (OFF)"}],"note":"Toggles ON↔OFF on click."},"DELAY":{"title":"Delay","rows":[{"k":"Input 0","v":"signal"},{"k":"Output 0","v":"same, after N ticks"}],"note":"Synchronise circuit chains."},"AND":{"title":"AND","rows":[{"k":"0,0 →","v":"0"},{"k":"1,1 →","v":"1 ✓"}],"note":"HIGH only when both inputs active."},"NAND":{"title":"NAND","rows":[{"k":"1,1 →","v":"0"},{"k":"else →","v":"1 ✓"}],"note":"Inverted AND."},"NOR":{"title":"NOR","rows":[{"k":"0,0 →","v":"1 ✓"},{"k":"else →","v":"0"}],"note":"HIGH only when all inputs silent."},"NOT":{"title":"NOT (Inverter)","rows":[{"k":"0 →","v":"1 ✓"},{"k":"1 →","v":"0"}],"note":"Inverts the signal."},"OR":{"title":"OR","rows":[{"k":"0,0 →","v":"0"},{"k":"else →","v":"1 ✓"}],"note":"HIGH on any active input."},"XNOR":{"title":"XNOR (Equality)","rows":[{"k":"equal →","v":"1 ✓"},{"k":"different →","v":"0"}],"note":"HIGH when both inputs match."},"XOR":{"title":"XOR","rows":[{"k":"equal →","v":"0"},{"k":"different →","v":"1 ✓"}],"note":"HIGH only when inputs differ."},"SR_LATCH":{"title":"SR Latch","rows":[{"k":"S=1,R=0","v":"Q → 1"},{"k":"S=0,R=1","v":"Q → 0"},{"k":"S=0,R=0","v":"Q unchanged"}],"note":"Memory element."},"T_LATCH":{"title":"T Flip-Flop","rows":[{"k":"0→1 edge","v":"Q toggles"}],"note":"Reacts to rising edge."},"OSCILLATOR":{"title":"Oscillator","rows":[{"k":"Output 0","v":"auto 0/1 square wave"}],"note":"Generates clock pulses."},"SUSTAIN":{"title":"Sustain","rows":[{"k":"Input 0","v":"pulse"},{"k":"Output 0","v":"N ticks"}],"note":"Stretches a short pulse."},"TIME_TRIGGER":{"title":"Clock Trigger","rows":[{"k":"From","v":"start HH:MM"},{"k":"To","v":"end HH:MM"}],"note":"Schedule by in-game time."},"LAMP":{"title":"Lamp","rows":[{"k":"Input 0","v":"control"},{"k":"💡","v":"when HIGH"}],"note":"Final indicator."}},"LS_KEY":"trprp_circuits"}});
+// ── Compress ──
+function cStr(s){const u=new TextEncoder().encode(s),c=pako.deflate(u);return btoa(String.fromCharCode.apply(null,c));}
+function dStr(s){const b=atob(s),c=new Uint8Array(b.split('').map(x=>x.charCodeAt(0)));return pako.inflate(c,{to:'string'});}
 
-function setupCircuitWorkspace(event) {
-  const frame = event.currentTarget;
-  const doc = frame.contentDocument;
-  const workspace = doc.querySelector('.app-wrap');
-  const palette = doc.getElementById('circuit-palette');
-  const selection = doc.getElementById('circuit-selection');
-  const properties = doc.getElementById('props-content');
-  const menus = [palette, selection];
+// ── Gate definitions (lang-aware) ──
+const GDEFS={
+  BUTTON:{label:'Button',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:0,outputs:1,interactive:true,df:UI.df.BUTTON},
+  LEVER:{label:'Lever',hb:'#55462e',hd:'#b59455',hc:'#e8dcc2',inputs:0,outputs:1,interactive:true,df:UI.df.LEVER},
+  DELAY:{label:'Delay',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:1,outputs:1,cfg:true,cfgLabel:UI.cfgDelay,df:UI.df.DELAY},
+  AND:{label:'AND',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.AND},
+  NAND:{label:'NAND',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:2,outputs:1,df:UI.df.NAND},
+  NOR:{label:'NOR',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:2,outputs:1,df:UI.df.NOR},
+  NOT:{label:'NOT',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:1,outputs:1,df:UI.df.NOT},
+  OR:{label:'OR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.OR},
+  XNOR:{label:'XNOR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.XNOR},
+  XOR:{label:'XOR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.XOR},
+  SR_LATCH:{label:'SR Latch',hb:'#3f3a50',hd:'#9287ab',hc:'#e2deea',inputs:2,outputs:1,
+    inL:[UI.sSet,UI.rReset],outL:[UI.qOut],df:UI.df.SR_LATCH},
+  T_LATCH:{label:'T Latch',hb:'#3f3a50',hd:'#9287ab',hc:'#e2deea',inputs:1,outputs:1,
+    inL:[UI.tTrig],outL:[UI.qOut],df:UI.df.T_LATCH},
+  OSCILLATOR:{label:'Oscillator',hb:'#30465f',hd:'#7895b3',hc:'#dce6ef',inputs:0,outputs:1,cfg:true,cfgLabel:UI.cfgPeriod,df:UI.df.OSCILLATOR},
+  SUSTAIN:{label:'Sustain',hb:'#30465f',hd:'#7895b3',hc:'#dce6ef',inputs:1,outputs:1,cfg:true,cfgLabel:UI.cfgTime,df:UI.df.SUSTAIN},
+  TIME_TRIGGER:{label:'Clock Trigger',hb:'#2e4a49',hd:'#6d9b96',hc:'#dce9e7',inputs:0,outputs:1,cfgRange:true,df:UI.df.TIME_TRIGGER},
+  LAMP:{label:'Lamp',hb:'#554b30',hd:'#baa65b',hc:'#e9e2c4',inputs:1,outputs:0,isOutput:true,df:UI.df.LAMP},
+};
 
-  function syncHeight() {
-    const height = Math.ceil(workspace.getBoundingClientRect().height);
-    frame.style.setProperty('--circuit-frame-height', `${height}px`);
+// ── State ──
+const GW=124,GH=24,PH=28;
+let gates=[],wires=[],usedW=new Set(),_id=1,gOut={};
+let selectedGates=new Set(),selW=null;
+let drag=null,conn=null,mp={x:0,y:0};
+let vpX=0,vpY=0,zoom=1;
+let isPanning=false,panStart=null;
+let isSelboxing=false,sbStart=null,sbNow=null;
+let _justSelboxed=false;
+let toolMode='pan',spaceHeld=false;
+let simTime=0,simRunning=false,simSpeed=1,simStartSec=0;
+const SIM_TICK=100;
+
+const $=id=>document.getElementById(id);
+function parseHHMM(s){const m=String(s||'00:00').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*3600+ +m[2]*60:0;}
+function secToHHMM(s){const t=Math.floor(s)%86400,h=~~(t/3600),m=~~((t%3600)/60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function bz(a,b){const cx=(a.x+b.x)/2;return`M${a.x},${a.y} C${cx},${a.y} ${cx},${b.y} ${b.x},${b.y}`;}
+function bzmid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+function nwid(){for(let i=1;i<=9999;i++){if(!usedW.has(i)){usedW.add(i);return i;}}return null;}
+function mkid(){return _id++;}
+function getSelG(){return selectedGates.size===1?[...selectedGates][0]:null;}
+function clientToCanvas(cx,cy){const r=$('canvas-wrap').getBoundingClientRect();return{x:(cx-r.left-vpX)/zoom,y:(cy-r.top-vpY)/zoom};}
+function applyVP(){
+  const wrap=$('canvas-wrap');
+  const minX=-(3200*zoom-wrap.clientWidth),minY=-(2400*zoom-wrap.clientHeight);
+  vpX=Math.min(0,Math.max(isFinite(minX)?minX:-1e9,vpX));
+  vpY=Math.min(0,Math.max(isFinite(minY)?minY:-1e9,vpY));
+  $('cvp').style.transform=`translate(${vpX}px,${vpY}px) scale(${zoom})`;
+}
+function setMode(m){
+  toolMode=m;$('canvas-wrap').className=m==='pan'?'cw-pan':'cw-sel';
+  $('mbtn-pan').className='mode-btn mode-pan'+(m==='pan'?' active':'');
+  $('mbtn-sel').className='mode-btn mode-sel'+(m==='select'?' active':'');
+}
+function adjZoom(d){setZoom(zoom+d);}
+function setZoom(z,px,py){
+  const wrap=$('canvas-wrap');
+  if(px===undefined){px=wrap.clientWidth/2;py=wrap.clientHeight/2;}
+  const f=(Math.min(3,Math.max(.2,Math.round(z*10)/10)))/zoom;
+  zoom*=f;vpX=px-(px-vpX)*f;vpY=py-(py-vpY)*f;zoom=Math.round(zoom*10)/10;
+  $('zoom-lbl').textContent=Math.round(zoom*100)+'%';applyVP();
+}
+function gh(t){
+  const d=GDEFS[t],r=Math.max(d.inputs,d.outputs,1);
+  let h=GH+r*PH+10;
+  if(d.cfg)h+=36;if(d.cfgRange)h+=62;if(d.interactive)h+=44;
+  if(r>=2)h+=8;if(t==='LAMP')h+=62;
+  return h;
+}
+function pp(g,pt,pi){
+  const d=GDEFS[g.type],h=gh(g.type);
+  const cnt=pt==='out'?d.outputs:d.inputs;
+  if(!cnt)return{x:g.x+(pt==='out'?GW:0),y:g.y+GH/2};
+  let bt=GH;
+  if(d.cfg)bt+=36;if(d.cfgRange)bt+=62;if(d.interactive)bt+=44;if(g.type==='LAMP')bt+=62;
+  return{x:g.x+(pt==='out'?GW:0),y:g.y+bt+(h-bt)*(pi+1)/(cnt+1)};
+}
+function distToWire(w,px,py){
+  const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);
+  if(!fg||!tg)return Infinity;
+  const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);
+  const cx=(fp.x+tp.x)/2;
+  let minD=Infinity;
+  for(let i=0;i<=30;i++){
+    const t=i/30,mt=1-t;
+    const x=mt*mt*mt*fp.x+3*mt*mt*t*cx+3*mt*t*t*cx+t*t*t*tp.x;
+    const y=mt*mt*mt*fp.y+3*mt*mt*t*fp.y+3*mt*t*t*tp.y+t*t*t*tp.y;
+    const d=Math.hypot(x-px,y-py);
+    if(d<minD)minD=d;
   }
-
-  function syncSelection() {
-    const hasSelection = Boolean(properties.querySelector('.prop-row, .multi-box'));
-    selection.hidden = !hasSelection;
-    if (!hasSelection) selection.open = false;
-  }
-
-  const sizeObserver = new ResizeObserver(syncHeight);
-  const selectionObserver = new MutationObserver(syncSelection);
-  sizeObserver.observe(workspace);
-  selectionObserver.observe(properties, { childList: true });
-  frame.contentWindow.addEventListener('pagehide', () => {
-    sizeObserver.disconnect();
-    selectionObserver.disconnect();
-  }, { once: true });
-  syncHeight();
-  syncSelection();
-
-  function closeMenu(menu, restoreFocus = false) {
-    menu.open = false;
-    if (restoreFocus) menu.querySelector('summary').focus();
-  }
-
-  for (const menu of menus) {
-    menu.addEventListener('keydown', event => {
-      if (event.code === 'Space' && event.target.matches('summary, button')) event.stopPropagation();
-    });
-    menu.addEventListener('toggle', () => {
-      if (menu.open) menus.filter(other => other !== menu).forEach(other => closeMenu(other));
-    });
-  }
-  palette.addEventListener('click', event => {
-    if (event.target.closest('.tb-btn')) closeMenu(palette, event.detail === 0);
-  });
-  doc.addEventListener('pointerdown', event => {
-    for (const menu of menus) {
-      if (menu.open && !menu.contains(event.target)) closeMenu(menu);
-    }
-  });
-  doc.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    for (const menu of menus) {
-      if (menu.open) closeMenu(menu, menu.contains(doc.activeElement));
-    }
-  });
+  return minD;
+}
+function wireAtPoint(px,py){
+  const thresh=10/zoom;let best=null,bestD=thresh;
+  wires.forEach(w=>{const d=distToWire(w,px,py);if(d<bestD){bestD=d;best=w;}});
+  return best;
 }
 
-function syncCircuitFrameTheme(e){const theme=normalizeCircuitTheme(e,getCachedTheme());const background=theme==="dark"?"#28292b":"#f8f8f8";const wrapper=document.getElementById("form-wrapper");if(wrapper)wrapper.style.backgroundColor=background;const frame=document.querySelector(".circuit-frame--local");if(frame){frame.style.setProperty("filter","none","important");frame.style.backgroundColor=background}}function escapeHTML(e){return String(e??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function getLogicReferenceData(e){const t="en"===e;return{eyebrow:t?"Block Reference":"Справочник блоков",title:t?"How the logic blocks work":"Как работают логические блоки",intro:t?"This section describes the actual behaviour of the logic, memory and service blocks used in the circuit editor.":"В разделе приведено фактическое поведение логических, триггерных и служебных блоков редактора.",note:t?"Only functional circuit blocks are included below. Buttons, levers, lamps and interface controls are intentionally excluded.":"Ниже включены только функциональные блоки схемы. Кнопки, рычаги, лампы и элементы интерфейса намеренно исключены.",columns:{condition:t?"Condition":"Условие",output:t?"Output":"Выход",comment:t?"Comment":"Комментарий",ports:t?"Ports":"Порты"},groups:[{title:t?"Logic gates":"Логические элементы",intro:t?"Basic boolean operations over input signals A and B. In all tables, 1 means an active signal and 0 means no signal.":"Базовые булевы операции над входными сигналами A и B. Во всех таблицах 1 означает активный сигнал, 0 означает отсутствие сигнала.",items:[{code:"AND",name:t?"AND gate":"Логическое И",summary:t?"Produces 1 only when both inputs are active.":"Выдаёт 1 только при одновременной активности обоих входов.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"0",comment:t?"Both inputs are inactive.":"Оба входа неактивны."},{condition:"A=0, B=1",output:"0",comment:t?"Only B is active.":"Активен только вход B."},{condition:"A=1, B=0",output:"0",comment:t?"Only A is active.":"Активен только вход A."},{condition:"A=1, B=1",output:"1",comment:t?"Both inputs are active.":"Активны оба входа."}]},{code:"NAND",name:t?"NAND gate":"НЕ-И",summary:t?"Returns the inverse of AND.":"Возвращает инвертированный результат элемента AND.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"1",comment:t?"AND equals 0, inversion returns 1.":"AND даёт 0, инверсия возвращает 1."},{condition:"A=0, B=1",output:"1",comment:t?"Not both inputs are active.":"Не все входы активны одновременно."},{condition:"A=1, B=0",output:"1",comment:t?"Not both inputs are active.":"Не все входы активны одновременно."},{condition:"A=1, B=1",output:"0",comment:t?"AND equals 1, inversion returns 0.":"AND даёт 1, инверсия возвращает 0."}]},{code:"OR",name:t?"OR gate":"Логическое ИЛИ",summary:t?"Produces 1 when at least one input is active.":"Выдаёт 1, если активен хотя бы один вход.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"0",comment:t?"No active inputs.":"Нет активных входов."},{condition:"A=0, B=1",output:"1",comment:t?"B activates the output.":"Вход B активирует выход."},{condition:"A=1, B=0",output:"1",comment:t?"A activates the output.":"Вход A активирует выход."},{condition:"A=1, B=1",output:"1",comment:t?"Both inputs keep the output active.":"Оба входа поддерживают активный выход."}]},{code:"NOR",name:t?"NOR gate":"НЕ-ИЛИ",summary:t?"Returns the inverse of OR.":"Возвращает инвертированный результат элемента OR.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"1",comment:t?"OR equals 0, inversion returns 1.":"OR даёт 0, инверсия возвращает 1."},{condition:"A=0, B=1",output:"0",comment:t?"At least one input is active.":"Активен как минимум один вход."},{condition:"A=1, B=0",output:"0",comment:t?"At least one input is active.":"Активен как минимум один вход."},{condition:"A=1, B=1",output:"0",comment:t?"OR equals 1, inversion returns 0.":"OR даёт 1, инверсия возвращает 0."}]},{code:"XOR",name:t?"XOR gate":"Исключающее ИЛИ",summary:t?"Produces 1 only when the inputs differ.":"Выдаёт 1 только тогда, когда входы различаются.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"0",comment:t?"The inputs are equal.":"Входы совпадают."},{condition:"A=0, B=1",output:"1",comment:t?"The inputs differ.":"Входы различаются."},{condition:"A=1, B=0",output:"1",comment:t?"The inputs differ.":"Входы различаются."},{condition:"A=1, B=1",output:"0",comment:t?"The inputs are equal.":"Входы совпадают."}]},{code:"XNOR",name:t?"XNOR gate":"Эквивалентность",summary:t?"Produces 1 only when the inputs match.":"Выдаёт 1 только тогда, когда входы совпадают.",io:"A, B -> Q",rows:[{condition:"A=0, B=0",output:"1",comment:t?"The inputs are equal.":"Входы совпадают."},{condition:"A=0, B=1",output:"0",comment:t?"The inputs differ.":"Входы различаются."},{condition:"A=1, B=0",output:"0",comment:t?"The inputs differ.":"Входы различаются."},{condition:"A=1, B=1",output:"1",comment:t?"The inputs are equal.":"Входы совпадают."}]},{code:"NOT",name:t?"NOT gate":"Инвертор",summary:t?"Always returns the opposite state of the input.":"Всегда возвращает противоположное состояние входного сигнала.",io:"A -> Q",rows:[{condition:"A=0",output:"1",comment:t?"Inactive input becomes active output.":"Неактивный вход превращается в активный выход."},{condition:"A=1",output:"0",comment:t?"Active input becomes inactive output.":"Активный вход превращается в неактивный выход."}]}]},{title:t?"Memory blocks":"Блоки памяти",intro:t?"These elements keep state between simulation ticks and depend not only on the current level but also on the previously stored output.":"Эти элементы сохраняют состояние между тактами симуляции и зависят не только от текущего уровня сигнала, но и от ранее сохранённого выхода.",items:[{code:"SR LATCH",name:t?"SR latch":"SR-защёлка",summary:t?"Sets, resets or holds the output Q depending on the S and R combination.":"Устанавливает, сбрасывает или удерживает выход Q в зависимости от комбинации входов S и R.",io:"S, R -> Q",rows:[{condition:"S=1, R=0",output:"Q=1",comment:t?"Set command.":"Команда установки."},{condition:"S=0, R=1",output:"Q=0",comment:t?"Reset command.":"Команда сброса."},{condition:"S=0, R=0",output:t?"Q keeps previous state":"Q сохраняет прошлое состояние",comment:t?"The state is held.":"Состояние удерживается."},{condition:"S=1, R=1",output:t?"Q keeps previous state":"Q сохраняет прошлое состояние",comment:t?"This combination also keeps the previous state.":"Эта комбинация также сохраняет предыдущее состояние."}],footnote:t?"There is no separate forbidden state here: for S=1 and R=1 the block keeps the previous Q value.":"Отдельного запрещённого состояния здесь нет: при S=1 и R=1 блок сохраняет предыдущее значение Q."},{code:"T LATCH",name:t?"T latch":"T-триггер",summary:t?"Inverts Q only on the rising edge of input T.":"Инвертирует Q только по нарастающему фронту входа T.",io:"T -> Q",rows:[{condition:"T: 0 -> 1",output:t?"Q = inverse previous Q":"Q = инверсия прошлого Q",comment:t?"A rising edge toggles the stored state.":"Нарастающий фронт переключает сохранённое состояние."},{condition:"T=1, no new edge",output:t?"Q keeps previous state":"Q сохраняет прошлое состояние",comment:t?"Holding the level high does not toggle repeatedly.":"Удержание высокого уровня не вызывает повторных переключений."},{condition:"T: 1 -> 0",output:t?"Q keeps previous state":"Q сохраняет прошлое состояние",comment:t?"The falling edge is ignored.":"Спадающий фронт игнорируется."},{condition:"T=0",output:t?"Q keeps previous state":"Q сохраняет прошлое состояние",comment:t?"The element waits for the next rising edge.":"Элемент ожидает следующий нарастающий фронт."}],footnote:t?"Only the 0 -> 1 transition changes Q.":"Q меняется только при переходе 0 -> 1."}]},{title:t?"Service blocks":"Служебные блоки",intro:t?"These elements are responsible for timing, oscillation and schedule logic.":"Эти элементы отвечают за синхронизацию, генерацию тактов и расписание.",items:[{code:"DELAY",name:t?"Delay block":"Задержка",summary:t?"Passes the input signal directly to the output without a real delay.":"Передаёт входной сигнал на выход без фактической задержки.",io:"In -> Out",rows:[{condition:"In=0",output:"0",comment:t?"The output stays inactive.":"Выход остаётся неактивным."},{condition:"In=1",output:"1",comment:t?"The output becomes active immediately.":"Выход активируется сразу."},{condition:t?"Delay parameter set":"Задан параметр Delay",output:t?"No change":"Без изменений",comment:t?"The configuration value is stored in the block, but it is not used in the output calculation.":"Значение конфигурации сохраняется в блоке, но не участвует в расчёте выхода."}],footnote:t?"The delay field is available, but at the moment it does not affect the block result.":"Поле задержки доступно, но сейчас не влияет на результат работы блока."},{code:"SUSTAIN",name:t?"Sustain block":"Удержание",summary:t?"Does not stretch the pulse and simply repeats the input signal.":"Не растягивает импульс и просто повторяет входной сигнал.",io:"In -> Out",rows:[{condition:"In=0",output:"0",comment:t?"No stored extension is applied.":"Дополнительное удержание не применяется."},{condition:"In=1",output:"1",comment:t?"The active level is forwarded directly.":"Активный уровень передаётся напрямую."},{condition:t?"Duration parameter set":"Задан параметр Duration",output:t?"No change":"Без изменений",comment:t?"The duration field is saved in the block, but it is not used in the output calculation.":"Поле длительности сохраняется в блоке, но не участвует в расчёте выхода."}],footnote:t?"At the moment this block behaves the same as Delay: the signal passes through directly.":"Сейчас этот блок работает так же, как задержка: сигнал проходит напрямую."},{code:"OSCILLATOR",name:t?"Oscillator":"Осциллятор",summary:t?"Toggles its output 0/1 on every editor tick, regardless of whether the simulation clock is paused.":"Переключает выход 0/1 на каждом тике редактора, независимо от того, стоит ли симуляция на паузе.",io:t?"Internal tick -> Q":"Внутренний тик -> Q",rows:[{condition:t?"Each editor tick":"Каждый тик редактора",output:t?"Q toggles 0/1":"Q переключается 0/1",comment:t?"The signal switches automatically with a fixed tempo.":"Сигнал автоматически переключается с фиксированным темпом."},{condition:t?"Simulation paused":"Симуляция на паузе",output:t?"Oscillation continues":"Осцилляция продолжается",comment:t?"The pause does not stop the switching.":"Пауза не останавливает переключение."},{condition:t?"Period parameter set":"Задан параметр Period",output:t?"No change":"Без изменений",comment:t?"The period field is visible in the UI, but it is not used to control frequency.":"Поле периода видно в интерфейсе, но не используется для управления частотой."}],footnote:t?"The period field is visible, but the signal currently works with a fixed switching tempo.":"Поле периода отображается, но сам сигнал сейчас работает с фиксированным темпом переключения."},{code:"CLOCK TRIGGER",name:t?"Clock trigger":"Таймер",summary:t?"Activates the output inside the configured in-game time window. The right boundary is excluded.":"Активирует выход внутри заданного игрового временного окна. Правая граница диапазона не включается.",io:"From, To -> Q",rows:[{condition:t?"From <= To and Current in [From, To)":"From <= To и Current в [From, To)",output:"1",comment:t?"Standard interval inside one day.":"Обычный интервал в пределах одних суток."},{condition:t?"From <= To and Current outside the range":"From <= To и Current вне диапазона",output:"0",comment:t?"The block stays inactive outside the window.":"Вне окна блок остаётся неактивным."},{condition:t?"From > To and (Current >= From or Current < To)":"From > To и (Current >= From или Current < To)",output:"1",comment:t?"The interval crosses midnight and remains active on both sides of 00:00.":"Интервал проходит через полночь и остаётся активным по обе стороны от 00:00."},{condition:t?"From > To and Current between To and From":"From > To и Current между To и From",output:"0",comment:t?"The daytime gap outside the overnight range.":"Дневной промежуток вне ночного диапазона."}],footnote:t?"Example: a window from 22:00 to 06:00 is active from 22:00 until 05:59 and becomes inactive exactly at 06:00.":"Пример: окно с 22:00 до 06:00 активно с 22:00 до 05:59 и выключается ровно в 06:00."}]}]}}function updateLogicReference(e){const t=getLogicReferenceData(e||getCurrentLanguage()),n=document.getElementById("logic-reference-eyebrow"),o=document.getElementById("logic-reference-title"),i=document.getElementById("logic-reference-intro"),r=document.getElementById("logic-reference-note"),a=document.getElementById("logic-reference-groups");n&&o&&i&&r&&a&&(n.textContent=t.eyebrow,o.textContent=t.title,i.textContent=t.intro,r.textContent=t.note,a.innerHTML=t.groups.map((e=>{const n=e.items.map((e=>{const n=e.rows.map((e=>`\n        <tr>\n          <td>${escapeHTML(e.condition)}</td>\n          <td>${escapeHTML(e.output)}</td>\n          <td>${escapeHTML(e.comment)}</td>\n        </tr>\n      `)).join(""),o=e.footnote?`<p class="logic-block-footnote">${escapeHTML(e.footnote)}</p>`:"";return`\n        <article class="logic-block-card">\n          <div class="logic-block-card-head">\n            <div class="logic-block-card-title">\n              <span class="logic-block-code">${escapeHTML(e.code)}</span>\n              <h4 class="logic-block-name">${escapeHTML(e.name)}</h4>\n              <p class="logic-block-summary">${escapeHTML(e.summary)}</p>\n            </div>\n            <div class="logic-block-meta">\n              <span class="logic-block-meta-label">${escapeHTML(t.columns.ports)}</span>\n              ${escapeHTML(e.io)}\n            </div>\n          </div>\n          <div class="logic-block-table-wrap">\n            <table class="logic-block-table">\n              <thead>\n                <tr>\n                  <th>${escapeHTML(t.columns.condition)}</th>\n                  <th>${escapeHTML(t.columns.output)}</th>\n                  <th>${escapeHTML(t.columns.comment)}</th>\n                </tr>\n              </thead>\n              <tbody>${n}</tbody>\n            </table>\n          </div>\n          ${o}\n        </article>\n      `})).join("");return`\n      <div class="logic-reference-group">\n        <div class="logic-reference-group-head">\n          <h3 class="logic-reference-group-title">${escapeHTML(e.title)}</h3>\n          <p class="logic-reference-group-intro">${escapeHTML(e.intro)}</p>\n        </div>\n        <div class="logic-reference-grid">${n}</div>\n      </div>\n    `})).join(""))}function initMobileMenu(){window.TrpSharedMenu&&"function"==typeof window.TrpSharedMenu.init&&window.TrpSharedMenu.init()}function initDropdowns(){window.TrpSharedMenu&&"function"==typeof window.TrpSharedMenu.init&&window.TrpSharedMenu.init()}function init(){originalHTML||(originalHTML=document.body.innerHTML),initLanguageSystem()}function getCircuitEditorHTML(e,t){const n="en"===e,o="dark"===(t||"light")?"\nbody{background:linear-gradient(135deg,#28292b,#313338)!important}\n.app-wrap{background:#28292b!important;border-color:#4a4f55!important;box-shadow:0 12px 50px rgba(0,0,0,.45)!important}\n.toolbar,#sim-bar,#zoom-bar,#props-panel,.modal-box,.gate-body{background:#313338!important}\n#canvas-wrap{background:#35383d!important}\n#canvas{background-color:#35383d!important;background-image:radial-gradient(circle,#4b5057 1px,transparent 1px)!important}\n":"\nbody{background:linear-gradient(135deg,#eef2f7,#f8fafc)!important}\n.app-wrap{background:#ffffff!important;border-color:#d7dce5!important;box-shadow:0 10px 35px rgba(15,23,42,.12)!important}\n.toolbar,#sim-bar,#zoom-bar,#props-panel,.modal-box,.gate-body{background:#f8fafc!important}\n#canvas-wrap{background:#e5e7eb!important}\n#canvas{background-color:#e5e7eb!important;background-image:radial-gradient(circle,#cbd5e1 1px,transparent 1px)!important}\n",i={title:n?"Logic Circuit Editor":"Редактор логических схем",mode:n?"Mode":"Режим",addComponent:n?"Add element":"Добавить элемент",selectionSettings:n?"Configure":"Настроить",simResetLabel:n?"Reset simulation":"Сбросить симуляцию",simSpeedLabel:n?"Simulation speed":"Скорость симуляции",zoomOutLabel:n?"Zoom out":"Уменьшить масштаб",zoomInLabel:n?"Zoom in":"Увеличить масштаб",zoomResetLabel:n?"Reset zoom":"Сбросить масштаб",modePan:n?"✋ Canvas":"✋ Холст",modeSel:n?"⬚ Select":"⬚ Выбор",input:n?"Input":"Ввод",btnAdd:n?"Button":"Кнопка",levAdd:n?"Lever":"Рычаг",logic:n?"Logic":"Логика",memory:n?"Memory":"Память",special:n?"Timing":"По времени",timer:n?"⏱ Timer":"⏱ Таймер",output:n?"Output":"Вывод",lamp:n?"💡 Lamp":"💡 Лампа",simulation:n?"Simulation":"Симуляция",simFromLbl:n?"Start time":"Время запуска",simFromPh:n?"HH:MM":"ЧЧ:ММ",simStart:n?"▶ Start":"▶ Старт",simPause:n?"⏸ Pause":"⏸ Пауза",spd1:n?"×1s":"×1с",spd60:n?"×1min":"×1мин",spd600:n?"×10min":"×10мин",spd3600:n?"×1h":"×1ч",save:n?"Save":"Сохранить",load:n?"Saved circuits":"Сохранённые схемы",clear:n?"Clear":"Очистить",propsTitle:n?"Properties":"Свойства",connHintLine1:n?"⚡ Click input port":"⚡ Кликните входной порт",connHintLine2:n?"(blue dot on the left)":"(синяя точка слева)",connCancel:n?"Cancel (Esc)":"Отмена (Esc)",saveModalTitle:n?"💾 Save Circuit":"💾 Сохранить схему",saveNamePh:n?"Name (up to 50 chars)":"Название (до 50 символов)",saveBtn:n?"✔ Save":"✔ Сохранить",cancelBtn:n?"Cancel":"Отмена",loadModalTitle:n?"📂 Saved Circuits":"📂 Сохранённые схемы",exportBtn:n?"⬇ Export":"⬇ Экспорт",importBtn:n?"⬆ Import":"⬆ Импорт",closeBtn:n?"Close":"Закрыть",inPort:n?"Input":"Вход",outPort:n?"Output":"Выход",sSet:n?"S — Set":"S — Установить",rReset:n?"R — Reset":"R — Сбросить",tTrig:n?"T — Trigger":"T — Триггер",qOut:n?"Q (output)":"Q (выход)",rangeFrom:n?"From":"С",rangeTo:n?"To":"По",lampOn:n?"ON":"ГОРИТ",lampOff:n?"OFF":"ВЫКЛ",propWireSel:n?"Wire selected":"Провод выбран",propPowered:n?"⚡ Powered":"⚡ Под током",propNoPower:n?"○ No signal":"○ Нет тока",propWireIdTitle:n?"🔢 Change wire ID":"🔢 Изменить ID провода",propCurrent:n?"Current:":"Текущий:",propBusN:n?"🔀 Bus —":"🔀 Шина —",propRecvs:n?"receivers":"приёмника",propSource:n?"Source":"Источник",propTarget:n?"Target":"Приёмник",propOut:n?"out.":"вых.",propIn_:n?"in.":"вх.",propDelWire:n?"✕ Delete wire":"✕ Удалить провод",propDelBus:n?"🗑 Entire bus #":"🗑 Вся шина #",propElement:n?"Element":"Элемент",propBlockId:n?"Block ID":"ID блока",propOutSig:n?"Output signal":"Выходной сигнал",propHigh:"1 (HIGH)",propLow:"0 (LOW)",propLampLbl:n?"Lamp":"Лампа",propLampOn:n?"💡 ON":"💡 ГОРИТ",propLampOff:n?"🔦 OFF":"🔦 ВЫКЛ",propTimeNow:n?"Current time":"Время сейчас",propActFrom:n?"Active from":"Активен с",propActTo:n?"Active until":"Активен по",propConns:n?"Connections":"Соединений",propDelEl:n?"✕ Delete element":"✕ Удалить элемент",propShiftClk:n?"Shift+click — multi-select":"Shift+клик — мульти-выбор",propDelKey:n?"Del — delete":"Del — удалить",propApplyBtn:n?"✔ Apply":"✔ Применить",wireIdHint:n?"Enter 1–9999 → press ✔ or Enter":"Введите 1–9999 → нажмите ✔ или Enter",multiSel:n?"items selected":"элементов выделено",multiWires:n?"Wires:":"Проводов:",multiDel:n?"✕ Delete all selected":"✕ Удалить всё выделенное",multiDesel:n?"☐ Deselect":"☐ Снять выделение",multiHint:n?"Del — delete all\nEsc — deselect\nCtrl+A — select all\nDrag any → all move":"Del — удалить всё\nEsc — снять выделение\nCtrl+A — выбрать всё\nТащи любой → двигаются все",selBarTpl:n?"⬚ Selected: {n} items — drag any · Del to delete":"⬚ Выделено: {n} эл. — тащи любой · Del удалить",defSel:n?"Select an element\nor wire":"Выберите элемент\nили провод",defHint:n?"✋ Canvas — pan\n⬚ Select — selection box\nSpace — temporarily ✋\nS — switch to ⬚\nShift+click — multi-select\nCtrl+A — select all\nCtrl+wheel — zoom\nClick wire — select\nDel — delete selected":"✋ Холст — панорамирование\n⬚ Выбор — рамка выделения\nSpace — временно ✋\nS — переключить на ⬚\nShift+клик — мульти-выбор\nCtrl+A — выбрать всё\nCtrl+колёсико — зум\nКлик по проводу — выбрать\nDel — удалить выбранное",nPortBusy:n?"Port busy!":"Порт занят!",nLimit:n?"Limit 9999!":"Лимит 9999!",nWireCreated:n?"Wire #":"Провод #",nWireCreatedSfx:n?" created":" создан",nWireDeleted:n?"Wire deleted":"Провод удалён",nBusDeleted:n?"Bus #":"Шина #",nBusDeletedMid:n?" deleted (":" удалена (",nBusDeletedSfx:n?" wires)":" пр.)",nCanvasCleared:n?"Canvas cleared":"Холст очищен",nSelAll:n?"All selected: ":"Выбраны все: ",nDeleted:n?"Deleted: ":"Удалено: ",nIdRange:"ID: 1–99999",nIdTaken:n?" taken!":" занят!",nIdChanged:n?"Block ID → #":"ID блока → #",nWireNotFound:n?"Wire not found — select again":"Провод не найден — выберите снова",nWireUnchgd:n?"ID unchanged":"ID не изменился",nWireIdOk:n?"✔ Wire ID → #":"✔ ID провода → #",nWireIdOkMid:" (",nWireIdOkSfx:n?" wires)":" пр.)",nWireOtherSrc:"ID #",nWireOtherSrcSfx:n?" used by another output!":" уже занят другим выходом!",nSaveEnterName:n?"Enter a name!":"Введите название!",nSaveEmpty:n?"Circuit is empty.":"Схема пуста.",nSaved:n?'" saved!':'" сохранена!',nSaveErr:n?"Error: ":"Ошибка: ",nLoaded:n?'" loaded!':'" загружена!',nLoadErr:n?"Error: ":"Ошибка: ",nNoCircuits:n?"No circuits":"Нет схем",nLoadBtn:n?"⬆ Load":"⬆ Загрузить",nDelBtn:"✕",nDelConfirm:n?"Delete «":"Удалить «",nDelConfirmSfx:"»?",nDeleted2:n?'" deleted.':'" удалена.',nExportDone:n?"Export done!":"Экспорт выполнен!",nImportDone:n?"Import done!":"Импорт выполнен!",nImportErr:n?"Invalid JSON.":"Неверный JSON.",df:{BUTTON:n?{title:"Button",rows:[{k:"Type",v:"Manual input"},{k:"Output 0",v:"1 when held, 0 otherwise"}],note:"HIGH only while held."}:{title:"Кнопка (Button)",rows:[{k:"Тип",v:"Ручной ввод"},{k:"Выход 0",v:"1 при нажатии, 0 иначе"}],note:"HIGH только на время удержания."},LEVER:n?{title:"Lever",rows:[{k:"Type",v:"Toggle input"},{k:"Output 0",v:"1 (ON) or 0 (OFF)"}],note:"Toggles ON↔OFF on click."}:{title:"Рычаг (Lever)",rows:[{k:"Тип",v:"Ввод с памятью"},{k:"Выход 0",v:"1 (ON) или 0 (OFF)"}],note:"Переключает ON↔OFF по клику."},DELAY:n?{title:"Delay",rows:[{k:"Input 0",v:"signal"},{k:"Output 0",v:"same, after N ticks"}],note:"Synchronise circuit chains."}:{title:"Задержка (Delay)",rows:[{k:"Вход 0",v:"сигнал"},{k:"Выход 0",v:"тот же, через N тиков"}],note:"Синхронизация цепей."},AND:n?{title:"AND",rows:[{k:"0,0 →",v:"0"},{k:"1,1 →",v:"1 ✓"}],note:"HIGH only when both inputs active."}:{title:"Логическое И (AND)",rows:[{k:"0,0 →",v:"0"},{k:"1,1 →",v:"1 ✓"}],note:"HIGH только при двух активных входах."},NAND:n?{title:"NAND",rows:[{k:"1,1 →",v:"0"},{k:"else →",v:"1 ✓"}],note:"Inverted AND."}:{title:"НЕ-И (NAND)",rows:[{k:"1,1 →",v:"0"},{k:"иначе →",v:"1 ✓"}],note:"Инверсия AND."},NOR:n?{title:"NOR",rows:[{k:"0,0 →",v:"1 ✓"},{k:"else →",v:"0"}],note:"HIGH only when all inputs silent."}:{title:"НЕ-ИЛИ (NOR)",rows:[{k:"0,0 →",v:"1 ✓"},{k:"иначе →",v:"0"}],note:"HIGH только при полном молчании."},NOT:n?{title:"NOT (Inverter)",rows:[{k:"0 →",v:"1 ✓"},{k:"1 →",v:"0"}],note:"Inverts the signal."}:{title:"Инвертор (NOT)",rows:[{k:"0 →",v:"1 ✓"},{k:"1 →",v:"0"}],note:"Переворачивает сигнал."},OR:n?{title:"OR",rows:[{k:"0,0 →",v:"0"},{k:"else →",v:"1 ✓"}],note:"HIGH on any active input."}:{title:"Логическое ИЛИ (OR)",rows:[{k:"0,0 →",v:"0"},{k:"иначе →",v:"1 ✓"}],note:"HIGH при любом активном входе."},XNOR:n?{title:"XNOR (Equality)",rows:[{k:"equal →",v:"1 ✓"},{k:"different →",v:"0"}],note:"HIGH when both inputs match."}:{title:"Равенство (XNOR)",rows:[{k:"равные →",v:"1 ✓"},{k:"разные →",v:"0"}],note:"HIGH когда оба входа одинаковы."},XOR:n?{title:"XOR",rows:[{k:"equal →",v:"0"},{k:"different →",v:"1 ✓"}],note:"HIGH only when inputs differ."}:{title:"Исключающее ИЛИ (XOR)",rows:[{k:"равные →",v:"0"},{k:"разные →",v:"1 ✓"}],note:"HIGH только при разных входах."},SR_LATCH:n?{title:"SR Latch",rows:[{k:"S=1,R=0",v:"Q → 1"},{k:"S=0,R=1",v:"Q → 0"},{k:"S=0,R=0",v:"Q unchanged"}],note:"Memory element."}:{title:"SR-защёлка",rows:[{k:"S=1,R=0",v:"Q → 1"},{k:"S=0,R=1",v:"Q → 0"},{k:"S=0,R=0",v:"Q не меняется"}],note:"Элемент памяти."},T_LATCH:n?{title:"T Flip-Flop",rows:[{k:"0→1 edge",v:"Q toggles"}],note:"Reacts to rising edge."}:{title:"T-триггер",rows:[{k:"0→1 фронт",v:"Q инвертируется"}],note:"Реагирует на нарастающий фронт."},OSCILLATOR:n?{title:"Oscillator",rows:[{k:"Output 0",v:"auto 0/1 square wave"}],note:"Generates clock pulses."}:{title:"Осциллятор",rows:[{k:"Выход 0",v:"меандр 0/1 авто"}],note:"Генерирует тактовые импульсы."},SUSTAIN:n?{title:"Sustain",rows:[{k:"Input 0",v:"pulse"},{k:"Output 0",v:"N ticks"}],note:"Stretches a short pulse."}:{title:"Удержание (Sustain)",rows:[{k:"Вход 0",v:"импульс"},{k:"Выход 0",v:"N тиков"}],note:"Растягивает короткий импульс."},TIME_TRIGGER:n?{title:"Clock Trigger",rows:[{k:"From",v:"start HH:MM"},{k:"To",v:"end HH:MM"}],note:"Schedule by in-game time."}:{title:"Таймер (Clock Trigger)",rows:[{k:"С",v:"начало ЧЧ:ММ"},{k:"По",v:"конец ЧЧ:ММ"}],note:"Расписание по игровому времени."},LAMP:n?{title:"Lamp",rows:[{k:"Input 0",v:"control"},{k:"💡",v:"when HIGH"}],note:"Final indicator."}:{title:"Лампа (Lamp)",rows:[{k:"Вход 0",v:"управляющий"},{k:"💡",v:"при HIGH"}],note:"Конечный индикатор."}},cfgDelay:n?"Delay (ticks)":"Задержка (тики)",cfgPeriod:n?"Period (ticks)":"Период (тики)",cfgTime:n?"Duration (ticks)":"Время (тики)",LS_KEY:"trprp_circuits"},r=JSON.stringify({inPort:i.inPort,outPort:i.outPort,sSet:i.sSet,rReset:i.rReset,tTrig:i.tTrig,qOut:i.qOut,rangeFrom:i.rangeFrom,rangeTo:i.rangeTo,lampOn:i.lampOn,lampOff:i.lampOff,propWireSel:i.propWireSel,propPowered:i.propPowered,propNoPower:i.propNoPower,propWireIdTitle:i.propWireIdTitle,propCurrent:i.propCurrent,propBusN:i.propBusN,propRecvs:i.propRecvs,propSource:i.propSource,propTarget:i.propTarget,propOut:i.propOut,propIn_:i.propIn_,propDelWire:i.propDelWire,propDelBus:i.propDelBus,propElement:i.propElement,propBlockId:i.propBlockId,propOutSig:i.propOutSig,propHigh:i.propHigh,propLow:i.propLow,propLampLbl:i.propLampLbl,propLampOn:i.propLampOn,propLampOff:i.propLampOff,propTimeNow:i.propTimeNow,propActFrom:i.propActFrom,propActTo:i.propActTo,propConns:i.propConns,propDelEl:i.propDelEl,propShiftClk:i.propShiftClk,propDelKey:i.propDelKey,propApplyBtn:i.propApplyBtn,wireIdHint:i.wireIdHint,multiSel:i.multiSel,multiWires:i.multiWires,multiDel:i.multiDel,multiDesel:i.multiDesel,multiHint:i.multiHint,selBarTpl:i.selBarTpl,defSel:i.defSel,defHint:i.defHint,nPortBusy:i.nPortBusy,nLimit:i.nLimit,nWireCreated:i.nWireCreated,nWireCreatedSfx:i.nWireCreatedSfx,nWireDeleted:i.nWireDeleted,nBusDeleted:i.nBusDeleted,nBusDeletedMid:i.nBusDeletedMid,nBusDeletedSfx:i.nBusDeletedSfx,nCanvasCleared:i.nCanvasCleared,nSelAll:i.nSelAll,nDeleted:i.nDeleted,nIdRange:i.nIdRange,nIdTaken:i.nIdTaken,nIdChanged:i.nIdChanged,nWireNotFound:i.nWireNotFound,nWireUnchgd:i.nWireUnchgd,nWireIdOk:i.nWireIdOk,nWireIdOkMid:i.nWireIdOkMid,nWireIdOkSfx:i.nWireIdOkSfx,nWireOtherSrc:i.nWireOtherSrc,nWireOtherSrcSfx:i.nWireOtherSrcSfx,nSaveEnterName:i.nSaveEnterName,nSaveEmpty:i.nSaveEmpty,nSaved:i.nSaved,nSaveErr:i.nSaveErr,nLoaded:i.nLoaded,nLoadErr:i.nLoadErr,nNoCircuits:i.nNoCircuits,nLoadBtn:i.nLoadBtn,nDelBtn:i.nDelBtn,nDelConfirm:i.nDelConfirm,nDelConfirmSfx:i.nDelConfirmSfx,nDeleted2:i.nDeleted2,nExportDone:i.nExportDone,nImportDone:i.nImportDone,nImportErr:i.nImportErr,simStart:i.simStart,simPause:i.simPause,cfgDelay:i.cfgDelay,cfgPeriod:i.cfgPeriod,cfgTime:i.cfgTime,df:i.df,LS_KEY:i.LS_KEY});return`<!DOCTYPE html>\n<html lang="${e}">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${i.title}</title>\n<script src="${new URL('../../../scripts/vendor/pako.min.js?v=0.2.9',window.location.href).href}"><\/script>\n<style>\n${o}\n*{margin:0;padding:0;box-sizing:border-box}\nbody{background:linear-gradient(135deg,#0a0e1a,#0d1421);min-height:100vh;display:flex;\n  justify-content:center;align-items:flex-start;padding:2rem 1rem;overflow-y:auto;\n  font-family:'Segoe UI',Arial,sans-serif}\n.app-wrap{max-width:1340px;width:100%;background:#111827;border-radius:16px;\n  box-shadow:0 12px 50px rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.06)}\n.app-title{text-align:center;font-size:2rem;font-weight:800;padding:1.2rem 1rem .8rem;\n  background:linear-gradient(to right,#3b82f6,#06b6d4);-webkit-background-clip:text;background-clip:text;\n  color:transparent;border-bottom:1px solid #1f2937}\n.toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:7px 10px;background:#0f172a;border-bottom:1px solid #1f2937;align-items:center}\n.tb-label{font-size:7.5px;text-transform:uppercase;letter-spacing:2px;color:#374151;font-weight:700;white-space:nowrap}\n.tb-divider{width:1px;height:22px;background:#1f2937;margin:0 3px;flex-shrink:0}\n.tb-group{display:flex;gap:3px;align-items:center;flex-wrap:wrap}\n.tb-btn{padding:4px 8px;border-radius:6px;border:1px solid transparent;cursor:pointer;font-size:10.5px;font-weight:700;font-family:inherit;transition:all .13s;white-space:nowrap}\n.tb-btn:hover{filter:brightness(1.25)}\n.btn-red{background:#2d0a0a;border-color:#2f3f50;color:#fca5a5}\n.btn-green{background:#052e16;border-color:#294337;color:#86efac}\n.btn-amber{background:#231505;border-color:#55462e;color:#fcd34d}\n.btn-violet{background:#1e1235;border-color:#4c1d95;color:#c4b5fd}\n.btn-blue{background:#0c1a35;border-color:#1e3a5f;color:#93c5fd}\n.btn-slate{background:#1f2937;border-color:#374151;color:#9ca3af}\n.btn-clear{background:#2d0a0a;border-color:#2f3f50;color:#7f9bb6}\n.btn-teal{background:#042f2e;border-color:#2e4a49;color:#5eead4}\n.mode-btn{padding:5px 11px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:800;font-family:inherit;transition:all .15s;border:1px solid transparent;white-space:nowrap}\n.mode-pan{background:#0c1a35;border-color:#1e3a5f;color:#7895b3}\n.mode-sel{background:#1e1235;border-color:#4c1d95;color:#c4b5fd}\n.mode-pan.active{background:#30465f;border-color:#3b82f6;color:#dbeafe;box-shadow:0 0 0 2px rgba(59,130,246,.4)}\n.mode-sel.active{background:#3f3a50;border-color:#7c3aed;color:#ede9fe;box-shadow:0 0 0 2px rgba(124,58,237,.4)}\n#sim-bar{display:flex;align-items:center;gap:4px;background:#0a0e18;border:1px solid #1f2937;border-radius:7px;padding:3px 7px}\n.sim-btn{padding:3px 7px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;font-family:inherit;transition:filter .13s;border:1px solid transparent}\n.sim-btn:hover{filter:brightness(1.3)}\n.sim-btn-play{background:#052e16;border-color:#294337;color:#86efac}\n.sim-btn-reset{background:#1c1507;border-color:#55462e;color:#b59455}\n#sim-speed-sel{background:#111827;border:1px solid #1f2937;color:#9ca3af;font-size:10px;padding:2px 4px;border-radius:4px;cursor:pointer;outline:none}\n.main-area{display:flex;height:600px}\n#canvas-wrap{flex:1;overflow:hidden;position:relative;background:#0d1117;user-select:none}\n#canvas-wrap.cw-pan{cursor:grab}\n#canvas-wrap.cw-pan.panning{cursor:grabbing}\n#canvas-wrap.cw-sel{cursor:crosshair}\n#cvp{position:absolute;top:0;left:0;transform-origin:0 0}\n#canvas{width:3200px;height:2400px;position:relative;\n  background-image:radial-gradient(circle,#1a2535 1px,transparent 1px);background-size:26px 26px}\n#wire-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}\n.gate-node{position:absolute;width:124px;border-radius:7px;cursor:default;z-index:3;\n  border:1px solid transparent;box-shadow:0 2px 12px rgba(0,0,0,.5);transition:box-shadow .15s;overflow:hidden}\n.gate-node:hover{box-shadow:0 4px 20px rgba(0,0,0,.7)}\n.gate-node.sel1{z-index:5;box-shadow:0 0 0 2px #3b82f6,0 4px 20px rgba(59,130,246,.3)!important}\n.gate-node.selm{z-index:5;box-shadow:0 0 0 2px #7c3aed,0 4px 20px rgba(124,58,237,.3)!important}\n.gate-node.dragging{z-index:20;box-shadow:0 12px 40px rgba(0,0,0,.8)!important}\n.gate-header{height:24px;display:flex;align-items:center;justify-content:space-between;\n  padding:0 6px 0 8px;font-size:9px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase;transition:background .25s}\n.gate-del-btn{background:none;border:none;cursor:pointer;font-size:10px;color:rgba(0,0,0,.25);transition:color .1s;padding:0;line-height:1;flex-shrink:0}\n.gate-del-btn:hover{color:#dc2626}\n.gate-body{background:#111827;padding:3px 0 0;position:relative}\n.gate-cfg-row{text-align:center;padding:2px 8px 5px}\n.gate-cfg-label{font-size:7px;color:#4b5563;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}\n.gate-cfg-inp{background:rgba(0,0,0,.5);border:1px solid #374151;color:#e5e7eb;font-family:'Courier New',monospace;font-size:13px;font-weight:800;width:80px;text-align:center;border-radius:4px;padding:2px 4px;outline:none;user-select:text;cursor:text}\n.gate-cfg-inp:focus{border-color:#3b82f6}\n.gate-range-row{display:flex;align-items:center;justify-content:space-between;padding:2px 7px 4px;gap:4px}\n.gate-range-lbl{font-size:7px;color:#4b5563;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}\n.gate-range-inp{background:rgba(0,0,0,.5);border:1px solid #374151;color:#6d9b96;font-family:'Courier New',monospace;font-size:11px;font-weight:800;width:52px;text-align:center;border-radius:4px;padding:2px 3px;outline:none;user-select:text;cursor:text}\n.gate-range-inp:focus{border-color:#6d9b96}\n.port-row{display:flex;align-items:center;justify-content:space-between;min-height:28px;padding:0 8px;gap:4px}\n.plbl{font-size:7px;line-height:1.3;max-width:48px}\n.plbl.in{color:#818cf8;text-align:left}\n.plbl.out{color:#6f9b84;text-align:right}\n.gate-interactive{padding:5px 10px 8px}\n.toggle-btn{width:100%;padding:5px 4px;border-radius:4px;cursor:pointer;font-family:'Courier New',monospace;font-size:10px;font-weight:800;border:1px solid transparent;transition:all .12s;text-align:center}\n.toggle-btn.off{background:#1f2937;border-color:#374151;color:#6b7280}\n.toggle-btn.on{background:#052e16;border-color:#15803d;color:#6f9b84}\n.lever-row{display:flex;align-items:center;justify-content:center;gap:7px}\n.lever-track{width:44px;height:20px;border-radius:10px;cursor:pointer;position:relative;border:1px solid transparent;transition:background .2s,border-color .2s}\n.lever-thumb{position:absolute;top:2px;width:13px;height:13px;border-radius:50%;transition:left .2s,background .2s}\n.lever-lbl{font-size:9px;font-weight:700;width:20px;color:#4b5563}\n.lever-lbl.act{color:#6f9b84}\n.lamp-vis{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 6px;gap:4px}\n.lamp-bulb{width:48px;height:48px;border-radius:50%;border:2px solid #374151;background:#1f2937;display:flex;align-items:center;justify-content:center;font-size:24px;transition:all .2s}\n.lamp-bulb.lit{background:radial-gradient(circle at 35% 35%,#fef9c3,#baa65b 45%,#f59e0b);border-color:#f59e0b;box-shadow:0 0 14px 5px rgba(251,191,36,.55),0 0 28px 10px rgba(251,191,36,.25)}\n.lamp-state-lbl{font-size:8px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#374151}\n.lamp-state-lbl.lit{color:#b59455}\n.pdot{position:absolute;width:14px;height:14px;border-radius:50%;cursor:crosshair;z-index:8;\n  border:2px solid transparent;transition:transform .1s,background .1s,border-color .1s,box-shadow .15s;transform:translate(-50%,-50%)}\n.pdot:hover{transform:translate(-50%,-50%) scale(1.7)}\n.pdot.in-port{background:#1e1b4b;border-color:#4338ca}\n.pdot.out-port{background:#052e16;border-color:#16a34a}\n.pdot.active{border-color:#f59e0b!important;background:#431407!important;transform:translate(-50%,-50%) scale(1.5);box-shadow:0 0 0 3px rgba(245,158,11,.3)}\n.pdot.powered{background:#422006!important;border-color:#eab308!important;box-shadow:0 0 8px rgba(234,179,8,.7)}\n.wire-badge{position:absolute;transform:translate(-50%,-50%);z-index:6;cursor:pointer;\n  padding:2px 6px;border-radius:4px;font-size:9px;font-family:'Courier New',monospace;font-weight:800;\n  white-space:nowrap;user-select:none;transition:background .15s,border-color .15s,color .15s}\n.wire-badge:hover{background:#0c1a35!important;border-color:#3b82f6!important;color:#93c5fd!important}\n#props-panel{width:215px;min-width:215px;background:#111827;border-left:1px solid #1f2937;padding:10px 9px;overflow-y:auto;font-size:11px;color:#d1d5db}\n#props-panel::-webkit-scrollbar{width:3px}\n#props-panel::-webkit-scrollbar-thumb{background:#1f2937;border-radius:4px}\n#props-panel h3{font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:#374151;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #1f2937}\n.prop-row{margin-bottom:9px}\n.prop-label{font-size:7.5px;color:#4b5563;margin-bottom:3px;text-transform:uppercase;letter-spacing:1px}\n.prop-input{width:100%;background:#0f172a;border:1px solid #1f2937;color:#e5e7eb;font-family:inherit;font-size:11px;padding:4px 7px;border-radius:5px;outline:none;transition:border-color .2s;user-select:text}\n.prop-input:focus{border-color:#3b82f6}\n.prop-badge{display:inline-block;padding:3px 7px;border-radius:3px;font-size:9.5px;font-weight:700}\n.prop-apply-btn{width:100%;padding:6px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;background:#0c1a35;border:1px solid #1e3a5f;color:#7895b3;font-family:inherit;transition:filter .15s;margin-bottom:5px}\n.prop-apply-btn:hover{filter:brightness(1.3)}\n.prop-del-btn{width:100%;padding:6px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;background:#2d0a0a;border:1px solid #2f3f50;color:#7f9bb6;font-family:inherit;transition:filter .15s;margin-bottom:4px}\n.prop-del-btn:hover{filter:brightness(1.3)}\n.prop-violet-btn{width:100%;padding:6px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;background:#1e1235;border:1px solid #4c1d95;color:#c4b5fd;font-family:inherit;transition:filter .15s;margin-bottom:4px}\n.prop-violet-btn:hover{filter:brightness(1.3)}\n#conn-hint{background:#1c1507;border:1px solid #55462e;border-radius:6px;padding:7px 9px;font-size:9px;color:#b59455;line-height:1.9;margin-bottom:9px;display:none}\n#conn-hint span{color:#7f9bb6;cursor:pointer;text-decoration:underline}\n.desc-block{background:#0a0e18;border:1px solid #1f2937;border-radius:6px;padding:7px 8px;font-size:8px;color:#6b7280;line-height:1.65;margin-bottom:9px}\n.desc-block .dtitle{font-size:7.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#374151;margin-bottom:4px}\n.desc-block .drow{display:flex;gap:4px;margin-bottom:2px}\n.desc-block .dk{color:#818cf8;font-weight:700;min-width:50px;font-size:7.5px}\n.desc-block .dv{color:#6b7280;font-size:7.5px}\n.desc-block .dnote{color:#4b5563;font-size:7px;margin-top:4px;line-height:1.5;border-top:1px solid #1f2937;padding-top:4px}\n.multi-box{background:#1e1235;border:1px solid #4c1d95;border-radius:8px;padding:10px;margin-bottom:10px}\n.multi-count{font-size:22px;font-weight:900;color:#c4b5fd;text-align:center;line-height:1}\n.multi-lbl{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:#7c3aed;text-align:center;margin-top:2px;margin-bottom:7px}\n#notif{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);padding:9px 24px;border-radius:7px;color:#fff;font-weight:700;font-size:13px;font-family:'Segoe UI',Arial,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);opacity:0;transition:opacity .25s,transform .25s;z-index:9999;pointer-events:none}\n#notif.show{opacity:1;transform:translateX(-50%) translateY(0)}\n#notif.ok{background:linear-gradient(to right,#16a34a,#15803d)}\n#notif.err{background:linear-gradient(to right,#dc2626,#b91c1c)}\n.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;justify-content:center;align-items:center}\n.modal-overlay.open{display:flex}\n.modal-box{background:#1f2937;border:1px solid #374151;border-radius:14px;padding:22px;width:340px;max-width:95vw;max-height:80vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.7);animation:mIn .22s ease}\n@keyframes mIn{from{transform:translateY(-18px);opacity:0}to{transform:translateY(0);opacity:1}}\n.modal-title{font-size:13px;font-weight:800;background:linear-gradient(to right,#3b82f6,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid #374151}\n.modal-input{width:100%;background:#111827;border:1px solid #374151;color:#e5e7eb;font-family:inherit;font-size:12px;padding:7px 9px;border-radius:6px;outline:none;transition:border-color .2s;margin-bottom:12px}\n.modal-input:focus{border-color:#3b82f6}\n.modal-btn{width:100%;padding:8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;transition:filter .15s;margin-bottom:6px;border:1px solid transparent}\n.modal-btn:hover{filter:brightness(1.25)}\n.modal-btn-blue{background:#0c1a35;border-color:#1e3a5f;color:#7895b3}\n.modal-btn-green{background:#052e16;border-color:#294337;color:#86efac}\n.modal-btn-amber{background:#231505;border-color:#55462e;color:#fcd34d}\n.modal-btn-slate{background:#374151;border-color:#4b5563;color:#d1d5db}\n.circuit-item{display:flex;align-items:center;justify-content:space-between;background:#111827;border:1px solid #1f2937;border-radius:7px;padding:7px 9px;margin-bottom:6px}\n.circuit-item-name{font-size:11px;color:#e5e7eb;font-weight:700;flex:1;margin-right:7px;word-break:break-all}\n.cib{padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:700;font-family:inherit;border:1px solid transparent;transition:filter .15s}\n.cib:hover{filter:brightness(1.3)}\n.cib-blue{background:#0c1a35;border-color:#1e3a5f;color:#7895b3}\n.cib-red{background:#2d0a0a;border-color:#2f3f50;color:#fca5a5}\n.spinner{display:none;margin:10px auto;border:3px solid #1f2937;border-top:3px solid #3b82f6;border-radius:50%;width:26px;height:26px;animation:spin .9s linear infinite}\n@keyframes spin{to{transform:rotate(360deg)}}\n#zoom-bar{position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:4px;background:#0a0e18;border:1px solid #1f2937;border-radius:8px;padding:4px 8px;z-index:50}\n#sel-bar{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#1e1235;border:1px solid #4c1d95;border-radius:20px;padding:4px 16px;font-size:10px;font-weight:700;color:#c4b5fd;display:none;z-index:60;pointer-events:none;white-space:nowrap}\n@media (max-width:1024px){\n  body{padding:1.25rem .75rem}\n  .app-wrap{border-radius:14px}\n  .main-area{flex-direction:column;height:auto}\n  #canvas-wrap{min-height:460px;height:460px}\n  #props-panel{width:100%;min-width:0;max-height:340px;border-left:none;border-top:1px solid #1f2937}\n}\n@media (max-width:768px){\n  body{padding:1rem .5rem}\n  .app-title{font-size:1.45rem;padding:1rem .75rem .7rem}\n  .toolbar{padding:6px 7px}\n  .tb-group{gap:4px}\n  .tb-btn,.mode-btn,.sim-btn{font-size:10px}\n  #canvas-wrap{min-height:400px;height:400px}\n  #props-panel{padding:9px 8px;max-height:none}\n  .desc-block{font-size:9px}\n  .desc-block .dtitle,.desc-block .dk,.desc-block .dv,.desc-block .dnote{font-size:8px}\n}\n</style>\n<link rel="stylesheet" href="${new URL('../../../css/editor-local-ui.css?v=20260817f',window.location.href).href}">
-<link rel="stylesheet" href="${new URL('../../../css/circuit-workspace.css?v=20261130b',window.location.href).href}">\n</head>\n<body class="trp-local-editor trp-local-circuit circuit-workspace" data-theme="${"dark"===(t||"light")?"dark":"light"}">
-<div class="app-wrap">
-  <header class="circuit-heading">
-    <h1 class="app-title">${i.title}</h1>
-    <div class="circuit-file-actions">
-      <button class="tb-btn btn-slate" onclick="openSaveModal()">${i.save}</button>
-      <button class="tb-btn btn-slate" onclick="openLoadModal()">${i.load}</button>
-      <button class="tb-btn btn-clear" onclick="clearAll()">${i.clear}</button>
-    </div>
-  </header>
-  <div class="toolbar">
-    <div class="circuit-edit-tools">
-      <div class="tb-group" role="group" aria-label="${i.mode}">
-        <button id="mbtn-pan" class="mode-btn mode-pan active" onclick="setMode('pan')" title="Space">${i.modePan}</button>
-        <button id="mbtn-sel" class="mode-btn mode-sel" onclick="setMode('select')" title="S">${i.modeSel}</button>
-      </div>
-      <details class="circuit-palette" id="circuit-palette">
-        <summary><span aria-hidden="true">+</span> ${i.addComponent}</summary>
-        <div class="circuit-palette-menu">
-          <div class="circuit-palette-group">
-            <span class="circuit-palette-label">${i.input}</span>
-            <div class="tb-group">
-              <button class="tb-btn btn-green" onclick="addGate('BUTTON')">${i.btnAdd}</button>
-              <button class="tb-btn btn-amber" onclick="addGate('LEVER')">${i.levAdd}</button>
-            </div>
-          </div>
-          <div class="circuit-palette-group">
-            <span class="circuit-palette-label">${i.logic}</span>
-            <div class="tb-group">
-              <button class="tb-btn btn-red"   onclick="addGate('AND')">AND</button>
-              <button class="tb-btn btn-green" onclick="addGate('NAND')">NAND</button>
-              <button class="tb-btn btn-green" onclick="addGate('NOR')">NOR</button>
-              <button class="tb-btn btn-green" onclick="addGate('NOT')">NOT</button>
-              <button class="tb-btn btn-red"   onclick="addGate('OR')">OR</button>
-              <button class="tb-btn btn-red"   onclick="addGate('XNOR')">XNOR</button>
-              <button class="tb-btn btn-red"   onclick="addGate('XOR')">XOR</button>
-            </div>
-          </div>
-          <div class="circuit-palette-group">
-            <span class="circuit-palette-label">${i.memory}</span>
-            <div class="tb-group">
-              <button class="tb-btn btn-violet" onclick="addGate('SR_LATCH')">SR Latch</button>
-              <button class="tb-btn btn-violet" onclick="addGate('T_LATCH')">T Latch</button>
-              <button class="tb-btn btn-blue"   onclick="addGate('SUSTAIN')">Sustain</button>
-            </div>
-          </div>
-          <div class="circuit-palette-group">
-            <span class="circuit-palette-label">${i.special}</span>
-            <div class="tb-group">
-              <button class="tb-btn btn-blue" onclick="addGate('DELAY')">Delay</button>
-              <button class="tb-btn btn-blue" onclick="addGate('OSCILLATOR')">Oscillator</button>
-              <button class="tb-btn btn-teal" onclick="addGate('TIME_TRIGGER')">${i.timer}</button>
-            </div>
-          </div>
-          <div class="circuit-palette-group">
-            <span class="circuit-palette-label">${i.output}</span>
-            <div class="tb-group">
-              <button class="tb-btn btn-amber" onclick="addGate('LAMP')">${i.lamp}</button>
-            </div>
-          </div>
-        </div>
-      </details>
-      <details class="circuit-palette" id="circuit-selection" hidden>
-        <summary>${i.selectionSettings}</summary>
-        <div id="props-panel">
-          <div id="props-content"></div>
-        </div>
-      </details>
-    </div>
-    <div id="sim-bar" role="group" aria-label="${i.simulation}">
-      <label class="circuit-sim-time" for="sim-start-inp">
-        <span>${i.simFromLbl}</span>
-        <input id="sim-start-inp" type="text" value="00:00" maxlength="5" placeholder="${i.simFromPh}"
-          onchange="simSetStart(this.value)" onmousedown="event.stopPropagation()">
-      </label>
-      <span id="sim-clock">00:00</span>
-      <button class="sim-btn sim-btn-play" id="sim-play-btn" onclick="simToggle()">${i.simStart}</button>
-      <button class="sim-btn sim-btn-reset" onclick="simReset()" aria-label="${i.simResetLabel}" title="${i.simResetLabel}">↺</button>
-      <select id="sim-speed-sel" onchange="simSetSpeed(this.value)" aria-label="${i.simSpeedLabel}">
-        <option value="1">${i.spd1}</option><option value="60">${i.spd60}</option>
-        <option value="600">${i.spd600}</option><option value="3600">${i.spd3600}</option>
-      </select>
-    </div>
-  </div>
+// ── Sim ──
+setInterval(()=>{
+  if(simRunning){simTime+=SIM_TICK/1000*simSpeed;$('sim-clock').textContent=secToHHMM(simStartSec+simTime);}
+  gates.forEach(g=>{if(g.type==='OSCILLATOR')g._osc=!g._osc;});
+  propagate();
+},SIM_TICK);
+function simToggle(){simRunning=!simRunning;$('sim-play-btn').textContent=simRunning?UI.simPause:UI.simStart;}
+function simReset(){simTime=0;simRunning=false;$('sim-play-btn').textContent=UI.simStart;$('sim-clock').textContent=secToHHMM(simStartSec);propagate();}
+function simSetSpeed(v){simSpeed=parseFloat(v)||1;}
+function simSetStart(v){simStartSec=parseHHMM(v);$('sim-clock').textContent=secToHHMM(simStartSec+simTime);propagate();}
 
-  <div class="main-area">
-    <div id="canvas-wrap" class="cw-pan">
-      <div id="cvp">
-        <div id="canvas">
-          <svg id="wire-svg">
-            <defs>
-              <filter id="glow-hi">
-                <feGaussianBlur stdDeviation="2.5" result="b"/>
-                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-            <g id="wire-layer"></g>
-            <g id="selbox-layer"></g>
-            <g id="wire-preview"></g>
-          </svg>
-        </div>
-      </div>
-      <div id="sel-bar"></div>
-      <div id="zoom-bar">
-        <button onclick="adjZoom(-.1)" aria-label="${i.zoomOutLabel}" title="${i.zoomOutLabel}">−</button>
-        <span id="zoom-lbl">100%</span>
-        <button onclick="adjZoom(+.1)" aria-label="${i.zoomInLabel}" title="${i.zoomInLabel}">+</button>
-        <button onclick="setZoom(1)" aria-label="${i.zoomResetLabel}" title="${i.zoomResetLabel}">↺</button>
-      </div>
-    </div>
-    <div id="conn-hint">${i.connHintLine1}<br>${i.connHintLine2}<br><span onclick="cancelConn()">${i.connCancel}</span></div>
-  </div>
-</div>
+// ── Propagate ──
+function cg(g,depth){
+  if(depth>40)return gOut[g.id]||[false];
+  const d=GDEFS[g.type];
+  if(d.interactive)return[g.state];
+  const ins=[];
+  for(let i=0;i<d.inputs;i++){
+    const w=wires.find(w=>w.tGate===g.id&&w.tPort===i);
+    if(!w){ins.push(false);continue;}
+    const s=gates.find(x=>x.id===w.fGate);
+    ins.push(s?(cg(s,depth+1))[w.fPort]||false:false);
+  }
+  const a=ins[0]||false,b=ins[1]||false;
+  switch(g.type){
+    case'AND':return[a&&b];case'NAND':return[!(a&&b)];case'OR':return[a||b];
+    case'NOR':return[!(a||b)];case'NOT':return[!a];case'XOR':return[a!==b];case'XNOR':return[a===b];
+    case'DELAY':case'SUSTAIN':return[a];
+    case'SR_LATCH':{const p=gOut[g.id]||[false];return a&&!b?[true]:!a&&b?[false]:p;}
+    case'T_LATCH':{const p=gOut[g.id]||[false];return a&&!g._tPrev?[!p[0]]:p;}
+    case'OSCILLATOR':return[g._osc||false];
+    case'TIME_TRIGGER':{
+      const fr=parseHHMM(g.cfgFrom||'00:00'),to=parseHHMM(g.cfgTo||'00:00');
+      const cur=(simStartSec+simTime)%86400;
+      return[fr<=to?(cur>=fr&&cur<to):(cur>=fr||cur<to)];
+    }
+    case'LAMP':return[a];default:return[false];
+  }
+}
+function propagate(){
+  gates.forEach(g=>{gOut[g.id]=cg(g,0);});
+  gates.forEach(g=>{
+    if(g.type!=='T_LATCH')return;
+    const w=wires.find(w=>w.tGate===g.id&&w.tPort===0);
+    const s=w&&gates.find(x=>x.id===w.fGate);
+    g._tPrev=s?(gOut[s.id]||[])[w.fPort]||false:false;
+  });
+  wires.forEach(w=>{
+    const fg=gates.find(g=>g.id===w.fGate);
+    w.powered=fg?(gOut[fg.id]||[])[w.fPort]||false:false;
+    document.querySelector(`.pdot[data-gid="${w.tGate}"][data-ptype="in"][data-pidx="${w.tPort}"]`)?.classList.toggle('powered',w.powered);
+    document.querySelector(`.pdot[data-gid="${w.fGate}"][data-ptype="out"][data-pidx="${w.fPort}"]`)?.classList.toggle('powered',w.powered);
+  });
+  gates.filter(g=>g.type==='LAMP').forEach(g=>{
+    const on=(gOut[g.id]||[])[0]||false;
+    const b=$('lamp-bulb-'+g.id),l=$('lamp-lbl-'+g.id);
+    if(b){b.className='lamp-bulb'+(on?' lit':'');b.textContent=on?'💡':'🔦';}
+    if(l){l.className='lamp-state-lbl'+(on?' lit':'');l.textContent=on?UI.lampOn:UI.lampOff;}
+  });
+  gates.filter(g=>g.type==='TIME_TRIGGER').forEach(g=>{
+    const on=(gOut[g.id]||[])[0]||false;
+    const hdr=document.querySelector('#gate-'+g.id+' .gate-header');
+    if(hdr)hdr.style.background=on?'#065f46':'#2e4a49';
+    const c=$('tt-cur-'+g.id);if(c)c.textContent=secToHHMM(simStartSec+simTime);
+  });
+  renderWiresSVG();
+  updateWireBadgeStyles();
+}
 
-<div id="modal-save" class="modal-overlay">\n  <div class="modal-box">\n    <div class="modal-title">${i.saveModalTitle}</div>\n    <input id="save-name-inp" class="modal-input" placeholder="${i.saveNamePh}" maxlength="50">\n    <div id="save-spinner" class="spinner"></div>\n    <button class="modal-btn modal-btn-green" onclick="doSaveCircuit()">${i.saveBtn}</button>\n    <button class="modal-btn modal-btn-slate" onclick="closeModal('modal-save')">${i.cancelBtn}</button>\n  </div>\n</div>\n<div id="modal-load" class="modal-overlay">\n  <div class="modal-box">\n    <div class="modal-title">${i.loadModalTitle}</div>\n    <div style="display:flex;gap:6px;margin-bottom:12px">\n      <button class="modal-btn modal-btn-amber" style="margin:0;flex:1" onclick="doExportCircuits()">${i.exportBtn}</button>\n      <label class="modal-btn modal-btn-blue" style="margin:0;flex:1;text-align:center;cursor:pointer">\n        ${i.importBtn}<input type="file" id="import-file" accept=".json" style="display:none" onchange="doImportCircuits()">\n      </label>\n    </div>\n    <div id="load-spinner" class="spinner"></div>\n    <div id="circuits-list"></div>\n    <button class="modal-btn modal-btn-slate" style="margin-top:8px" onclick="closeModal('modal-load')">${i.closeBtn}</button>\n  </div>\n</div>\n<div id="notif"></div>\n\n<script>\nconst UI=${r};\n// ── Compress ──\nfunction cStr(s){const u=new TextEncoder().encode(s),c=pako.deflate(u);return btoa(String.fromCharCode.apply(null,c));}\nfunction dStr(s){const b=atob(s),c=new Uint8Array(b.split('').map(x=>x.charCodeAt(0)));return pako.inflate(c,{to:'string'});}\n\n// ── Gate definitions (lang-aware) ──\nconst GDEFS={\n  BUTTON:{label:'Button',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:0,outputs:1,interactive:true,df:UI.df.BUTTON},\n  LEVER:{label:'Lever',hb:'#55462e',hd:'#b59455',hc:'#e8dcc2',inputs:0,outputs:1,interactive:true,df:UI.df.LEVER},\n  DELAY:{label:'Delay',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:1,outputs:1,cfg:true,cfgLabel:UI.cfgDelay,df:UI.df.DELAY},\n  AND:{label:'AND',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.AND},\n  NAND:{label:'NAND',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:2,outputs:1,df:UI.df.NAND},\n  NOR:{label:'NOR',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:2,outputs:1,df:UI.df.NOR},\n  NOT:{label:'NOT',hb:'#294337',hd:'#6f9b84',hc:'#dbe8e0',inputs:1,outputs:1,df:UI.df.NOT},\n  OR:{label:'OR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.OR},\n  XNOR:{label:'XNOR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.XNOR},\n  XOR:{label:'XOR',hb:'#2f3f50',hd:'#7f9bb6',hc:'#dce5ed',inputs:2,outputs:1,df:UI.df.XOR},\n  SR_LATCH:{label:'SR Latch',hb:'#3f3a50',hd:'#9287ab',hc:'#e2deea',inputs:2,outputs:1,\n    inL:[UI.sSet,UI.rReset],outL:[UI.qOut],df:UI.df.SR_LATCH},\n  T_LATCH:{label:'T Latch',hb:'#3f3a50',hd:'#9287ab',hc:'#e2deea',inputs:1,outputs:1,\n    inL:[UI.tTrig],outL:[UI.qOut],df:UI.df.T_LATCH},\n  OSCILLATOR:{label:'Oscillator',hb:'#30465f',hd:'#7895b3',hc:'#dce6ef',inputs:0,outputs:1,cfg:true,cfgLabel:UI.cfgPeriod,df:UI.df.OSCILLATOR},\n  SUSTAIN:{label:'Sustain',hb:'#30465f',hd:'#7895b3',hc:'#dce6ef',inputs:1,outputs:1,cfg:true,cfgLabel:UI.cfgTime,df:UI.df.SUSTAIN},\n  TIME_TRIGGER:{label:'Clock Trigger',hb:'#2e4a49',hd:'#6d9b96',hc:'#dce9e7',inputs:0,outputs:1,cfgRange:true,df:UI.df.TIME_TRIGGER},\n  LAMP:{label:'Lamp',hb:'#554b30',hd:'#baa65b',hc:'#e9e2c4',inputs:1,outputs:0,isOutput:true,df:UI.df.LAMP},\n};\n\n// ── State ──\nconst GW=124,GH=24,PH=28;\nlet gates=[],wires=[],usedW=new Set(),_id=1,gOut={};\nlet selectedGates=new Set(),selW=null;\nlet drag=null,conn=null,mp={x:0,y:0};\nlet vpX=0,vpY=0,zoom=1;\nlet isPanning=false,panStart=null;\nlet isSelboxing=false,sbStart=null,sbNow=null;\nlet _justSelboxed=false;\nlet toolMode='pan',spaceHeld=false;\nlet simTime=0,simRunning=false,simSpeed=1,simStartSec=0;\nconst SIM_TICK=100;\n\nconst $=id=>document.getElementById(id);\nfunction parseHHMM(s){const m=String(s||'00:00').match(/^(\\d{1,2}):(\\d{2})$/);return m?+m[1]*3600+ +m[2]*60:0;}\nfunction secToHHMM(s){const t=Math.floor(s)%86400,h=~~(t/3600),m=~~((t%3600)/60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}\nfunction bz(a,b){const cx=(a.x+b.x)/2;return\`M\${a.x},\${a.y} C\${cx},\${a.y} \${cx},\${b.y} \${b.x},\${b.y}\`;}\nfunction bzmid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}\nfunction nwid(){for(let i=1;i<=9999;i++){if(!usedW.has(i)){usedW.add(i);return i;}}return null;}\nfunction mkid(){return _id++;}\nfunction getSelG(){return selectedGates.size===1?[...selectedGates][0]:null;}\nfunction clientToCanvas(cx,cy){const r=$('canvas-wrap').getBoundingClientRect();return{x:(cx-r.left-vpX)/zoom,y:(cy-r.top-vpY)/zoom};}\nfunction applyVP(){\n  const wrap=$('canvas-wrap');\n  const minX=-(3200*zoom-wrap.clientWidth),minY=-(2400*zoom-wrap.clientHeight);\n  vpX=Math.min(0,Math.max(isFinite(minX)?minX:-1e9,vpX));\n  vpY=Math.min(0,Math.max(isFinite(minY)?minY:-1e9,vpY));\n  $('cvp').style.transform=\`translate(\${vpX}px,\${vpY}px) scale(\${zoom})\`;\n}\nfunction setMode(m){\n  toolMode=m;$('canvas-wrap').className=m==='pan'?'cw-pan':'cw-sel';\n  $('mbtn-pan').className='mode-btn mode-pan'+(m==='pan'?' active':'');\n  $('mbtn-sel').className='mode-btn mode-sel'+(m==='select'?' active':'');\n}\nfunction adjZoom(d){setZoom(zoom+d);}\nfunction setZoom(z,px,py){\n  const wrap=$('canvas-wrap');\n  if(px===undefined){px=wrap.clientWidth/2;py=wrap.clientHeight/2;}\n  const f=(Math.min(3,Math.max(.2,Math.round(z*10)/10)))/zoom;\n  zoom*=f;vpX=px-(px-vpX)*f;vpY=py-(py-vpY)*f;zoom=Math.round(zoom*10)/10;\n  $('zoom-lbl').textContent=Math.round(zoom*100)+'%';applyVP();\n}\nfunction gh(t){\n  const d=GDEFS[t],r=Math.max(d.inputs,d.outputs,1);\n  let h=GH+r*PH+10;\n  if(d.cfg)h+=36;if(d.cfgRange)h+=62;if(d.interactive)h+=44;\n  if(r>=2)h+=8;if(t==='LAMP')h+=62;\n  return h;\n}\nfunction pp(g,pt,pi){\n  const d=GDEFS[g.type],h=gh(g.type);\n  const cnt=pt==='out'?d.outputs:d.inputs;\n  if(!cnt)return{x:g.x+(pt==='out'?GW:0),y:g.y+GH/2};\n  let bt=GH;\n  if(d.cfg)bt+=36;if(d.cfgRange)bt+=62;if(d.interactive)bt+=44;if(g.type==='LAMP')bt+=62;\n  return{x:g.x+(pt==='out'?GW:0),y:g.y+bt+(h-bt)*(pi+1)/(cnt+1)};\n}\nfunction distToWire(w,px,py){\n  const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);\n  if(!fg||!tg)return Infinity;\n  const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);\n  const cx=(fp.x+tp.x)/2;\n  let minD=Infinity;\n  for(let i=0;i<=30;i++){\n    const t=i/30,mt=1-t;\n    const x=mt*mt*mt*fp.x+3*mt*mt*t*cx+3*mt*t*t*cx+t*t*t*tp.x;\n    const y=mt*mt*mt*fp.y+3*mt*mt*t*fp.y+3*mt*t*t*tp.y+t*t*t*tp.y;\n    const d=Math.hypot(x-px,y-py);\n    if(d<minD)minD=d;\n  }\n  return minD;\n}\nfunction wireAtPoint(px,py){\n  const thresh=10/zoom;let best=null,bestD=thresh;\n  wires.forEach(w=>{const d=distToWire(w,px,py);if(d<bestD){bestD=d;best=w;}});\n  return best;\n}\n\n// ── Sim ──\nsetInterval(()=>{\n  if(simRunning){simTime+=SIM_TICK/1000*simSpeed;$('sim-clock').textContent=secToHHMM(simStartSec+simTime);}\n  gates.forEach(g=>{if(g.type==='OSCILLATOR')g._osc=!g._osc;});\n  propagate();\n},SIM_TICK);\nfunction simToggle(){simRunning=!simRunning;$('sim-play-btn').textContent=simRunning?UI.simPause:UI.simStart;}\nfunction simReset(){simTime=0;simRunning=false;$('sim-play-btn').textContent=UI.simStart;$('sim-clock').textContent=secToHHMM(simStartSec);propagate();}\nfunction simSetSpeed(v){simSpeed=parseFloat(v)||1;}\nfunction simSetStart(v){simStartSec=parseHHMM(v);$('sim-clock').textContent=secToHHMM(simStartSec+simTime);propagate();}\n\n// ── Propagate ──\nfunction cg(g,depth){\n  if(depth>40)return gOut[g.id]||[false];\n  const d=GDEFS[g.type];\n  if(d.interactive)return[g.state];\n  const ins=[];\n  for(let i=0;i<d.inputs;i++){\n    const w=wires.find(w=>w.tGate===g.id&&w.tPort===i);\n    if(!w){ins.push(false);continue;}\n    const s=gates.find(x=>x.id===w.fGate);\n    ins.push(s?(cg(s,depth+1))[w.fPort]||false:false);\n  }\n  const a=ins[0]||false,b=ins[1]||false;\n  switch(g.type){\n    case'AND':return[a&&b];case'NAND':return[!(a&&b)];case'OR':return[a||b];\n    case'NOR':return[!(a||b)];case'NOT':return[!a];case'XOR':return[a!==b];case'XNOR':return[a===b];\n    case'DELAY':case'SUSTAIN':return[a];\n    case'SR_LATCH':{const p=gOut[g.id]||[false];return a&&!b?[true]:!a&&b?[false]:p;}\n    case'T_LATCH':{const p=gOut[g.id]||[false];return a&&!g._tPrev?[!p[0]]:p;}\n    case'OSCILLATOR':return[g._osc||false];\n    case'TIME_TRIGGER':{\n      const fr=parseHHMM(g.cfgFrom||'00:00'),to=parseHHMM(g.cfgTo||'00:00');\n      const cur=(simStartSec+simTime)%86400;\n      return[fr<=to?(cur>=fr&&cur<to):(cur>=fr||cur<to)];\n    }\n    case'LAMP':return[a];default:return[false];\n  }\n}\nfunction propagate(){\n  gates.forEach(g=>{gOut[g.id]=cg(g,0);});\n  gates.forEach(g=>{\n    if(g.type!=='T_LATCH')return;\n    const w=wires.find(w=>w.tGate===g.id&&w.tPort===0);\n    const s=w&&gates.find(x=>x.id===w.fGate);\n    g._tPrev=s?(gOut[s.id]||[])[w.fPort]||false:false;\n  });\n  wires.forEach(w=>{\n    const fg=gates.find(g=>g.id===w.fGate);\n    w.powered=fg?(gOut[fg.id]||[])[w.fPort]||false:false;\n    document.querySelector(\`.pdot[data-gid="\${w.tGate}"][data-ptype="in"][data-pidx="\${w.tPort}"]\`)?.classList.toggle('powered',w.powered);\n    document.querySelector(\`.pdot[data-gid="\${w.fGate}"][data-ptype="out"][data-pidx="\${w.fPort}"]\`)?.classList.toggle('powered',w.powered);\n  });\n  gates.filter(g=>g.type==='LAMP').forEach(g=>{\n    const on=(gOut[g.id]||[])[0]||false;\n    const b=$('lamp-bulb-'+g.id),l=$('lamp-lbl-'+g.id);\n    if(b){b.className='lamp-bulb'+(on?' lit':'');b.textContent=on?'💡':'🔦';}\n    if(l){l.className='lamp-state-lbl'+(on?' lit':'');l.textContent=on?UI.lampOn:UI.lampOff;}\n  });\n  gates.filter(g=>g.type==='TIME_TRIGGER').forEach(g=>{\n    const on=(gOut[g.id]||[])[0]||false;\n    const hdr=document.querySelector('#gate-'+g.id+' .gate-header');\n    if(hdr)hdr.style.background=on?'#065f46':'#2e4a49';\n    const c=$('tt-cur-'+g.id);if(c)c.textContent=secToHHMM(simStartSec+simTime);\n  });\n  renderWiresSVG();\n  updateWireBadgeStyles();\n}\n\n// ── Build gate ──\nfunction buildGateEl(g){\n  const d=GDEFS[g.type],h=gh(g.type);\n  const el=document.createElement('div');\n  el.className='gate-node';el.id='gate-'+g.id;\n  el.style.cssText=\`left:\${g.x}px;top:\${g.y}px;height:\${h}px;border-color:\${d.hd}44\`;\n  const hdr=document.createElement('div');\n  hdr.className='gate-header';hdr.style.background=d.hb;\n  hdr.innerHTML=\`<span style="color:\${d.hc};flex:1;text-align:center">\${d.label}</span>\n    <button class="gate-del-btn" onclick="event.stopPropagation();delGate(\${g.id})">✕</button>\`;\n  el.appendChild(hdr);\n  const body=document.createElement('div');body.className='gate-body';\n  if(g.type==='LAMP'){\n    const lv=document.createElement('div');lv.className='lamp-vis';\n    lv.innerHTML=\`<div class="lamp-bulb" id="lamp-bulb-\${g.id}">🔦</div><span class="lamp-state-lbl" id="lamp-lbl-\${g.id}">\${UI.lampOff}</span>\`;\n    body.appendChild(lv);\n  }\n  if(d.cfg){\n    const r=document.createElement('div');r.className='gate-cfg-row';\n    r.innerHTML=\`<div class="gate-cfg-label">\${d.cfgLabel}</div>\n      <input class="gate-cfg-inp" id="cfg-\${g.id}" value="\${g.cfg??'0'}" maxlength="10"\n        onmousedown="event.stopPropagation()" onchange="updateCfg(\${g.id},this.value)">\`;\n    body.appendChild(r);\n  }\n  if(d.cfgRange){\n    const rf=document.createElement('div');rf.className='gate-range-row';\n    rf.innerHTML=\`<span class="gate-range-lbl">\${UI.rangeFrom}</span>\n      <input class="gate-range-inp" id="cfgF-\${g.id}" value="\${g.cfgFrom||'08:00'}" maxlength="5"\n        onmousedown="event.stopPropagation()" onchange="updateRangeField(\${g.id},'cfgFrom',this.value)">\`;\n    const rt=document.createElement('div');rt.className='gate-range-row';\n    rt.innerHTML=\`<span class="gate-range-lbl">\${UI.rangeTo}</span>\n      <input class="gate-range-inp" id="cfgT-\${g.id}" value="\${g.cfgTo||'22:00'}" maxlength="5"\n        onmousedown="event.stopPropagation()" onchange="updateRangeField(\${g.id},'cfgTo',this.value)">\`;\n    const rc=document.createElement('div');rc.id='tt-cur-'+g.id;\n    rc.style.cssText='text-align:center;font-size:8px;color:#6d9b96;font-weight:800;padding:2px 0 4px;font-family:Courier New,monospace';\n    rc.textContent=secToHHMM(simStartSec+simTime);\n    body.appendChild(rf);body.appendChild(rt);body.appendChild(rc);\n  }\n  if(d.interactive){\n    const ir=document.createElement('div');ir.className='gate-interactive';\n    if(g.type==='BUTTON'){\n      ir.innerHTML=\`<button class="toggle-btn \${g.state?'on':'off'}" id="ibtn-\${g.id}"\n        onmousedown="event.stopPropagation();pressBtn(\${g.id})"\n        onmouseup="releaseBtn(\${g.id})">\${g.state?'● ON':'○ OFF'}</button>\`;\n    } else {\n      ir.innerHTML=\`<div class="lever-row">\n        <span class="lever-lbl \${g.state?'act':''}">ON</span>\n        <div class="lever-track" id="lt-\${g.id}" style="background:\${g.state?'#166534':'#374151'};border-color:\${g.state?'#6f9b84':'#4b5563'}"\n          onmousedown="event.stopPropagation()" onclick="toggleLev(\${g.id})">\n          <div class="lever-thumb" id="lth-\${g.id}" style="left:\${g.state?'28px':'3px'};background:\${g.state?'#dbe8e0':'#6b7280'}"></div>\n        </div>\n        <span class="lever-lbl">OFF</span></div>\`;\n    }\n    body.appendChild(ir);\n  }\n  const maxP=Math.max(d.inputs,d.outputs,1);\n  for(let i=0;i<maxP;i++){\n    const pr=document.createElement('div');pr.className='port-row';\n    const il=d.inL?d.inL[i]||'':(i<d.inputs?UI.inPort+' '+i:'');\n    const ol=d.outL?d.outL[i]||'':(i<d.outputs?UI.outPort+' '+i:'');\n    pr.innerHTML=\`<span class="plbl in">\${i<d.inputs?il:''}</span><span class="plbl out">\${i<d.outputs?ol:''}</span>\`;\n    body.appendChild(pr);\n  }\n  el.appendChild(body);\n  const onDown=e=>{\n    if(['INPUT','BUTTON'].includes(e.target.tagName))return;\n    if(e.target.classList.contains('pdot')||e.target.classList.contains('gate-del-btn'))return;\n    if(e.button!==0)return;\n    e.stopPropagation();e.preventDefault();\n    const pos=clientToCanvas(e.clientX,e.clientY);\n    if(!e.shiftKey&&!selectedGates.has(g.id))selectedGates.clear();\n    selectedGates.add(g.id);selW=null;\n    if(selectedGates.size>1){\n      const offsets={};\n      selectedGates.forEach(gid=>{const sg=gates.find(x=>x.id===gid);if(sg)offsets[gid]={ox:pos.x-sg.x,oy:pos.y-sg.y};});\n      drag={type:'multi',offsets};\n    } else {\n      drag={type:'single',gid:g.id,ox:pos.x-g.x,oy:pos.y-g.y};\n      el.classList.add('dragging');\n    }\n    updateSelVis();renderProps();\n  };\n  hdr.addEventListener('mousedown',onDown);\n  body.addEventListener('mousedown',onDown);\n  el.addEventListener('click',e=>{\n    if(['INPUT','BUTTON'].includes(e.target.tagName))return;\n    if(e.target.classList.contains('pdot')||e.target.classList.contains('gate-del-btn'))return;\n    e.stopPropagation();\n    if(e.shiftKey){selectedGates.has(g.id)?selectedGates.delete(g.id):selectedGates.add(g.id);}\n    else{selectedGates.clear();selectedGates.add(g.id);}\n    selW=null;updateSelVis();renderProps();\n  });\n  $('canvas').appendChild(el);\n  renderPorts(g);\n}\nfunction renderPorts(g){\n  const d=GDEFS[g.type];\n  document.querySelectorAll(\`.pdot[data-gid="\${g.id}"]\`).forEach(x=>x.remove());\n  const mk=(pt,pi)=>{\n    const p=pp(g,pt,pi);\n    const dot=document.createElement('div');\n    dot.className=\`pdot \${pt==='in'?'in-port':'out-port'}\`;\n    dot.dataset.gid=g.id;dot.dataset.ptype=pt;dot.dataset.pidx=pi;\n    dot.style.left=p.x+'px';dot.style.top=p.y+'px';\n    dot.title=pt==='in'?(d.inL?d.inL[pi]||UI.inPort+' '+pi:UI.inPort+' '+pi):(d.outL?d.outL[pi]||UI.outPort+' '+pi:UI.outPort+' '+pi);\n    dot.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();onPort(g.id,pt,pi);});\n    $('canvas').appendChild(dot);\n  };\n  for(let i=0;i<d.inputs;i++)mk('in',i);\n  for(let i=0;i<d.outputs;i++)mk('out',i);\n}\nfunction movePorts(g){\n  const d=GDEFS[g.type];\n  for(let i=0;i<d.inputs;i++){const p=pp(g,'in',i);const dot=document.querySelector(\`.pdot[data-gid="\${g.id}"][data-ptype="in"][data-pidx="\${i}"]\`);if(dot){dot.style.left=p.x+'px';dot.style.top=p.y+'px';}}\n  for(let i=0;i<d.outputs;i++){const p=pp(g,'out',i);const dot=document.querySelector(\`.pdot[data-gid="\${g.id}"][data-ptype="out"][data-pidx="\${i}"]\`);if(dot){dot.style.left=p.x+'px';dot.style.top=p.y+'px';}}\n}\nfunction pressBtn(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=true;ui_update(id);propagate();}\nfunction releaseBtn(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=false;ui_update(id);propagate();}\nfunction toggleLev(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=!g.state;ui_update(id);propagate();}\nfunction ui_update(id){\n  const g=gates.find(x=>x.id===id);if(!g)return;\n  if(g.type==='BUTTON'){const b=$('ibtn-'+id);if(b){b.className='toggle-btn '+(g.state?'on':'off');b.textContent=g.state?'● ON':'○ OFF';}}\n  else{const t=$('lt-'+id),th=$('lth-'+id);if(t){t.style.background=g.state?'#166534':'#374151';t.style.borderColor=g.state?'#6f9b84':'#4b5563';}if(th){th.style.left=g.state?'28px':'3px';th.style.background=g.state?'#dbe8e0':'#6b7280';}}\n}\nfunction updateCfg(id,v){const g=gates.find(x=>x.id===id);if(g){g.cfg=v;if(getSelG()===id)renderProps();}}\nfunction updateRangeField(id,f,v){const g=gates.find(x=>x.id===id);if(!g)return;g[f]=v;if(getSelG()===id)renderProps();}\nfunction syncCfg(id,v){const g=gates.find(x=>x.id===id);if(!g)return;g.cfg=v;const i=$('cfg-'+id);if(i)i.value=v;}\nfunction syncRangeEl(id,w,v){const el=$(w==='F'?'cfgF-'+id:'cfgT-'+id);if(el)el.value=v;}\nfunction addGate(type){\n  const wrap=$('canvas-wrap'),isTT=(type==='TIME_TRIGGER');\n  const cx=-vpX/zoom+wrap.clientWidth/zoom/2,cy=-vpY/zoom+wrap.clientHeight/zoom/2;\n  const g={id:mkid(),type,x:cx-GW/2+(Math.random()-.5)*60,y:cy-gh(type)/2+(Math.random()-.5)*40,\n    cfg:(!isTT&&GDEFS[type].cfg)?'0':undefined,\n    cfgFrom:isTT?'08:00':undefined,cfgTo:isTT?'22:00':undefined,\n    state:false,_osc:false,_tPrev:false};\n  gates.push(g);buildGateEl(g);\n  selectedGates.clear();selectedGates.add(g.id);selW=null;\n  updateSelVis();renderProps();propagate();\n}\nfunction delGate(id){\n  wires=wires.filter(w=>{\n    if(w.fGate===id||w.tGate===id){if(!wires.some(x=>x!==w&&x.wireId===w.wireId))usedW.delete(w.wireId);return false;}\n    return true;\n  });\n  gates=gates.filter(g=>g.id!==id);\n  $('gate-'+id)?.remove();\n  document.querySelectorAll(\`.pdot[data-gid="\${id}"]\`).forEach(x=>x.remove());\n  selectedGates.delete(id);\n  renderWires();propagate();\n}\nfunction onPort(gid,pt,pi){\n  if(pt==='out'){\n    const ex=wires.find(w=>w.fGate===gid&&w.fPort===pi);\n    conn={gid,pi,sharedWireId:ex?ex.wireId:null};\n    $('conn-hint').style.display='block';\n    document.querySelectorAll('.pdot').forEach(d=>d.classList.remove('active'));\n    document.querySelector(\`.pdot[data-gid="\${gid}"][data-ptype="out"][data-pidx="\${pi}"]\`)?.classList.add('active');\n  } else if(pt==='in'&&conn){\n    if(conn.gid===gid){cancelConn();return;}\n    if(wires.some(w=>w.tGate===gid&&w.tPort===pi)){notify(UI.nPortBusy,'err');cancelConn();return;}\n    let wid=conn.sharedWireId??nwid();\n    if(!wid){notify(UI.nLimit,'err');cancelConn();return;}\n    wires.push({id:mkid(),wireId:wid,fGate:conn.gid,fPort:conn.pi,tGate:gid,tPort:pi,powered:false});\n    cancelConn();renderWires();propagate();notify(UI.nWireCreated+wid+UI.nWireCreatedSfx,'ok');\n  } else cancelConn();\n}\nfunction cancelConn(){\n  conn=null;$('conn-hint').style.display='none';\n  document.querySelectorAll('.pdot.active').forEach(d=>d.classList.remove('active'));\n}\nfunction selectWire(wInternalId){selW=wInternalId;selectedGates.clear();updateSelVis();renderProps();renderWires();}\nfunction delWire(wid){\n  const w=wires.find(x=>x.id===wid);\n  if(w&&!wires.some(x=>x.id!==wid&&x.wireId===w.wireId))usedW.delete(w.wireId);\n  wires=wires.filter(x=>x.id!==wid);\n  if(selW===wid){selW=null;renderProps();}\n  renderWires();propagate();notify(UI.nWireDeleted,'ok');\n}\nfunction delWireBus(wireId){\n  if(!confirm(UI.nBusDeleted+wireId+UI.nBusDeletedMid.replace('(','')+'?'))return;\n  const n=wires.filter(x=>x.wireId===wireId).length;\n  wires=wires.filter(x=>x.wireId!==wireId);usedW.delete(wireId);selW=null;\n  renderWires();propagate();renderProps();notify(UI.nBusDeleted+wireId+UI.nBusDeletedMid+n+UI.nBusDeletedSfx,'ok');\n}\n\n// ── SVG helper ──\nfunction svgEl(tag,attrs){\n  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);\n  if(attrs)for(const[k,v]of Object.entries(attrs))el.setAttribute(k,String(v));\n  return el;\n}\nfunction renderWiresSVG(){\n  const layer=$('wire-layer');layer.innerHTML='';\n  wires.forEach(w=>{\n    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);if(!fg||!tg)return;\n    const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);\n    const sel=w.id===selW,pow=w.powered;\n    const grp=svgEl('g');\n    grp.appendChild(svgEl('path',{d:bz(fp,tp),fill:'none',stroke:pow?'#166534':sel?'#1e3a5f':'#374151','stroke-width':pow?5.5:sel?4.5:3}));\n    const wl=svgEl('path',{d:bz(fp,tp),fill:'none',stroke:pow?'#22c55e':sel?'#3b82f6':'#6b7280','stroke-width':pow?2.5:sel?2:1.5});\n    if(pow)wl.setAttribute('filter','url(#glow-hi)');\n    grp.appendChild(wl);\n    if(pow){\n      const fl=svgEl('path',{d:bz(fp,tp),fill:'none',stroke:'#facc15','stroke-width':'2.5','stroke-dasharray':'8 20',filter:'url(#glow-hi)'});\n      fl.appendChild(svgEl('animate',{attributeName:'stroke-dashoffset',from:'28',to:'0',dur:'0.5s',repeatCount:'indefinite'}));\n      grp.appendChild(fl);\n    }\n    layer.appendChild(grp);\n  });\n}\nfunction updateWireBadgeStyles(){\n  wires.forEach(w=>{\n    const badge=document.querySelector(\`.wire-badge[data-wid="\${w.id}"]\`);\n    if(!badge)return;\n    const sel=w.id===selW,pow=w.powered;\n    badge.style.background=pow?'#052e16':sel?'#0c1a35':'#0d1117';\n    badge.style.border=(pow||sel?'1.5px':'1px')+' solid '+(pow?'#16a34a':sel?'#1e3a5f':'#374151');\n    badge.style.color=pow?'#6f9b84':sel?'#7895b3':'#9ca3af';\n    badge.textContent='#'+w.wireId;\n    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);\n    if(fg&&tg){const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);const mid=bzmid(fp,tp);badge.style.left=mid.x+'px';badge.style.top=mid.y+'px';}\n  });\n}\nfunction syncWireBadges(){\n  document.querySelectorAll('.wire-badge').forEach(el=>{\n    const wid=parseInt(el.dataset.wid,10);if(!wires.find(w=>w.id===wid))el.remove();\n  });\n  wires.forEach(w=>{\n    if(document.querySelector(\`.wire-badge[data-wid="\${w.id}"]\`))return;\n    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);if(!fg||!tg)return;\n    const id=w.id;\n    const badge=document.createElement('div');badge.className='wire-badge';badge.dataset.wid=String(id);\n    $('canvas').appendChild(badge);\n    badge.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();});\n    badge.addEventListener('click',e=>{e.stopPropagation();selectWire(id);});\n  });\n  updateWireBadgeStyles();\n}\nfunction renderWires(){renderWiresSVG();syncWireBadges();renderPreview();renderSelboxSVG();}\nfunction renderPreview(){\n  const prev=$('wire-preview');prev.innerHTML='';\n  if(!conn)return;\n  const fg=gates.find(g=>g.id===conn.gid);if(!fg)return;\n  const fp=pp(fg,'out',conn.pi);\n  prev.appendChild(svgEl('path',{d:bz(fp,mp),fill:'none',stroke:'#f59e0b','stroke-width':'2','stroke-dasharray':'7 5'}));\n}\nfunction renderSelboxSVG(){\n  const sl=$('selbox-layer');sl.innerHTML='';\n  if(!isSelboxing||!sbStart||!sbNow)return;\n  const x=Math.min(sbStart.x,sbNow.x),y=Math.min(sbStart.y,sbNow.y);\n  const w=Math.abs(sbNow.x-sbStart.x),h=Math.abs(sbNow.y-sbStart.y);\n  sl.appendChild(svgEl('rect',{x,y,width:w,height:h,fill:'rgba(124,58,237,0.07)',stroke:'#7c3aed','stroke-width':'1.5','stroke-dasharray':'6 3'}));\n}\nfunction updateSelVis(){\n  document.querySelectorAll('.gate-node').forEach(el=>el.classList.remove('sel1','selm'));\n  if(selectedGates.size===1)$('gate-'+[...selectedGates][0])?.classList.add('sel1');\n  else if(selectedGates.size>1)selectedGates.forEach(id=>$('gate-'+id)?.classList.add('selm'));\n  const bar=$('sel-bar');\n  if(selectedGates.size>1){bar.style.display='block';bar.textContent=UI.selBarTpl.replace('{n}',selectedGates.size);}\n  else bar.style.display='none';\n}\nfunction isCanvasBg(t){return t===$('canvas-wrap')||t.id==='cvp'||t.id==='canvas'||t.id==='wire-svg'||t.tagName==='svg'||t.tagName==='g';}\n\n// ── Mouse events ──\n$('canvas-wrap').addEventListener('mousedown',e=>{\n  if(e.button!==0)return;\n  if(!isCanvasBg(e.target))return;\n  if(toolMode==='pan'||spaceHeld){\n    isPanning=true;panStart={cx:e.clientX,cy:e.clientY,vx:vpX,vy:vpY};\n    $('canvas-wrap').classList.add('panning');\n  } else {\n    const pos=clientToCanvas(e.clientX,e.clientY);\n    isSelboxing=true;sbStart={...pos};sbNow={...pos};\n    if(!e.shiftKey)selectedGates.clear();updateSelVis();\n  }\n});\n$('canvas-wrap').addEventListener('mousemove',e=>{\n  const pos=clientToCanvas(e.clientX,e.clientY);mp={...pos};\n  if(isPanning&&panStart){vpX=panStart.vx+(e.clientX-panStart.cx);vpY=panStart.vy+(e.clientY-panStart.cy);applyVP();return;}\n  if(isSelboxing&&sbStart){sbNow={...pos};renderSelboxSVG();return;}\n  if(drag){\n    if(drag.type==='single'){\n      const g=gates.find(x=>x.id===drag.gid);if(!g)return;\n      g.x=Math.max(0,pos.x-drag.ox);g.y=Math.max(0,pos.y-drag.oy);\n      const el=$('gate-'+g.id);if(el){el.style.left=g.x+'px';el.style.top=g.y+'px';}\n      movePorts(g);\n    } else {\n      selectedGates.forEach(id=>{\n        const g=gates.find(x=>x.id===id);if(!g)return;\n        const off=drag.offsets[id];if(!off)return;\n        g.x=Math.max(0,pos.x-off.ox);g.y=Math.max(0,pos.y-off.oy);\n        const el=$('gate-'+id);if(el){el.style.left=g.x+'px';el.style.top=g.y+'px';}\n        movePorts(g);\n      });\n    }\n    renderWires();\n  }\n  if(conn)renderPreview();\n});\n$('canvas-wrap').addEventListener('mouseup',e=>{\n  if(isPanning){isPanning=false;panStart=null;$('canvas-wrap').classList.remove('panning');}\n  if(isSelboxing&&sbStart&&sbNow){\n    const x1=Math.min(sbStart.x,sbNow.x),y1=Math.min(sbStart.y,sbNow.y);\n    const x2=Math.max(sbStart.x,sbNow.x),y2=Math.max(sbStart.y,sbNow.y);\n    if(x2-x1>5||y2-y1>5){\n      gates.forEach(g=>{if(g.x<x2&&g.x+GW>x1&&g.y<y2&&g.y+gh(g.type)>y1)selectedGates.add(g.id);});\n      _justSelboxed=true;\n    }\n    isSelboxing=false;sbStart=null;sbNow=null;updateSelVis();renderSelboxSVG();renderProps();\n  }\n  if(drag){if(drag.type==='single')$('gate-'+(drag.gid||''))?.classList.remove('dragging');drag=null;}\n});\n$('canvas-wrap').addEventListener('mouseleave',e=>{\n  if(isPanning){isPanning=false;panStart=null;$('canvas-wrap').classList.remove('panning');}\n  if(drag){if(drag.type==='single')$('gate-'+(drag.gid||''))?.classList.remove('dragging');drag=null;}\n  if(isSelboxing){isSelboxing=false;sbStart=null;sbNow=null;renderSelboxSVG();}\n});\n$('canvas-wrap').addEventListener('click',e=>{\n  if(drag)return;\n  if(_justSelboxed){_justSelboxed=false;return;}\n  if(!isCanvasBg(e.target))return;\n  const pos=clientToCanvas(e.clientX,e.clientY);\n  const hit=wireAtPoint(pos.x,pos.y);\n  if(hit){selW=hit.id;selectedGates.clear();updateSelVis();renderProps();renderWires();return;}\n  if(!e.shiftKey){selectedGates.clear();selW=null;}\n  updateSelVis();renderWires();renderProps();cancelConn();\n});\n$('canvas-wrap').addEventListener('wheel',e=>{\n  e.preventDefault();\n  const r=$('canvas-wrap').getBoundingClientRect();\n  if(e.ctrlKey||e.metaKey)setZoom(zoom-(e.deltaY>0?.1:-.1),e.clientX-r.left,e.clientY-r.top);\n  else{vpX-=e.deltaX;vpY-=e.deltaY;applyVP();}\n},{passive:false});\ndocument.addEventListener('keydown',e=>{\n  if(e.key===' '&&document.activeElement.tagName!=='INPUT'){\n    e.preventDefault();spaceHeld=true;$('canvas-wrap').className='cw-pan'+(isPanning?' panning':'');\n  }\n  if(e.key==='s'&&document.activeElement.tagName!=='INPUT'&&!e.ctrlKey)setMode('select');\n  if(e.key==='Escape'){cancelConn();selectedGates.clear();selW=null;updateSelVis();renderWires();renderProps();}\n  if((e.key==='Delete'||e.key==='Backspace')&&document.activeElement.tagName!=='INPUT'){\n    const cnt=selectedGates.size;\n    if(cnt>0){[...selectedGates].forEach(id=>delGate(id));selectedGates.clear();if(cnt>1)notify(UI.nDeleted+cnt,'ok');}\n    if(selW!==null)delWire(selW);\n    updateSelVis();renderProps();\n  }\n  if(e.key==='a'&&(e.ctrlKey||e.metaKey)&&document.activeElement.tagName!=='INPUT'){\n    e.preventDefault();gates.forEach(g=>selectedGates.add(g.id));selW=null;\n    updateSelVis();renderProps();notify(UI.nSelAll+selectedGates.size,'ok');\n  }\n});\ndocument.addEventListener('keyup',e=>{\n  if(e.key===' '){spaceHeld=false;$('canvas-wrap').className=toolMode==='pan'?'cw-pan':'cw-sel';}\n});\n\n// ── Props panel ──\nfunction ddesc(df){\n  if(!df)return'';\n  return\`<div class="desc-block"><div class="dtitle">\${df.title}</div>\${df.rows.map(r=>\`<div class="drow"><span class="dk">\${r.k}</span><span class="dv">\${r.v}</span></div>\`).join('')}\${df.note?\`<div class="dnote">\${df.note}</div>\`:''}</div>\`;\n}\nfunction renderProps(){\n  const panel=$('props-content');\n  if(selectedGates.size>1){\n    const types=[...new Set([...selectedGates].map(id=>{const g=gates.find(x=>x.id===id);return g?GDEFS[g.type].label:'?';}))];\n    const wc=wires.filter(w=>selectedGates.has(w.fGate)||selectedGates.has(w.tGate)).length;\n    panel.innerHTML=\`<div class="multi-box">\n      <div class="multi-count">\${selectedGates.size}</div>\n      <div class="multi-lbl">\${UI.multiSel}</div>\n      <div style="font-size:8px;color:#7c3aed;margin-bottom:3px">\${types.join(', ')}</div>\n      <div style="font-size:8px;color:#4b5563">\${UI.multiWires} \${wc}</div>\n    </div>\n    <button class="prop-del-btn" onclick="delSelected()">\${UI.multiDel} (\${selectedGates.size})</button>\n    <button class="prop-violet-btn" onclick="selectedGates.clear();updateSelVis();renderProps()">\${UI.multiDesel}</button>\n    <div style="font-size:7.5px;color:#374151;line-height:2.2;margin-top:7px">\${UI.multiHint.replace(/\\n/g,'<br>')}</div>\`;\n    return;\n  }\n  if(selW!==null){\n    const w=wires.find(x=>x.id===selW);if(!w){panel.innerHTML='';return;}\n    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);\n    const bc=wires.filter(x=>x.wireId===w.wireId).length;\n    const wIid=w.id;\n    panel.innerHTML='';\n    const sr=document.createElement('div');sr.className='prop-row';\n    sr.innerHTML=\`<div class="prop-label">\${UI.propWireSel}</div>\n      <span class="prop-badge" style="background:\${w.powered?'#052e16':'#111827'};border:1.5px solid \${w.powered?'#16a34a':'#374151'};color:\${w.powered?'#6f9b84':'#6b7280'}">\n        \${w.powered?UI.propPowered:UI.propNoPower}</span>\`;\n    panel.appendChild(sr);\n    const idBox=document.createElement('div');\n    idBox.style.cssText='background:#0a0e18;border:1.5px solid #1e3a5f;border-radius:8px;padding:10px;margin-bottom:10px';\n    idBox.innerHTML=\`<div style="font-size:8px;color:#7895b3;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:800">\${UI.propWireIdTitle}</div>\n      <div style="font-size:9px;color:#4b5563;margin-bottom:6px">\${UI.propCurrent} <b style="color:#9ca3af;font-family:Courier New,monospace">#\${w.wireId}</b></div>\`;\n    const idRow=document.createElement('div');idRow.style.cssText='display:flex;gap:5px;align-items:center';\n    const inp=document.createElement('input');\n    inp.type='text';inp.inputMode='numeric';inp.value=String(w.wireId);inp.id='wii';\n    inp.style.cssText='flex:1;background:#111827;border:2px solid #1e3a5f;color:#93c5fd;font-family:"Courier New",monospace;font-size:15px;font-weight:800;text-align:center;border-radius:5px;padding:5px 4px;outline:none;min-width:0';\n    inp.addEventListener('focus',()=>{inp.style.borderColor='#3b82f6';inp.select();});\n    inp.addEventListener('blur',()=>{inp.style.borderColor='#1e3a5f';});\n    inp.addEventListener('mousedown',e=>e.stopPropagation());\n    inp.addEventListener('click',e=>e.stopPropagation());\n    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();applyWireId(wIid);}});\n    const applyBtn=document.createElement('button');\n    applyBtn.textContent=UI.propApplyBtn;\n    applyBtn.style.cssText='padding:7px 10px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:800;background:#30465f;border:2px solid #3b82f6;color:#93c5fd;font-family:inherit;white-space:nowrap;flex-shrink:0';\n    applyBtn.addEventListener('mousedown',e=>e.stopPropagation());\n    applyBtn.addEventListener('click',e=>{e.stopPropagation();applyWireId(wIid);});\n    idRow.appendChild(inp);idRow.appendChild(applyBtn);idBox.appendChild(idRow);\n    const hint=document.createElement('div');hint.style.cssText='font-size:7.5px;color:#374151;margin-top:5px';\n    hint.textContent=UI.wireIdHint;idBox.appendChild(hint);\n    panel.appendChild(idBox);\n    if(bc>1){const br=document.createElement('div');br.className='prop-row';br.innerHTML=\`<div class="prop-label" style="color:#6d9b96">\${UI.propBusN} \${bc} \${UI.propRecvs}</div>\`;panel.appendChild(br);}\n    const srcR=document.createElement('div');srcR.className='prop-row';\n    srcR.innerHTML=\`<div class="prop-label">\${UI.propSource}</div><div style="font-size:9.5px;color:#6b7280">\${fg?GDEFS[fg.type].label+' #'+fg.id:'?'} (\${UI.propOut}\${w.fPort})</div>\`;panel.appendChild(srcR);\n    const tgtR=document.createElement('div');tgtR.className='prop-row';\n    tgtR.innerHTML=\`<div class="prop-label">\${UI.propTarget}</div><div style="font-size:9.5px;color:#6b7280">\${tg?GDEFS[tg.type].label+' #'+tg.id:'?'} (\${UI.propIn_}\${w.tPort})</div>\`;panel.appendChild(tgtR);\n    const db=document.createElement('button');db.className='prop-del-btn';db.textContent=UI.propDelWire;\n    db.addEventListener('mousedown',e=>e.stopPropagation());db.addEventListener('click',e=>{e.stopPropagation();delWire(wIid);});panel.appendChild(db);\n    if(bc>1){\n      const bb=document.createElement('button');bb.className='prop-del-btn';\n      bb.style.cssText='background:#1c0a2d;border-color:#6d28d9;color:#c4b5fd';\n      bb.textContent=UI.propDelBus+w.wireId;\n      bb.addEventListener('mousedown',e=>e.stopPropagation());bb.addEventListener('click',e=>{e.stopPropagation();delWireBus(w.wireId);});panel.appendChild(bb);\n    }\n    return;\n  }\n  const selG=getSelG();\n  if(selG!==null){\n    const g=gates.find(x=>x.id===selG);if(!g){panel.innerHTML='';return;}\n    const d=GDEFS[g.type],cc=wires.filter(w=>w.fGate===g.id||w.tGate===g.id).length;\n    const op=(gOut[g.id]||[])[0];\n    panel.innerHTML=\`\n      <div class="prop-row"><div class="prop-label">\${UI.propElement}</div>\n        <span class="prop-badge" style="background:\${d.hb};border:1.5px solid \${d.hd};color:\${d.hc}">\${d.label}</span></div>\n      <div class="prop-row"><div class="prop-label">\${UI.propBlockId}</div>\n        <div style="display:flex;gap:4px;align-items:center">\n          <input class="prop-input" id="gid-inp" type="number" min="1" max="99999" value="\${g.id}" style="width:72px"\n            onmousedown="event.stopPropagation()" onkeydown="if(event.key==='Enter')applyGateId()">\n          <button class="prop-apply-btn" style="width:auto;padding:5px 7px;margin:0" onclick="applyGateId()">✔</button>\n        </div></div>\n      \${g.type!=='LAMP'?\`<div class="prop-row"><div class="prop-label">\${UI.propOutSig}</div>\n        <span class="prop-badge" style="background:\${op?'#052e16':'#111827'};border:1.5px solid \${op?'#16a34a':'#374151'};color:\${op?'#6f9b84':'#6b7280'}">\n          \${op?UI.propHigh:UI.propLow}</span></div>\`:''}\n      \${g.type==='LAMP'?\`<div class="prop-row"><div class="prop-label">\${UI.propLampLbl}</div>\n        <span class="prop-badge" style="background:\${op?'#554b30':'#111827'};border:1.5px solid \${op?'#f59e0b':'#374151'};color:\${op?'#baa65b':'#6b7280'}">\n          \${op?UI.propLampOn:UI.propLampOff}</span></div>\`:''}\n      \${g.type==='TIME_TRIGGER'?\`\n        <div class="prop-row"><div class="prop-label">\${UI.propTimeNow}</div>\n          <span style="font-size:11px;color:#6d9b96;font-weight:800;font-family:'Courier New',monospace">\${secToHHMM(simStartSec+simTime)}</span></div>\n        <div class="prop-row"><div class="prop-label">\${UI.propActFrom}</div>\n          <input class="prop-input" value="\${g.cfgFrom||'08:00'}" placeholder="HH:MM" maxlength="5"\n            onmousedown="event.stopPropagation()" oninput="updateRangeField(\${g.id},'cfgFrom',this.value);syncRangeEl(\${g.id},'F',this.value)"></div>\n        <div class="prop-row"><div class="prop-label">\${UI.propActTo}</div>\n          <input class="prop-input" value="\${g.cfgTo||'22:00'}" placeholder="HH:MM" maxlength="5"\n            onmousedown="event.stopPropagation()" oninput="updateRangeField(\${g.id},'cfgTo',this.value);syncRangeEl(\${g.id},'T',this.value)"></div>\`:''}\n      <div class="prop-row"><div class="prop-label">\${UI.propConns}</div>\n        <div style="font-size:11px;color:#3b82f6;font-weight:700">\${cc}</div></div>\n      \${d.cfg?\`<div class="prop-row"><div class="prop-label">\${d.cfgLabel}</div>\n        <input class="prop-input" value="\${g.cfg??'0'}" onmousedown="event.stopPropagation()" oninput="syncCfg(\${g.id},this.value)"></div>\`:''}\n      \${ddesc(d.df)}\n      <button class="prop-del-btn" onclick="delGate(\${g.id})">\${UI.propDelEl}</button>\n      <div style="margin-top:6px;font-size:7.5px;color:#374151;line-height:2">\${UI.propShiftClk}<br>\${UI.propDelKey}</div>\`;\n    return;\n  }\n  const defLines=UI.defSel.split('\\n').join('<br>');\n  const hintLines=UI.defHint.split('\\n').map(l=>\`<span style="display:block">\${l}</span>\`).join('');\n  panel.innerHTML=\`<div style="color:#374151;font-size:10.5px;text-align:center;margin-top:20px;line-height:2.4">\n    \${defLines}<br>\n    <span style="font-size:8px;color:#4b5563;display:block;margin-top:6px;line-height:2">\${hintLines}</span></div>\`;\n}\nfunction delSelected(){\n  const cnt=selectedGates.size;[...selectedGates].forEach(id=>delGate(id));\n  selectedGates.clear();updateSelVis();renderProps();if(cnt>1)notify(UI.nDeleted+cnt,'ok');\n}\nfunction applyGateId(){\n  const inp=$('gid-inp');if(!inp)return;\n  const n=parseInt(inp.value,10),selG=getSelG();\n  if(!n||n<1||n>99999){notify(UI.nIdRange,'err');return;}\n  if(gates.some(x=>x.id!==selG&&x.id===n)){notify('ID '+n+UI.nIdTaken,'err');return;}\n  const g=gates.find(x=>x.id===selG);if(!g)return;\n  const old=g.id;g.id=n;\n  const el=$('gate-'+old);\n  if(el){\n    el.id='gate-'+n;\n    el.querySelector('.gate-del-btn')?.setAttribute('onclick',\`event.stopPropagation();delGate(\${n})\`);\n    [\`ibtn-\${old}\`,\`lt-\${old}\`,\`lth-\${old}\`,\`cfg-\${old}\`,\`cfgF-\${old}\`,\`cfgT-\${old}\`,\`tt-cur-\${old}\`,\`lamp-bulb-\${old}\`,\`lamp-lbl-\${old}\`]\n      .forEach(oid=>{const e2=el.querySelector('#'+oid);if(e2)e2.id=oid.replace(String(old),String(n));});\n  }\n  document.querySelectorAll(\`.pdot[data-gid="\${old}"]\`).forEach(d=>d.dataset.gid=String(n));\n  wires.forEach(w=>{if(w.fGate===old)w.fGate=n;if(w.tGate===old)w.tGate=n;});\n  if(gOut[old]!==undefined){gOut[n]=gOut[old];delete gOut[old];}\n  if(n>=_id)_id=n+1;\n  selectedGates.delete(old);selectedGates.add(n);\n  renderWires();renderProps();notify(UI.nIdChanged+n,'ok');\n}\nfunction applyWireId(internalId){\n  const wIntId=(internalId!==undefined)?internalId:selW;\n  const inp=$('wii');if(!inp)return;\n  const n=parseInt(inp.value.trim(),10);\n  if(isNaN(n)||n<1||n>9999){notify(UI.nIdRange,'err');inp.focus();return;}\n  const w=wires.find(x=>x.id===wIntId);\n  if(!w){notify(UI.nWireNotFound,'err');return;}\n  if(n===w.wireId){notify(UI.nWireUnchgd,'ok');return;}\n  if(usedW.has(n)){\n    const conflict=wires.find(x=>x.wireId===n&&(x.fGate!==w.fGate||x.fPort!==w.fPort));\n    if(conflict){notify(UI.nWireOtherSrc+n+UI.nWireOtherSrcSfx,'err');return;}\n  }\n  const oldId=w.wireId;\n  const sameOutput=wires.filter(x=>x.fGate===w.fGate&&x.fPort===w.fPort);\n  sameOutput.forEach(x=>{x.wireId=n;});\n  if(!wires.some(x=>!sameOutput.includes(x)&&x.wireId===oldId))usedW.delete(oldId);\n  usedW.add(n);selW=w.id;\n  renderWires();renderProps();notify(UI.nWireIdOk+n+UI.nWireIdOkMid+sameOutput.length+UI.nWireIdOkSfx,'ok');\n}\nfunction clearAll(silent){\n  gates=[];wires=[];usedW.clear();_id=1;gOut={};\n  selectedGates.clear();selW=null;drag=null;conn=null;\n  isPanning=false;isSelboxing=false;_justSelboxed=false;\n  document.querySelectorAll('.gate-node,.pdot,.wire-badge').forEach(x=>x.remove());\n  $('wire-layer').innerHTML='';$('wire-preview').innerHTML='';$('selbox-layer').innerHTML='';\n  $('conn-hint').style.display='none';\n  updateSelVis();renderProps();if(!silent)notify(UI.nCanvasCleared,'ok');\n}\n\n// ── Modal helpers ──\nfunction openModal(id){$(id).classList.add('open');}\nfunction closeModal(id){$(id).classList.remove('open');}\ndocument.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});\n\n// ── localStorage save/load (replaces GAS) ──\nfunction lsGetAll(){try{return JSON.parse(localStorage.getItem(UI.LS_KEY)||'{}')}catch{return{}}}\nfunction lsSetAll(d){localStorage.setItem(UI.LS_KEY,JSON.stringify(d))}\n\nfunction openSaveModal(){openModal('modal-save');setTimeout(()=>$('save-name-inp').focus(),80);}\nfunction doSaveCircuit(){\n  const name=$('save-name-inp').value.trim();\n  if(!name){notify(UI.nSaveEnterName,'err');return;}\n  if(!gates.length){notify(UI.nSaveEmpty,'err');return;}\n  try{\n    const compressed=cStr(JSON.stringify({gates,wires},null,0));\n    const all=lsGetAll();all[name]=compressed;lsSetAll(all);\n    closeModal('modal-save');$('save-name-inp').value='';\n    notify('«'+name+'»'+UI.nSaved,'ok');\n  }catch(e){notify(UI.nSaveErr+e.message,'err');}\n}\n$('save-name-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doSaveCircuit();});\n\nfunction openLoadModal(){openModal('modal-load');refreshCircuitsList();}\nfunction refreshCircuitsList(){\n  const list=$('circuits-list');list.innerHTML='';\n  const saved=lsGetAll();const names=Object.keys(saved);\n  if(!names.length){list.innerHTML=\`<div style="text-align:center;color:#4b5563;font-size:11px;padding:14px">\${UI.nNoCircuits}</div>\`;return;}\n  names.forEach(name=>{\n    const item=document.createElement('div');item.className='circuit-item';\n    item.innerHTML=\`<span class="circuit-item-name">\${name}</span><div style="display:flex;gap:4px">\n      <button class="cib cib-blue" onclick="doLoadCircuit('\${name.replace(/'/g,"\\\\'")}')">⬆ \${UI.nLoadBtn.replace('⬆ ','')}</button>\n      <button class="cib cib-red" onclick="doDeleteCircuit('\${name.replace(/'/g,"\\\\'")}')">✕</button></div>\`;\n    list.appendChild(item);\n  });\n}\nfunction doLoadCircuit(name){\n  const all=lsGetAll();const compressed=all[name];\n  if(!compressed){notify(UI.nLoadErr+'not found','err');return;}\n  try{\n    const d=JSON.parse(dStr(compressed));\n    clearAll(true);\n    (d.gates||[]).forEach(g=>{\n      g._tPrev=g._tPrev||false;g._osc=g._osc||false;\n      if(g.type==='TIME_TRIGGER'){g.cfgFrom=g.cfgFrom||'08:00';g.cfgTo=g.cfgTo||'22:00';}\n      gates.push(g);if(g.id>=_id)_id=g.id+1;buildGateEl(g);\n    });\n    (d.wires||[]).forEach(w=>{wires.push(w);usedW.add(w.wireId);if(w.id>=_id)_id=w.id+1;});\n    renderWires();propagate();closeModal('modal-load');notify('«'+name+'»'+UI.nLoaded,'ok');\n  }catch(e){notify(UI.nLoadErr+e.message,'err');}\n}\nfunction doDeleteCircuit(name){\n  if(!confirm(UI.nDelConfirm+name+UI.nDelConfirmSfx))return;\n  const all=lsGetAll();delete all[name];lsSetAll(all);\n  notify('«'+name+'»'+UI.nDeleted2,'ok');refreshCircuitsList();\n}\nfunction doExportCircuits(){\n  const all=lsGetAll();\n  const a=document.createElement('a');\n  a.href=URL.createObjectURL(new Blob([JSON.stringify(all,null,2)],{type:'application/json'}));\n  a.download='circuits.json';a.click();notify(UI.nExportDone,'ok');\n}\nfunction doImportCircuits(){\n  const file=$('import-file').files[0];if(!file)return;\n  const reader=new FileReader();\n  reader.onload=e=>{\n    try{\n      const data=JSON.parse(e.target.result);\n      const all=lsGetAll();Object.assign(all,data);lsSetAll(all);\n      $('import-file').value='';notify(UI.nImportDone,'ok');refreshCircuitsList();\n    }catch{notify(UI.nImportErr,'err');}\n  };\n  reader.readAsText(file);\n}\n\nlet _nt;\nfunction notify(m,t){const e=$('notif');e.textContent=m;e.className='show '+t;clearTimeout(_nt);_nt=setTimeout(()=>e.className='',2600);}\napplyVP();renderProps();\n<\/script>\n</body>\n</html>`}document.addEventListener("click",(function(e){const t=document.getElementById("menu-toggle"),n=document.getElementById("nav-menu");t&&n&&(n.contains(e.target)||t.contains(e.target)||(t.classList.remove("active"),n.classList.remove("active"),document.body.classList.remove("menu-open")))})),window.addEventListener("resize",(function(){if(window.innerWidth>768){const e=document.getElementById("menu-toggle"),t=document.getElementById("nav-menu");e&&t&&(e.classList.remove("active"),t.classList.remove("active"),document.body.classList.remove("menu-open"))}})),document.addEventListener("click",(function(e){e.target.closest(".nav-item.has-dropdown")||document.querySelectorAll(".nav-item.has-dropdown.open").forEach((function(e){e.classList.remove("open"),e.querySelectorAll(".dropdown-submenu.open").forEach((e=>e.classList.remove("open")))}))})),"loading"===document.readyState?document.addEventListener("DOMContentLoaded",init):init(),(()=>{if(window.__trpPageAnimationsBooted)return;window.__trpPageAnimationsBooted=!0;const e="trp-nav-animate",t="trp-hero-block",n="trp-scroll-reveal",o="trp-banner-reveal",i="trp-visible",r=[".hero-content h1",'[class*="hero-"][class*="content"] h1','[class*="hero"][class*="content"] h1',".database-hero h1",".section-title",".subsection-title",".section-header",".section-header > *",".contacts-section h2",".docs-section h2",".disclaimer",".calendar-card",".form-card",".charter-card",".scheme-card",".faq-item",".update-entry",".table-block",".database-frame-wrap",".local-generator-card",".generator-card",".buttons-container > *",".contact-buttons > *",".docs-buttons > *",".team-grid > *",".winners-grid > *"].join(", "),a=new WeakSet,s=new WeakSet;let d=null,l=0,c=!1;function p(e){requestAnimationFrame((()=>{requestAnimationFrame(e)}))}function u(e){if(!e||!e.isConnected||e.hidden)return!0;const t=window.getComputedStyle(e);return"none"===t.display||"hidden"===t.visibility}function g(e){return/^H[1-6]$/.test(e.tagName)||e.classList.contains("section-title")||e.classList.contains("subsection-title")||e.classList.contains("section-header")||e.classList.contains("update-date")}function f(e){if(!e||u(e)||function(e){return e.classList.contains("reveal")||e.classList.contains("reveal-left")||e.classList.contains("reveal-right")||e.classList.contains("reveal-up")||e.classList.contains("lang-enter")||e.classList.contains("lang-exit")||e.classList.contains(n)||e.classList.contains("animate")}(e))return!1;if(e.closest(".navbar, .dropdown-menu, .dropdown-submenu-list, .menu-toggle, footer, .footer, .error-banner, .error-banner-outer"))return!1;const t=e.tagName;if(["SCRIPT","STYLE","NOSCRIPT","TEMPLATE"].includes(t))return!1;const o=Array.from(e.classList).join(" ");return!/(nav|menu|dropdown|submenu|logo|theme|lang|footer)/i.test(o)&&(!(!g(e)&&!["P","ARTICLE","FORM","TABLE","UL","OL","FIGURE"].includes(t))||!!e.querySelector("iframe, table, img, video, canvas")||/(card|item|block|entry|wrap|wrapper|panel|table|hero|frame|hint|buttons|form|search|filter|result|preview|update|faq|scheme|list|grid|database)/i.test(o)||(e.textContent||"").trim().length>60)}function m(e,t){f(e)&&!a.has(e)&&(a.add(e),e.classList.add(n),e.style.setProperty("--trp-stagger",t+"ms"),g(e)&&e.classList.add("trp-title-reveal"),!d&&"IntersectionObserver"in window&&(d=new IntersectionObserver((e=>{e.forEach((e=>{e.isIntersecting&&(e.target.classList.add(i),d.unobserve(e.target))}))}),{threshold:.12,rootMargin:"0px 0px -40px 0px"})),function(e){const t=e.getBoundingClientRect();return(t.top<window.innerHeight-40||0===t.top)&&(p((()=>{e.classList.add(i)})),!0)}(e)||!d||s.has(e)||(d.observe(e),s.add(e)))}function b(e){Array.from(e.children).forEach(((e,t)=>{m(e,70*t)}))}function h(e){if(!e||/hero/i.test(e.className))return;const t=function(e){return e.querySelector(":scope > .container")||e.querySelector(":scope > .generator-container")||e.querySelector(":scope > .content-container")||e.querySelector(":scope > .table-container")||e.querySelector(":scope > .faq-container")||e}(e);let n=0;Array.from(t.children).forEach((e=>{if(!u(e))if(e.matches(".contact-buttons, .docs-buttons, .hero-buttons, .buttons-container"))b(e);else{if(e.matches(".section-header")){const t=Array.from(e.querySelectorAll(":scope > .section-title, :scope > .subsection-title, :scope > h1, :scope > h2, :scope > h3"));if(t.length)return t.forEach(((e,t)=>{m(e,60*(n+t))})),void(n+=t.length)}/(grid|list)/i.test(Array.from(e.classList).join(" "))&&e.children.length>1?Array.from(e.children).forEach(((e,t)=>{m(e,70*t)})):f(e)&&(m(e,60*n),n+=1)}}))}function x(e,t,n){if(!e)return;let o=e.querySelector(":scope > ."+t);o||(o=document.createElement("span"),o.className=t,e.append(document.createTextNode(" "),o)),o.textContent=n,o.setAttribute("aria-hidden","true")}function v(e=document){return Array.from(new Set(Array.from(e.querySelectorAll(r)).filter((e=>e&&e.isConnected&&!u(e)&&!e.closest(".navbar, footer, .footer")))))}function w(){(function(){if(window.__trpLanguageWrapInstalled||"function"!=typeof window.setLanguage)return;const e=window.setLanguage;window.__trpLanguageWrapInstalled=!0,window.setLanguage=function(t,n=!1){const o=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(n||!c||o){const n=e.call(this,t,!0);return c=!0,p(w),n}const i=v(document);i.forEach(((e,t)=>{e.classList.remove("lang-enter"),e.style.animationDelay=30*t+"ms",e.classList.add("lang-exit")}));const r=Math.min(30*i.length+200,400);window.setTimeout((()=>{e.call(this,t,!0),"function"==typeof window.updateLangButton&&window.updateLangButton(t),p((()=>{v(document).forEach(((e,t)=>{e.classList.remove("lang-exit"),e.style.animationDelay=45*t+"ms",e.classList.add("lang-enter"),e.addEventListener("animationend",(()=>{e.classList.remove("lang-enter"),e.style.animationDelay=""}),{once:!0})})),w()}))}),r)}})(),document.querySelectorAll(".dropdown-toggle").forEach((e=>{x(e,"dropdown-arrow","▾")})),document.querySelectorAll(".submenu-toggle").forEach((e=>{x(e,"submenu-arrow","▸")})),function(){const e=document.getElementById("theme-btn");e&&"true"!==e.dataset.trpSpinBound&&(e.dataset.trpSpinBound="true",e.addEventListener("click",(()=>{e.classList.remove("spinning"),e.offsetWidth,e.classList.add("spinning"),e.addEventListener("animationend",(()=>{e.classList.remove("spinning")}),{once:!0})})))}(),function(){const t=document.querySelector(".navbar");!t||t.classList.contains("nav-animate")||t.classList.contains(e)||p((()=>{t.classList.add(e)}))}(),document.querySelectorAll('.hero-content, [class*="hero-"][class*="content"], [class*="hero"][class*="content"], .database-hero').forEach((e=>{e.classList.contains(t)||e.classList.contains("animate")||(e.classList.add(t),Array.from(e.children).forEach(((e,t)=>{e.style.setProperty("--trp-hero-delay",140*t+"ms")})),p((()=>{e.classList.add("trp-hero-visible")})))})),document.querySelectorAll(".error-banner-outer, .error-banner").forEach(((e,t)=>{e.classList.contains(o)||(e.classList.add(o),e.style.transitionDelay=70*t+"ms",p((()=>{e.classList.add(i)})))})),document.querySelectorAll("section").forEach(h),document.querySelectorAll(".contacts-section h2, .docs-section h2, .disclaimer, .footer p, .section-title, .subsection-title, .section-header, .section-header > *").forEach(((e,t)=>{m(e,40*t)})),document.querySelectorAll(".contact-buttons, .docs-buttons").forEach(b)}function y(){clearTimeout(l),l=window.setTimeout(w,60)}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",w):w(),window.addEventListener("load",w,{once:!0}),window.addEventListener("resize",y),document.body&&new MutationObserver((e=>{e.some((e=>"childList"===e.type))&&y()})).observe(document.body,{childList:!0,subtree:!0})})();
+// ── Build gate ──
+function buildGateEl(g){
+  const d=GDEFS[g.type],h=gh(g.type);
+  const el=document.createElement('div');
+  el.className='gate-node';el.id='gate-'+g.id;
+  el.style.cssText=`left:${g.x}px;top:${g.y}px;height:${h}px;border-color:${d.hd}44`;
+  const hdr=document.createElement('div');
+  hdr.className='gate-header';hdr.style.background=d.hb;
+  hdr.innerHTML=`<span style="color:${d.hc};flex:1;text-align:center">${d.label}</span>
+    <button class="gate-del-btn" onclick="event.stopPropagation();delGate(${g.id})">✕</button>`;
+  el.appendChild(hdr);
+  const body=document.createElement('div');body.className='gate-body';
+  if(g.type==='LAMP'){
+    const lv=document.createElement('div');lv.className='lamp-vis';
+    lv.innerHTML=`<div class="lamp-bulb" id="lamp-bulb-${g.id}">🔦</div><span class="lamp-state-lbl" id="lamp-lbl-${g.id}">${UI.lampOff}</span>`;
+    body.appendChild(lv);
+  }
+  if(d.cfg){
+    const r=document.createElement('div');r.className='gate-cfg-row';
+    r.innerHTML=`<div class="gate-cfg-label">${d.cfgLabel}</div>
+      <input class="gate-cfg-inp" id="cfg-${g.id}" value="${g.cfg??'0'}" maxlength="10"
+        onmousedown="event.stopPropagation()" onchange="updateCfg(${g.id},this.value)">`;
+    body.appendChild(r);
+  }
+  if(d.cfgRange){
+    const rf=document.createElement('div');rf.className='gate-range-row';
+    rf.innerHTML=`<span class="gate-range-lbl">${UI.rangeFrom}</span>
+      <input class="gate-range-inp" id="cfgF-${g.id}" value="${g.cfgFrom||'08:00'}" maxlength="5"
+        onmousedown="event.stopPropagation()" onchange="updateRangeField(${g.id},'cfgFrom',this.value)">`;
+    const rt=document.createElement('div');rt.className='gate-range-row';
+    rt.innerHTML=`<span class="gate-range-lbl">${UI.rangeTo}</span>
+      <input class="gate-range-inp" id="cfgT-${g.id}" value="${g.cfgTo||'22:00'}" maxlength="5"
+        onmousedown="event.stopPropagation()" onchange="updateRangeField(${g.id},'cfgTo',this.value)">`;
+    const rc=document.createElement('div');rc.id='tt-cur-'+g.id;
+    rc.style.cssText='text-align:center;font-size:8px;color:#6d9b96;font-weight:800;padding:2px 0 4px;font-family:Courier New,monospace';
+    rc.textContent=secToHHMM(simStartSec+simTime);
+    body.appendChild(rf);body.appendChild(rt);body.appendChild(rc);
+  }
+  if(d.interactive){
+    const ir=document.createElement('div');ir.className='gate-interactive';
+    if(g.type==='BUTTON'){
+      ir.innerHTML=`<button class="toggle-btn ${g.state?'on':'off'}" id="ibtn-${g.id}"
+        onmousedown="event.stopPropagation();pressBtn(${g.id})"
+        onmouseup="releaseBtn(${g.id})">${g.state?'● ON':'○ OFF'}</button>`;
+    } else {
+      ir.innerHTML=`<div class="lever-row">
+        <span class="lever-lbl ${g.state?'act':''}">ON</span>
+        <div class="lever-track" id="lt-${g.id}" style="background:${g.state?'#166534':'#374151'};border-color:${g.state?'#6f9b84':'#4b5563'}"
+          onmousedown="event.stopPropagation()" onclick="toggleLev(${g.id})">
+          <div class="lever-thumb" id="lth-${g.id}" style="left:${g.state?'28px':'3px'};background:${g.state?'#dbe8e0':'#6b7280'}"></div>
+        </div>
+        <span class="lever-lbl">OFF</span></div>`;
+    }
+    body.appendChild(ir);
+  }
+  const maxP=Math.max(d.inputs,d.outputs,1);
+  for(let i=0;i<maxP;i++){
+    const pr=document.createElement('div');pr.className='port-row';
+    const il=d.inL?d.inL[i]||'':(i<d.inputs?UI.inPort+' '+i:'');
+    const ol=d.outL?d.outL[i]||'':(i<d.outputs?UI.outPort+' '+i:'');
+    pr.innerHTML=`<span class="plbl in">${i<d.inputs?il:''}</span><span class="plbl out">${i<d.outputs?ol:''}</span>`;
+    body.appendChild(pr);
+  }
+  el.appendChild(body);
+  const onDown=e=>{
+    if(['INPUT','BUTTON'].includes(e.target.tagName))return;
+    if(e.target.classList.contains('pdot')||e.target.classList.contains('gate-del-btn'))return;
+    if(e.button!==0)return;
+    e.stopPropagation();e.preventDefault();
+    const pos=clientToCanvas(e.clientX,e.clientY);
+    if(!e.shiftKey&&!selectedGates.has(g.id))selectedGates.clear();
+    selectedGates.add(g.id);selW=null;
+    if(selectedGates.size>1){
+      const offsets={};
+      selectedGates.forEach(gid=>{const sg=gates.find(x=>x.id===gid);if(sg)offsets[gid]={ox:pos.x-sg.x,oy:pos.y-sg.y};});
+      drag={type:'multi',offsets};
+    } else {
+      drag={type:'single',gid:g.id,ox:pos.x-g.x,oy:pos.y-g.y};
+      el.classList.add('dragging');
+    }
+    updateSelVis();renderProps();
+  };
+  hdr.addEventListener('mousedown',onDown);
+  body.addEventListener('mousedown',onDown);
+  el.addEventListener('click',e=>{
+    if(['INPUT','BUTTON'].includes(e.target.tagName))return;
+    if(e.target.classList.contains('pdot')||e.target.classList.contains('gate-del-btn'))return;
+    e.stopPropagation();
+    if(e.shiftKey){selectedGates.has(g.id)?selectedGates.delete(g.id):selectedGates.add(g.id);}
+    else{selectedGates.clear();selectedGates.add(g.id);}
+    selW=null;updateSelVis();renderProps();
+  });
+  $('canvas').appendChild(el);
+  renderPorts(g);
+}
+function renderPorts(g){
+  const d=GDEFS[g.type];
+  document.querySelectorAll(`.pdot[data-gid="${g.id}"]`).forEach(x=>x.remove());
+  const mk=(pt,pi)=>{
+    const p=pp(g,pt,pi);
+    const dot=document.createElement('div');
+    dot.className=`pdot ${pt==='in'?'in-port':'out-port'}`;
+    dot.dataset.gid=g.id;dot.dataset.ptype=pt;dot.dataset.pidx=pi;
+    dot.style.left=p.x+'px';dot.style.top=p.y+'px';
+    dot.title=pt==='in'?(d.inL?d.inL[pi]||UI.inPort+' '+pi:UI.inPort+' '+pi):(d.outL?d.outL[pi]||UI.outPort+' '+pi:UI.outPort+' '+pi);
+    dot.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();onPort(g.id,pt,pi);});
+    $('canvas').appendChild(dot);
+  };
+  for(let i=0;i<d.inputs;i++)mk('in',i);
+  for(let i=0;i<d.outputs;i++)mk('out',i);
+}
+function movePorts(g){
+  const d=GDEFS[g.type];
+  for(let i=0;i<d.inputs;i++){const p=pp(g,'in',i);const dot=document.querySelector(`.pdot[data-gid="${g.id}"][data-ptype="in"][data-pidx="${i}"]`);if(dot){dot.style.left=p.x+'px';dot.style.top=p.y+'px';}}
+  for(let i=0;i<d.outputs;i++){const p=pp(g,'out',i);const dot=document.querySelector(`.pdot[data-gid="${g.id}"][data-ptype="out"][data-pidx="${i}"]`);if(dot){dot.style.left=p.x+'px';dot.style.top=p.y+'px';}}
+}
+function pressBtn(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=true;ui_update(id);propagate();}
+function releaseBtn(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=false;ui_update(id);propagate();}
+function toggleLev(id){const g=gates.find(x=>x.id===id);if(!g)return;g.state=!g.state;ui_update(id);propagate();}
+function ui_update(id){
+  const g=gates.find(x=>x.id===id);if(!g)return;
+  if(g.type==='BUTTON'){const b=$('ibtn-'+id);if(b){b.className='toggle-btn '+(g.state?'on':'off');b.textContent=g.state?'● ON':'○ OFF';}}
+  else{const t=$('lt-'+id),th=$('lth-'+id);if(t){t.style.background=g.state?'#166534':'#374151';t.style.borderColor=g.state?'#6f9b84':'#4b5563';}if(th){th.style.left=g.state?'28px':'3px';th.style.background=g.state?'#dbe8e0':'#6b7280';}}
+}
+function updateCfg(id,v){const g=gates.find(x=>x.id===id);if(g){g.cfg=v;if(getSelG()===id)renderProps();}}
+function updateRangeField(id,f,v){const g=gates.find(x=>x.id===id);if(!g)return;g[f]=v;if(getSelG()===id)renderProps();}
+function syncCfg(id,v){const g=gates.find(x=>x.id===id);if(!g)return;g.cfg=v;const i=$('cfg-'+id);if(i)i.value=v;}
+function syncRangeEl(id,w,v){const el=$(w==='F'?'cfgF-'+id:'cfgT-'+id);if(el)el.value=v;}
+function addGate(type){
+  const wrap=$('canvas-wrap'),isTT=(type==='TIME_TRIGGER');
+  const cx=-vpX/zoom+wrap.clientWidth/zoom/2,cy=-vpY/zoom+wrap.clientHeight/zoom/2;
+  const g={id:mkid(),type,x:cx-GW/2+(Math.random()-.5)*60,y:cy-gh(type)/2+(Math.random()-.5)*40,
+    cfg:(!isTT&&GDEFS[type].cfg)?'0':undefined,
+    cfgFrom:isTT?'08:00':undefined,cfgTo:isTT?'22:00':undefined,
+    state:false,_osc:false,_tPrev:false};
+  gates.push(g);buildGateEl(g);
+  selectedGates.clear();selectedGates.add(g.id);selW=null;
+  updateSelVis();renderProps();propagate();
+}
+function delGate(id){
+  wires=wires.filter(w=>{
+    if(w.fGate===id||w.tGate===id){if(!wires.some(x=>x!==w&&x.wireId===w.wireId))usedW.delete(w.wireId);return false;}
+    return true;
+  });
+  gates=gates.filter(g=>g.id!==id);
+  $('gate-'+id)?.remove();
+  document.querySelectorAll(`.pdot[data-gid="${id}"]`).forEach(x=>x.remove());
+  selectedGates.delete(id);
+  renderWires();propagate();
+}
+function onPort(gid,pt,pi){
+  if(pt==='out'){
+    const ex=wires.find(w=>w.fGate===gid&&w.fPort===pi);
+    conn={gid,pi,sharedWireId:ex?ex.wireId:null};
+    $('conn-hint').style.display='block';
+    document.querySelectorAll('.pdot').forEach(d=>d.classList.remove('active'));
+    document.querySelector(`.pdot[data-gid="${gid}"][data-ptype="out"][data-pidx="${pi}"]`)?.classList.add('active');
+  } else if(pt==='in'&&conn){
+    if(conn.gid===gid){cancelConn();return;}
+    if(wires.some(w=>w.tGate===gid&&w.tPort===pi)){notify(UI.nPortBusy,'err');cancelConn();return;}
+    let wid=conn.sharedWireId??nwid();
+    if(!wid){notify(UI.nLimit,'err');cancelConn();return;}
+    wires.push({id:mkid(),wireId:wid,fGate:conn.gid,fPort:conn.pi,tGate:gid,tPort:pi,powered:false});
+    cancelConn();renderWires();propagate();notify(UI.nWireCreated+wid+UI.nWireCreatedSfx,'ok');
+  } else cancelConn();
+}
+function cancelConn(){
+  conn=null;$('conn-hint').style.display='none';
+  document.querySelectorAll('.pdot.active').forEach(d=>d.classList.remove('active'));
+}
+function selectWire(wInternalId){selW=wInternalId;selectedGates.clear();updateSelVis();renderProps();renderWires();}
+function delWire(wid){
+  const w=wires.find(x=>x.id===wid);
+  if(w&&!wires.some(x=>x.id!==wid&&x.wireId===w.wireId))usedW.delete(w.wireId);
+  wires=wires.filter(x=>x.id!==wid);
+  if(selW===wid){selW=null;renderProps();}
+  renderWires();propagate();notify(UI.nWireDeleted,'ok');
+}
+function delWireBus(wireId){
+  if(!confirm(UI.nBusDeleted+wireId+UI.nBusDeletedMid.replace('(','')+'?'))return;
+  const n=wires.filter(x=>x.wireId===wireId).length;
+  wires=wires.filter(x=>x.wireId!==wireId);usedW.delete(wireId);selW=null;
+  renderWires();propagate();renderProps();notify(UI.nBusDeleted+wireId+UI.nBusDeletedMid+n+UI.nBusDeletedSfx,'ok');
+}
+
+// ── SVG helper ──
+function svgEl(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  if(attrs)for(const[k,v]of Object.entries(attrs))el.setAttribute(k,String(v));
+  return el;
+}
+function renderWiresSVG(){
+  const layer=$('wire-layer');layer.innerHTML='';
+  wires.forEach(w=>{
+    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);if(!fg||!tg)return;
+    const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);
+    const sel=w.id===selW,pow=w.powered;
+    const grp=svgEl('g');
+    grp.appendChild(svgEl('path',{d:bz(fp,tp),fill:'none',stroke:pow?'#166534':sel?'#1e3a5f':'#374151','stroke-width':pow?5.5:sel?4.5:3}));
+    const wl=svgEl('path',{d:bz(fp,tp),fill:'none',stroke:pow?'#22c55e':sel?'#3b82f6':'#6b7280','stroke-width':pow?2.5:sel?2:1.5});
+    if(pow)wl.setAttribute('filter','url(#glow-hi)');
+    grp.appendChild(wl);
+    if(pow){
+      const fl=svgEl('path',{d:bz(fp,tp),fill:'none',stroke:'#facc15','stroke-width':'2.5','stroke-dasharray':'8 20',filter:'url(#glow-hi)'});
+      fl.appendChild(svgEl('animate',{attributeName:'stroke-dashoffset',from:'28',to:'0',dur:'0.5s',repeatCount:'indefinite'}));
+      grp.appendChild(fl);
+    }
+    layer.appendChild(grp);
+  });
+}
+function updateWireBadgeStyles(){
+  wires.forEach(w=>{
+    const badge=document.querySelector(`.wire-badge[data-wid="${w.id}"]`);
+    if(!badge)return;
+    const sel=w.id===selW,pow=w.powered;
+    badge.style.background=pow?'#052e16':sel?'#0c1a35':'#0d1117';
+    badge.style.border=(pow||sel?'1.5px':'1px')+' solid '+(pow?'#16a34a':sel?'#1e3a5f':'#374151');
+    badge.style.color=pow?'#6f9b84':sel?'#7895b3':'#9ca3af';
+    badge.textContent='#'+w.wireId;
+    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);
+    if(fg&&tg){const fp=pp(fg,'out',w.fPort),tp=pp(tg,'in',w.tPort);const mid=bzmid(fp,tp);badge.style.left=mid.x+'px';badge.style.top=mid.y+'px';}
+  });
+}
+function syncWireBadges(){
+  document.querySelectorAll('.wire-badge').forEach(el=>{
+    const wid=parseInt(el.dataset.wid,10);if(!wires.find(w=>w.id===wid))el.remove();
+  });
+  wires.forEach(w=>{
+    if(document.querySelector(`.wire-badge[data-wid="${w.id}"]`))return;
+    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);if(!fg||!tg)return;
+    const id=w.id;
+    const badge=document.createElement('div');badge.className='wire-badge';badge.dataset.wid=String(id);
+    $('canvas').appendChild(badge);
+    badge.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();});
+    badge.addEventListener('click',e=>{e.stopPropagation();selectWire(id);});
+  });
+  updateWireBadgeStyles();
+}
+function renderWires(){renderWiresSVG();syncWireBadges();renderPreview();renderSelboxSVG();}
+function renderPreview(){
+  const prev=$('wire-preview');prev.innerHTML='';
+  if(!conn)return;
+  const fg=gates.find(g=>g.id===conn.gid);if(!fg)return;
+  const fp=pp(fg,'out',conn.pi);
+  prev.appendChild(svgEl('path',{d:bz(fp,mp),fill:'none',stroke:'#f59e0b','stroke-width':'2','stroke-dasharray':'7 5'}));
+}
+function renderSelboxSVG(){
+  const sl=$('selbox-layer');sl.innerHTML='';
+  if(!isSelboxing||!sbStart||!sbNow)return;
+  const x=Math.min(sbStart.x,sbNow.x),y=Math.min(sbStart.y,sbNow.y);
+  const w=Math.abs(sbNow.x-sbStart.x),h=Math.abs(sbNow.y-sbStart.y);
+  sl.appendChild(svgEl('rect',{x,y,width:w,height:h,fill:'rgba(124,58,237,0.07)',stroke:'#7c3aed','stroke-width':'1.5','stroke-dasharray':'6 3'}));
+}
+function updateSelVis(){
+  document.querySelectorAll('.gate-node').forEach(el=>el.classList.remove('sel1','selm'));
+  if(selectedGates.size===1)$('gate-'+[...selectedGates][0])?.classList.add('sel1');
+  else if(selectedGates.size>1)selectedGates.forEach(id=>$('gate-'+id)?.classList.add('selm'));
+  const bar=$('sel-bar');
+  if(selectedGates.size>1){bar.style.display='block';bar.textContent=UI.selBarTpl.replace('{n}',selectedGates.size);}
+  else bar.style.display='none';
+}
+function isCanvasBg(t){return t===$('canvas-wrap')||t.id==='cvp'||t.id==='canvas'||t.id==='wire-svg'||t.tagName==='svg'||t.tagName==='g';}
+
+// ── Mouse events ──
+$('canvas-wrap').addEventListener('mousedown',e=>{
+  if(e.button!==0)return;
+  if(!isCanvasBg(e.target))return;
+  if(toolMode==='pan'||spaceHeld){
+    isPanning=true;panStart={cx:e.clientX,cy:e.clientY,vx:vpX,vy:vpY};
+    $('canvas-wrap').classList.add('panning');
+  } else {
+    const pos=clientToCanvas(e.clientX,e.clientY);
+    isSelboxing=true;sbStart={...pos};sbNow={...pos};
+    if(!e.shiftKey)selectedGates.clear();updateSelVis();
+  }
+});
+$('canvas-wrap').addEventListener('mousemove',e=>{
+  const pos=clientToCanvas(e.clientX,e.clientY);mp={...pos};
+  if(isPanning&&panStart){vpX=panStart.vx+(e.clientX-panStart.cx);vpY=panStart.vy+(e.clientY-panStart.cy);applyVP();return;}
+  if(isSelboxing&&sbStart){sbNow={...pos};renderSelboxSVG();return;}
+  if(drag){
+    if(drag.type==='single'){
+      const g=gates.find(x=>x.id===drag.gid);if(!g)return;
+      g.x=Math.max(0,pos.x-drag.ox);g.y=Math.max(0,pos.y-drag.oy);
+      const el=$('gate-'+g.id);if(el){el.style.left=g.x+'px';el.style.top=g.y+'px';}
+      movePorts(g);
+    } else {
+      selectedGates.forEach(id=>{
+        const g=gates.find(x=>x.id===id);if(!g)return;
+        const off=drag.offsets[id];if(!off)return;
+        g.x=Math.max(0,pos.x-off.ox);g.y=Math.max(0,pos.y-off.oy);
+        const el=$('gate-'+id);if(el){el.style.left=g.x+'px';el.style.top=g.y+'px';}
+        movePorts(g);
+      });
+    }
+    renderWires();
+  }
+  if(conn)renderPreview();
+});
+$('canvas-wrap').addEventListener('mouseup',e=>{
+  if(isPanning){isPanning=false;panStart=null;$('canvas-wrap').classList.remove('panning');}
+  if(isSelboxing&&sbStart&&sbNow){
+    const x1=Math.min(sbStart.x,sbNow.x),y1=Math.min(sbStart.y,sbNow.y);
+    const x2=Math.max(sbStart.x,sbNow.x),y2=Math.max(sbStart.y,sbNow.y);
+    if(x2-x1>5||y2-y1>5){
+      gates.forEach(g=>{if(g.x<x2&&g.x+GW>x1&&g.y<y2&&g.y+gh(g.type)>y1)selectedGates.add(g.id);});
+      _justSelboxed=true;
+    }
+    isSelboxing=false;sbStart=null;sbNow=null;updateSelVis();renderSelboxSVG();renderProps();
+  }
+  if(drag){if(drag.type==='single')$('gate-'+(drag.gid||''))?.classList.remove('dragging');drag=null;}
+});
+$('canvas-wrap').addEventListener('mouseleave',e=>{
+  if(isPanning){isPanning=false;panStart=null;$('canvas-wrap').classList.remove('panning');}
+  if(drag){if(drag.type==='single')$('gate-'+(drag.gid||''))?.classList.remove('dragging');drag=null;}
+  if(isSelboxing){isSelboxing=false;sbStart=null;sbNow=null;renderSelboxSVG();}
+});
+$('canvas-wrap').addEventListener('click',e=>{
+  if(drag)return;
+  if(_justSelboxed){_justSelboxed=false;return;}
+  if(!isCanvasBg(e.target))return;
+  const pos=clientToCanvas(e.clientX,e.clientY);
+  const hit=wireAtPoint(pos.x,pos.y);
+  if(hit){selW=hit.id;selectedGates.clear();updateSelVis();renderProps();renderWires();return;}
+  if(!e.shiftKey){selectedGates.clear();selW=null;}
+  updateSelVis();renderWires();renderProps();cancelConn();
+});
+$('canvas-wrap').addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=$('canvas-wrap').getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey)setZoom(zoom-(e.deltaY>0?.1:-.1),e.clientX-r.left,e.clientY-r.top);
+  else{vpX-=e.deltaX;vpY-=e.deltaY;applyVP();}
+},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(e.key===' '&&document.activeElement.tagName!=='INPUT'){
+    e.preventDefault();spaceHeld=true;$('canvas-wrap').className='cw-pan'+(isPanning?' panning':'');
+  }
+  if(e.key==='s'&&document.activeElement.tagName!=='INPUT'&&!e.ctrlKey)setMode('select');
+  if(e.key==='Escape'){cancelConn();selectedGates.clear();selW=null;updateSelVis();renderWires();renderProps();}
+  if((e.key==='Delete'||e.key==='Backspace')&&document.activeElement.tagName!=='INPUT'){
+    const cnt=selectedGates.size;
+    if(cnt>0){[...selectedGates].forEach(id=>delGate(id));selectedGates.clear();if(cnt>1)notify(UI.nDeleted+cnt,'ok');}
+    if(selW!==null)delWire(selW);
+    updateSelVis();renderProps();
+  }
+  if(e.key==='a'&&(e.ctrlKey||e.metaKey)&&document.activeElement.tagName!=='INPUT'){
+    e.preventDefault();gates.forEach(g=>selectedGates.add(g.id));selW=null;
+    updateSelVis();renderProps();notify(UI.nSelAll+selectedGates.size,'ok');
+  }
+});
+document.addEventListener('keyup',e=>{
+  if(e.key===' '){spaceHeld=false;$('canvas-wrap').className=toolMode==='pan'?'cw-pan':'cw-sel';}
+});
+
+// ── Props panel ──
+function ddesc(df){
+  if(!df)return'';
+  return`<div class="desc-block"><div class="dtitle">${df.title}</div>${df.rows.map(r=>`<div class="drow"><span class="dk">${r.k}</span><span class="dv">${r.v}</span></div>`).join('')}${df.note?`<div class="dnote">${df.note}</div>`:''}</div>`;
+}
+function renderProps(){
+  const panel=$('props-content');
+  if(selectedGates.size>1){
+    const types=[...new Set([...selectedGates].map(id=>{const g=gates.find(x=>x.id===id);return g?GDEFS[g.type].label:'?';}))];
+    const wc=wires.filter(w=>selectedGates.has(w.fGate)||selectedGates.has(w.tGate)).length;
+    panel.innerHTML=`<div class="multi-box">
+      <div class="multi-count">${selectedGates.size}</div>
+      <div class="multi-lbl">${UI.multiSel}</div>
+      <div style="font-size:8px;color:#7c3aed;margin-bottom:3px">${types.join(', ')}</div>
+      <div style="font-size:8px;color:#4b5563">${UI.multiWires} ${wc}</div>
+    </div>
+    <button class="prop-del-btn" onclick="delSelected()">${UI.multiDel} (${selectedGates.size})</button>
+    <button class="prop-violet-btn" onclick="selectedGates.clear();updateSelVis();renderProps()">${UI.multiDesel}</button>
+    <div style="font-size:7.5px;color:#374151;line-height:2.2;margin-top:7px">${UI.multiHint.replace(/\n/g,'<br>')}</div>`;
+    return;
+  }
+  if(selW!==null){
+    const w=wires.find(x=>x.id===selW);if(!w){panel.innerHTML='';return;}
+    const fg=gates.find(g=>g.id===w.fGate),tg=gates.find(g=>g.id===w.tGate);
+    const bc=wires.filter(x=>x.wireId===w.wireId).length;
+    const wIid=w.id;
+    panel.innerHTML='';
+    const sr=document.createElement('div');sr.className='prop-row';
+    sr.innerHTML=`<div class="prop-label">${UI.propWireSel}</div>
+      <span class="prop-badge" style="background:${w.powered?'#052e16':'#111827'};border:1.5px solid ${w.powered?'#16a34a':'#374151'};color:${w.powered?'#6f9b84':'#6b7280'}">
+        ${w.powered?UI.propPowered:UI.propNoPower}</span>`;
+    panel.appendChild(sr);
+    const idBox=document.createElement('div');
+    idBox.style.cssText='background:#0a0e18;border:1.5px solid #1e3a5f;border-radius:8px;padding:10px;margin-bottom:10px';
+    idBox.innerHTML=`<div style="font-size:8px;color:#7895b3;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:800">${UI.propWireIdTitle}</div>
+      <div style="font-size:9px;color:#4b5563;margin-bottom:6px">${UI.propCurrent} <b style="color:#9ca3af;font-family:Courier New,monospace">#${w.wireId}</b></div>`;
+    const idRow=document.createElement('div');idRow.style.cssText='display:flex;gap:5px;align-items:center';
+    const inp=document.createElement('input');
+    inp.type='text';inp.inputMode='numeric';inp.value=String(w.wireId);inp.id='wii';
+    inp.style.cssText='flex:1;background:#111827;border:2px solid #1e3a5f;color:#93c5fd;font-family:"Courier New",monospace;font-size:15px;font-weight:800;text-align:center;border-radius:5px;padding:5px 4px;outline:none;min-width:0';
+    inp.addEventListener('focus',()=>{inp.style.borderColor='#3b82f6';inp.select();});
+    inp.addEventListener('blur',()=>{inp.style.borderColor='#1e3a5f';});
+    inp.addEventListener('mousedown',e=>e.stopPropagation());
+    inp.addEventListener('click',e=>e.stopPropagation());
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();applyWireId(wIid);}});
+    const applyBtn=document.createElement('button');
+    applyBtn.textContent=UI.propApplyBtn;
+    applyBtn.style.cssText='padding:7px 10px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:800;background:#30465f;border:2px solid #3b82f6;color:#93c5fd;font-family:inherit;white-space:nowrap;flex-shrink:0';
+    applyBtn.addEventListener('mousedown',e=>e.stopPropagation());
+    applyBtn.addEventListener('click',e=>{e.stopPropagation();applyWireId(wIid);});
+    idRow.appendChild(inp);idRow.appendChild(applyBtn);idBox.appendChild(idRow);
+    const hint=document.createElement('div');hint.style.cssText='font-size:7.5px;color:#374151;margin-top:5px';
+    hint.textContent=UI.wireIdHint;idBox.appendChild(hint);
+    panel.appendChild(idBox);
+    if(bc>1){const br=document.createElement('div');br.className='prop-row';br.innerHTML=`<div class="prop-label" style="color:#6d9b96">${UI.propBusN} ${bc} ${UI.propRecvs}</div>`;panel.appendChild(br);}
+    const srcR=document.createElement('div');srcR.className='prop-row';
+    srcR.innerHTML=`<div class="prop-label">${UI.propSource}</div><div style="font-size:9.5px;color:#6b7280">${fg?GDEFS[fg.type].label+' #'+fg.id:'?'} (${UI.propOut}${w.fPort})</div>`;panel.appendChild(srcR);
+    const tgtR=document.createElement('div');tgtR.className='prop-row';
+    tgtR.innerHTML=`<div class="prop-label">${UI.propTarget}</div><div style="font-size:9.5px;color:#6b7280">${tg?GDEFS[tg.type].label+' #'+tg.id:'?'} (${UI.propIn_}${w.tPort})</div>`;panel.appendChild(tgtR);
+    const db=document.createElement('button');db.className='prop-del-btn';db.textContent=UI.propDelWire;
+    db.addEventListener('mousedown',e=>e.stopPropagation());db.addEventListener('click',e=>{e.stopPropagation();delWire(wIid);});panel.appendChild(db);
+    if(bc>1){
+      const bb=document.createElement('button');bb.className='prop-del-btn';
+      bb.style.cssText='background:#1c0a2d;border-color:#6d28d9;color:#c4b5fd';
+      bb.textContent=UI.propDelBus+w.wireId;
+      bb.addEventListener('mousedown',e=>e.stopPropagation());bb.addEventListener('click',e=>{e.stopPropagation();delWireBus(w.wireId);});panel.appendChild(bb);
+    }
+    return;
+  }
+  const selG=getSelG();
+  if(selG!==null){
+    const g=gates.find(x=>x.id===selG);if(!g){panel.innerHTML='';return;}
+    const d=GDEFS[g.type],cc=wires.filter(w=>w.fGate===g.id||w.tGate===g.id).length;
+    const op=(gOut[g.id]||[])[0];
+    panel.innerHTML=`
+      <div class="prop-row"><div class="prop-label">${UI.propElement}</div>
+        <span class="prop-badge" style="background:${d.hb};border:1.5px solid ${d.hd};color:${d.hc}">${d.label}</span></div>
+      <div class="prop-row"><div class="prop-label">${UI.propBlockId}</div>
+        <div style="display:flex;gap:4px;align-items:center">
+          <input class="prop-input" id="gid-inp" type="number" min="1" max="99999" value="${g.id}" style="width:72px"
+            onmousedown="event.stopPropagation()" onkeydown="if(event.key==='Enter')applyGateId()">
+          <button class="prop-apply-btn" style="width:auto;padding:5px 7px;margin:0" onclick="applyGateId()">✔</button>
+        </div></div>
+      ${g.type!=='LAMP'?`<div class="prop-row"><div class="prop-label">${UI.propOutSig}</div>
+        <span class="prop-badge" style="background:${op?'#052e16':'#111827'};border:1.5px solid ${op?'#16a34a':'#374151'};color:${op?'#6f9b84':'#6b7280'}">
+          ${op?UI.propHigh:UI.propLow}</span></div>`:''}
+      ${g.type==='LAMP'?`<div class="prop-row"><div class="prop-label">${UI.propLampLbl}</div>
+        <span class="prop-badge" style="background:${op?'#554b30':'#111827'};border:1.5px solid ${op?'#f59e0b':'#374151'};color:${op?'#baa65b':'#6b7280'}">
+          ${op?UI.propLampOn:UI.propLampOff}</span></div>`:''}
+      ${g.type==='TIME_TRIGGER'?`
+        <div class="prop-row"><div class="prop-label">${UI.propTimeNow}</div>
+          <span style="font-size:11px;color:#6d9b96;font-weight:800;font-family:'Courier New',monospace">${secToHHMM(simStartSec+simTime)}</span></div>
+        <div class="prop-row"><div class="prop-label">${UI.propActFrom}</div>
+          <input class="prop-input" value="${g.cfgFrom||'08:00'}" placeholder="HH:MM" maxlength="5"
+            onmousedown="event.stopPropagation()" oninput="updateRangeField(${g.id},'cfgFrom',this.value);syncRangeEl(${g.id},'F',this.value)"></div>
+        <div class="prop-row"><div class="prop-label">${UI.propActTo}</div>
+          <input class="prop-input" value="${g.cfgTo||'22:00'}" placeholder="HH:MM" maxlength="5"
+            onmousedown="event.stopPropagation()" oninput="updateRangeField(${g.id},'cfgTo',this.value);syncRangeEl(${g.id},'T',this.value)"></div>`:''}
+      <div class="prop-row"><div class="prop-label">${UI.propConns}</div>
+        <div style="font-size:11px;color:#3b82f6;font-weight:700">${cc}</div></div>
+      ${d.cfg?`<div class="prop-row"><div class="prop-label">${d.cfgLabel}</div>
+        <input class="prop-input" value="${g.cfg??'0'}" onmousedown="event.stopPropagation()" oninput="syncCfg(${g.id},this.value)"></div>`:''}
+      ${ddesc(d.df)}
+      <button class="prop-del-btn" onclick="delGate(${g.id})">${UI.propDelEl}</button>
+      <div style="margin-top:6px;font-size:7.5px;color:#374151;line-height:2">${UI.propShiftClk}<br>${UI.propDelKey}</div>`;
+    return;
+  }
+  const defLines=UI.defSel.split('\n').join('<br>');
+  const hintLines=UI.defHint.split('\n').map(l=>`<span style="display:block">${l}</span>`).join('');
+  panel.innerHTML=`<div style="color:#374151;font-size:10.5px;text-align:center;margin-top:20px;line-height:2.4">
+    ${defLines}<br>
+    <span style="font-size:8px;color:#4b5563;display:block;margin-top:6px;line-height:2">${hintLines}</span></div>`;
+}
+function delSelected(){
+  const cnt=selectedGates.size;[...selectedGates].forEach(id=>delGate(id));
+  selectedGates.clear();updateSelVis();renderProps();if(cnt>1)notify(UI.nDeleted+cnt,'ok');
+}
+function applyGateId(){
+  const inp=$('gid-inp');if(!inp)return;
+  const n=parseInt(inp.value,10),selG=getSelG();
+  if(!n||n<1||n>99999){notify(UI.nIdRange,'err');return;}
+  if(gates.some(x=>x.id!==selG&&x.id===n)){notify('ID '+n+UI.nIdTaken,'err');return;}
+  const g=gates.find(x=>x.id===selG);if(!g)return;
+  const old=g.id;g.id=n;
+  const el=$('gate-'+old);
+  if(el){
+    el.id='gate-'+n;
+    el.querySelector('.gate-del-btn')?.setAttribute('onclick',`event.stopPropagation();delGate(${n})`);
+    [`ibtn-${old}`,`lt-${old}`,`lth-${old}`,`cfg-${old}`,`cfgF-${old}`,`cfgT-${old}`,`tt-cur-${old}`,`lamp-bulb-${old}`,`lamp-lbl-${old}`]
+      .forEach(oid=>{const e2=el.querySelector('#'+oid);if(e2)e2.id=oid.replace(String(old),String(n));});
+  }
+  document.querySelectorAll(`.pdot[data-gid="${old}"]`).forEach(d=>d.dataset.gid=String(n));
+  wires.forEach(w=>{if(w.fGate===old)w.fGate=n;if(w.tGate===old)w.tGate=n;});
+  if(gOut[old]!==undefined){gOut[n]=gOut[old];delete gOut[old];}
+  if(n>=_id)_id=n+1;
+  selectedGates.delete(old);selectedGates.add(n);
+  renderWires();renderProps();notify(UI.nIdChanged+n,'ok');
+}
+function applyWireId(internalId){
+  const wIntId=(internalId!==undefined)?internalId:selW;
+  const inp=$('wii');if(!inp)return;
+  const n=parseInt(inp.value.trim(),10);
+  if(isNaN(n)||n<1||n>9999){notify(UI.nIdRange,'err');inp.focus();return;}
+  const w=wires.find(x=>x.id===wIntId);
+  if(!w){notify(UI.nWireNotFound,'err');return;}
+  if(n===w.wireId){notify(UI.nWireUnchgd,'ok');return;}
+  if(usedW.has(n)){
+    const conflict=wires.find(x=>x.wireId===n&&(x.fGate!==w.fGate||x.fPort!==w.fPort));
+    if(conflict){notify(UI.nWireOtherSrc+n+UI.nWireOtherSrcSfx,'err');return;}
+  }
+  const oldId=w.wireId;
+  const sameOutput=wires.filter(x=>x.fGate===w.fGate&&x.fPort===w.fPort);
+  sameOutput.forEach(x=>{x.wireId=n;});
+  if(!wires.some(x=>!sameOutput.includes(x)&&x.wireId===oldId))usedW.delete(oldId);
+  usedW.add(n);selW=w.id;
+  renderWires();renderProps();notify(UI.nWireIdOk+n+UI.nWireIdOkMid+sameOutput.length+UI.nWireIdOkSfx,'ok');
+}
+function clearAll(silent){
+  gates=[];wires=[];usedW.clear();_id=1;gOut={};
+  selectedGates.clear();selW=null;drag=null;conn=null;
+  isPanning=false;isSelboxing=false;_justSelboxed=false;
+  document.querySelectorAll('.gate-node,.pdot,.wire-badge').forEach(x=>x.remove());
+  $('wire-layer').innerHTML='';$('wire-preview').innerHTML='';$('selbox-layer').innerHTML='';
+  $('conn-hint').style.display='none';
+  updateSelVis();renderProps();if(!silent)notify(UI.nCanvasCleared,'ok');
+}
+
+// ── Modal helpers ──
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+// ── localStorage save/load (replaces GAS) ──
+function lsGetAll(){try{return JSON.parse(localStorage.getItem(UI.LS_KEY)||'{}')}catch{return{}}}
+function lsSetAll(d){localStorage.setItem(UI.LS_KEY,JSON.stringify(d))}
+
+function openSaveModal(){openModal('modal-save');setTimeout(()=>$('save-name-inp').focus(),80);}
+function doSaveCircuit(){
+  const name=$('save-name-inp').value.trim();
+  if(!name){notify(UI.nSaveEnterName,'err');return;}
+  if(!gates.length){notify(UI.nSaveEmpty,'err');return;}
+  try{
+    const compressed=cStr(JSON.stringify({gates,wires},null,0));
+    const all=lsGetAll();all[name]=compressed;lsSetAll(all);
+    closeModal('modal-save');$('save-name-inp').value='';
+    notify('«'+name+'»'+UI.nSaved,'ok');
+  }catch(e){notify(UI.nSaveErr+e.message,'err');}
+}
+$('save-name-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doSaveCircuit();});
+
+function openLoadModal(){openModal('modal-load');refreshCircuitsList();}
+function refreshCircuitsList(){
+  const list=$('circuits-list');list.innerHTML='';
+  const saved=lsGetAll();const names=Object.keys(saved);
+  if(!names.length){list.innerHTML=`<div style="text-align:center;color:#4b5563;font-size:11px;padding:14px">${UI.nNoCircuits}</div>`;return;}
+  names.forEach(name=>{
+    const item=document.createElement('div');item.className='circuit-item';
+    item.innerHTML=`<span class="circuit-item-name">${name}</span><div style="display:flex;gap:4px">
+      <button class="cib cib-blue" onclick="doLoadCircuit('${name.replace(/'/g,"\\'")}')">⬆ ${UI.nLoadBtn.replace('⬆ ','')}</button>
+      <button class="cib cib-red" onclick="doDeleteCircuit('${name.replace(/'/g,"\\'")}')">✕</button></div>`;
+    list.appendChild(item);
+  });
+}
+function doLoadCircuit(name){
+  const all=lsGetAll();const compressed=all[name];
+  if(!compressed){notify(UI.nLoadErr+'not found','err');return;}
+  try{
+    const d=JSON.parse(dStr(compressed));
+    clearAll(true);
+    (d.gates||[]).forEach(g=>{
+      g._tPrev=g._tPrev||false;g._osc=g._osc||false;
+      if(g.type==='TIME_TRIGGER'){g.cfgFrom=g.cfgFrom||'08:00';g.cfgTo=g.cfgTo||'22:00';}
+      gates.push(g);if(g.id>=_id)_id=g.id+1;buildGateEl(g);
+    });
+    (d.wires||[]).forEach(w=>{wires.push(w);usedW.add(w.wireId);if(w.id>=_id)_id=w.id+1;});
+    renderWires();propagate();closeModal('modal-load');notify('«'+name+'»'+UI.nLoaded,'ok');
+  }catch(e){notify(UI.nLoadErr+e.message,'err');}
+}
+function doDeleteCircuit(name){
+  if(!confirm(UI.nDelConfirm+name+UI.nDelConfirmSfx))return;
+  const all=lsGetAll();delete all[name];lsSetAll(all);
+  notify('«'+name+'»'+UI.nDeleted2,'ok');refreshCircuitsList();
+}
+function doExportCircuits(){
+  const all=lsGetAll();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(all,null,2)],{type:'application/json'}));
+  a.download='circuits.json';a.click();notify(UI.nExportDone,'ok');
+}
+function doImportCircuits(){
+  const file=$('import-file').files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      const all=lsGetAll();Object.assign(all,data);lsSetAll(all);
+      $('import-file').value='';notify(UI.nImportDone,'ok');refreshCircuitsList();
+    }catch{notify(UI.nImportErr,'err');}
+  };
+  reader.readAsText(file);
+}
+
+let _nt;
+function notify(m,t){const e=$('notif');e.textContent=m;e.className='show '+t;clearTimeout(_nt);_nt=setTimeout(()=>e.className='',2600);}
+applyVP();renderProps();
+TrpNativeEditor.circuitMenus();

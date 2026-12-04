@@ -8,14 +8,7 @@ body.circuit-page #generator .generator-container {
   max-width: none;
 }
 
-body.circuit-page .form-wrapper iframe.circuit-frame--local {
-  height: var(--circuit-frame-height, 768px) !important;
-  min-height: 0 !important;
-  border-radius: 12px;
-  background: var(--trp-editor-bg) !important;
-}
-
-body.circuit-workspace {
+.circuit-workspace {
   --circuit-panel: #181f29;
   --circuit-control: #222d3a;
   --circuit-line: #364558;
@@ -31,7 +24,7 @@ body.circuit-workspace {
   color-scheme: dark;
 }
 
-body.circuit-workspace > .app-wrap {
+.circuit-workspace > .app-wrap {
   grid-template-rows: auto auto auto;
   width: 100% !important;
   max-width: none !important;
@@ -53,7 +46,7 @@ body.circuit-workspace > .app-wrap {
   border-bottom: 1px solid var(--circuit-line);
 }
 
-body.circuit-workspace .app-title {
+.circuit-workspace .app-title {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -72,7 +65,7 @@ body.circuit-workspace .app-title {
   gap: 7px;
 }
 
-body.circuit-workspace .toolbar {
+.circuit-workspace .toolbar {
   position: relative;
   z-index: 70;
   justify-content: space-between;
@@ -82,9 +75,9 @@ body.circuit-workspace .toolbar {
   background: var(--circuit-panel) !important;
 }
 
-body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn),
+.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn),
 .circuit-palette > summary,
-body.circuit-workspace :is(#sim-start-inp, #sim-speed-sel, #zoom-bar button) {
+.circuit-workspace :is(#sim-start-inp, #sim-speed-sel, #zoom-bar button) {
   min-height: 34px !important;
   padding: 7px 10px !important;
   border: 1px solid var(--circuit-line) !important;
@@ -96,21 +89,21 @@ body.circuit-workspace :is(#sim-start-inp, #sim-speed-sel, #zoom-bar button) {
   transition: background-color 140ms ease, border-color 140ms ease !important;
 }
 
-body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button):hover,
+.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button):hover,
 .circuit-palette > summary:hover {
   border-color: var(--circuit-blue-hover) !important;
   background: color-mix(in srgb, var(--circuit-control) 80%, var(--circuit-blue)) !important;
   filter: none;
 }
 
-body.circuit-workspace :is(.mode-btn.active, #sim-play-btn),
+.circuit-workspace :is(.mode-btn.active, #sim-play-btn),
 .circuit-palette[open] > summary {
   border-color: var(--circuit-blue) !important;
   background: var(--circuit-blue) !important;
   color: #fff !important;
 }
 
-body.circuit-workspace .btn-clear {
+.circuit-workspace .btn-clear {
   color: #edb6b9 !important;
 }
 
@@ -132,7 +125,7 @@ body.circuit-workspace .btn-clear {
 }
 
 .circuit-palette-menu,
-body.circuit-workspace #props-panel {
+.circuit-workspace #props-panel {
   position: absolute;
   z-index: 1;
   top: calc(100% + 3px);
@@ -176,12 +169,12 @@ body.circuit-workspace #props-panel {
   font-weight: 650;
 }
 
-body.circuit-workspace .tb-group {
+.circuit-workspace .tb-group {
   flex-wrap: wrap;
   gap: 5px;
 }
 
-body.circuit-workspace #sim-bar {
+.circuit-workspace #sim-bar {
   flex-wrap: wrap;
   gap: 6px;
   margin: 0;
@@ -199,12 +192,12 @@ body.circuit-workspace #sim-bar {
   font-weight: 600;
 }
 
-body.circuit-workspace #sim-start-inp {
+.circuit-workspace #sim-start-inp {
   width: 64px;
   text-align: center;
 }
 
-body.circuit-workspace #sim-speed-sel {
+.circuit-workspace #sim-speed-sel {
   width: auto;
 }
 
@@ -216,7 +209,7 @@ body.circuit-workspace #sim-speed-sel {
   font-variant-numeric: tabular-nums;
 }
 
-body.circuit-workspace .main-area {
+.circuit-workspace .main-area {
   position: relative;
   grid-template-columns: minmax(0, 1fr) !important;
   height: auto;
@@ -224,31 +217,31 @@ body.circuit-workspace .main-area {
   background: var(--circuit-panel) !important;
 }
 
-body.circuit-workspace #canvas-wrap {
+.circuit-workspace #canvas-wrap {
   height: var(--circuit-canvas-height) !important;
   min-height: 0 !important;
   border: 0 !important;
   background: var(--circuit-canvas) !important;
 }
 
-body.circuit-workspace #canvas {
+.circuit-workspace #canvas {
   background-color: var(--circuit-canvas) !important;
   background-image: radial-gradient(circle, var(--circuit-grid) 1px, transparent 1px) !important;
   background-size: 20px 20px;
 }
 
-body.circuit-workspace #props-panel {
+.circuit-workspace #props-panel {
   width: min(330px, calc(100% - 28px)) !important;
   min-height: 0;
   padding: 14px !important;
   scrollbar-color: var(--circuit-line) transparent;
 }
 
-body.circuit-workspace :is(#props-content, #conn-hint) {
+.circuit-workspace :is(#props-content, #conn-hint) {
   font-size: 12px !important;
 }
 
-body.circuit-workspace #conn-hint {
+.circuit-workspace #conn-hint {
   position: absolute;
   top: 11px;
   inset-inline-end: 11px;
@@ -259,31 +252,31 @@ body.circuit-workspace #conn-hint {
   background: var(--circuit-panel);
 }
 
-body.circuit-workspace #zoom-bar {
+.circuit-workspace #zoom-bar {
   gap: 5px;
   padding: 5px;
   border-color: var(--circuit-line);
   background: var(--circuit-panel) !important;
 }
 
-body.circuit-workspace #zoom-bar button {
+.circuit-workspace #zoom-bar button {
   min-width: 33px;
   padding: 5px !important;
 }
 
-body.circuit-workspace #sel-bar {
+.circuit-workspace #sel-bar {
   width: max-content;
   max-width: calc(100% - 20px);
   white-space: normal;
   text-align: center;
 }
 
-body.circuit-workspace .gate-body,
-body.circuit-workspace .modal-box {
+.circuit-workspace .gate-body,
+.circuit-workspace .modal-box {
   background: var(--circuit-panel) !important;
 }
 
-body.circuit-workspace .modal-title {
+.circuit-workspace .modal-title {
   background: none;
   color: var(--trp-editor-text);
 }
@@ -294,7 +287,7 @@ body.circuit-workspace .modal-title {
 }
 
 @media (max-width: 740px) {
-  body.circuit-workspace {
+  .circuit-workspace {
     --circuit-canvas-height: clamp(368px, 95vw, 520px);
   }
 
@@ -302,12 +295,12 @@ body.circuit-workspace .modal-title {
     padding: 12px;
   }
 
-  body.circuit-workspace .toolbar {
+  .circuit-workspace .toolbar {
     padding: 9px 10px !important;
   }
 
   .circuit-palette-menu,
-  body.circuit-workspace #props-panel {
+  .circuit-workspace #props-panel {
     inset-inline-start: 8px;
   }
 
@@ -315,7 +308,7 @@ body.circuit-workspace .modal-title {
     width: min(100% - 16px, 525px);
   }
 
-  body.circuit-workspace #props-panel {
+  .circuit-workspace #props-panel {
     width: min(100% - 16px, 330px) !important;
   }
 }
@@ -327,15 +320,15 @@ body.circuit-workspace .modal-title {
 }
 
 @media (pointer: coarse) {
-  body.circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button),
+  .circuit-workspace :is(.tb-btn, .mode-btn, .sim-btn, #zoom-bar button),
   .circuit-palette > summary,
-  body.circuit-workspace :is(#sim-start-inp, #sim-speed-sel) {
+  .circuit-workspace :is(#sim-start-inp, #sim-speed-sel) {
     min-height: 44px !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.circuit-workspace * {
+  .circuit-workspace * {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }

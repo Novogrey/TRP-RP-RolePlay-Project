@@ -424,7 +424,7 @@
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
+    }, { rootMargin: "0px 0px 12px 0px" });
     sections.forEach((section) => revealObserver.observe(section));
 
     const demo = document.getElementById('discord-demo');

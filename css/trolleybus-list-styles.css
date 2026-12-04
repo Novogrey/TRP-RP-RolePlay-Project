@@ -515,7 +515,7 @@ body.dark-mode .tbus-modal {
 }
 
 .vehicle-browser-page .table-wrapper .tbus-link:focus-visible,
-.vehicle-browser-page :is(#vehicle-preview-details, .vehicle-filter-toggle, #vehicle-search):focus-visible {
+.vehicle-browser-page :is(#vehicle-preview-model, .vehicle-photo-controls button, .vehicle-filter-toggle, #vehicle-search):focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
@@ -537,7 +537,8 @@ body.dark-mode .tbus-modal {
 }
 
 .vehicle-preview-media {
-  padding: 8px 12px;
+  position: relative;
+  margin: 0;
   background: color-mix(in srgb, var(--accent-color) 20%, var(--card-bg));
 }
 
@@ -548,6 +549,47 @@ body.dark-mode .tbus-modal {
   aspect-ratio: 12 / 7;
   height: auto;
   object-fit: contain;
+}
+
+.vehicle-preview-media.is-photo img { object-fit: cover; }
+.vehicle-photo-controls {
+  position: absolute;
+  z-index: 1;
+  inset: 9px 10px auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.vehicle-photo-controls :is(button, span) {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: rgb(12 18 27 / .76);
+  color: white;
+  font: inherit;
+}
+.vehicle-photo-controls button { min-width: 32px; min-height: 34px; cursor: pointer; }
+.vehicle-photo-controls [aria-expanded="true"] { background: rgb(12 18 27 / .94); }
+.vehicle-photo-info {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  max-height: 65%;
+  overflow: auto;
+  padding: 12px 14px;
+  background: rgb(10 16 24 / .76);
+  color: white;
+  font-size: .86rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .16s ease, visibility .16s ease;
+}
+.vehicle-photo-info a { color: inherit; text-decoration: underline; }
+.vehicle-preview-media.shows-info .vehicle-photo-info { visibility: visible; opacity: 1; }
+@media (hover: hover) {
+  .vehicle-preview-media:hover .vehicle-photo-info { visibility: visible; opacity: 1; }
 }
 
 .vehicle-preview-content {
@@ -581,18 +623,18 @@ body.dark-mode .tbus-modal {
   font-weight: 650;
 }
 
-#vehicle-preview-details {
-  min-height: 38px;
-  flex: 0 0 100%;
-  padding: 6px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  color: var(--accent-color);
-  background: var(--bg-secondary);
+#vehicle-preview-model {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
   font: inherit;
-  font-weight: 650;
+  font-weight: 720;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
+#vehicle-preview-model:hover { color: var(--accent-color); }
 
 .vehicle-search-empty { padding-block: 16px; color: var(--text-light); }
 

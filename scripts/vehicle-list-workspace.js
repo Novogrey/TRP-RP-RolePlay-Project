@@ -10,6 +10,10 @@
   let searchFrame;
   let currentLayout;
   let previewedRow;
+  let photoIndex = 0;
+  let photos = [];
+  let modelPreview = '';
+  let infoOpen = false;
 
   function normalize(value) {
     return String(value || '').toLocaleLowerCase().replace(/ё/g, 'е').trim();
@@ -35,7 +39,7 @@
       filters: 'Filters',
       noResults: 'No vehicles match your search.',
       details: 'Vehicle details',
-      preview: 'Vehicle preview',
+      previous: 'Previous photo', next: 'Next photo', photoInfo: 'Photo details', author: 'Author',
       number: 'Fleet number'
     } : {
       search: 'Поиск транспорта',
@@ -43,7 +47,7 @@
       filters: 'Фильтры',
       noResults: 'По этому запросу ничего не найдено.',
       details: 'Карточка машины',
-      preview: 'Предпросмотр транспорта',
+      previous: 'Предыдущая фотография', next: 'Следующая фотография', photoInfo: 'Сведения о фотографии', author: 'Автор',
       number: 'Бортовой номер'
     };
   }
@@ -55,7 +59,6 @@
     const panel = document.getElementById('vehicle-filters-panel');
     const heading = document.getElementById('vehicle-preview-heading');
     const empty = document.getElementById('vehicle-search-empty');
-    const details = document.getElementById('vehicle-preview-details');
     if (!input || !toggle || !panel) return;
     input.setAttribute('aria-label', copy.search);
     input.placeholder = copy.placeholder;
@@ -63,9 +66,65 @@
     toggle.textContent = copy.filters;
     toggle.setAttribute('aria-expanded', String(filtersOpen));
     panel.hidden = !filtersOpen;
-    if (heading) heading.textContent = copy.preview;
+    if (heading) heading.textContent = copy.details;
     if (empty) empty.textContent = copy.noResults;
-    if (details) details.textContent = copy.details;
+  }
+
+  function showPhoto() {
+    const image = document.getElementById('vehicle-preview-image');
+    const media = image.parentElement;
+    const info = document.getElementById('vehicle-photo-info');
+    const toggle = document.getElementById('vehicle-photo-info-toggle');
+    const previous = document.getElementById('vehicle-photo-prev');
+    const next = document.getElementById('vehicle-photo-next');
+    const counter = document.getElementById('vehicle-photo-count');
+    const photo = photos[photoIndex];
+    const url = photo?.url || modelPreview;
+    const copy = words();
+    const english = document.documentElement.lang === 'en';
+    media.hidden = !url;
+    if (url && image.src !== url) image.src = url;
+    else if (!url) image.removeAttribute('src');
+    previous.hidden = next.hidden = counter.hidden = photos.length < 2;
+    previous.setAttribute('aria-label', copy.previous);
+    next.setAttribute('aria-label', copy.next);
+    counter.textContent = photos.length ? `${photoIndex + 1} / ${photos.length}` : '';
+    toggle.setAttribute('aria-label', copy.photoInfo);
+    toggle.setAttribute('aria-expanded', String(infoOpen));
+    media.classList.toggle('is-photo', Boolean(photo));
+    media.classList.toggle('shows-info', infoOpen);
+
+    info.replaceChildren();
+    if (photo) {
+      const place = english ? photo.depot_en || photo.depot_ru : photo.depot_ru || photo.depot_en;
+      const event = english ? photo.event_en || photo.event_ru || photo.event : photo.event_ru || photo.event || photo.event_en;
+      const line = [place, photo.date].filter(Boolean).join(' · ');
+      if (line) {
+        const caption = document.createElement('span');
+        caption.textContent = line;
+        info.append(caption);
+      }
+      if (photo.author) {
+        const byline = document.createElement('span');
+        const authorUrl = window.TrpVehiclePhotos.url(photo.authorUrl);
+        byline.append(`${copy.author}: `);
+        if (authorUrl) {
+          const author = document.createElement('a');
+          author.textContent = photo.author;
+          author.href = authorUrl;
+          author.target = '_blank';
+          author.rel = 'noopener noreferrer';
+          byline.append(author);
+        } else byline.append(photo.author);
+        info.append(byline);
+      }
+      if (event) {
+        const caption = document.createElement('span');
+        caption.textContent = event;
+        info.append(caption);
+      }
+    }
+    toggle.hidden = info.hidden = !info.childElementCount;
   }
 
   function selectBoard(board) {
@@ -86,6 +145,8 @@
       return;
     }
 
+    const priorUrl = selectedBoard === id ? photos[photoIndex]?.url : '';
+    if (selectedBoard !== id) infoOpen = false;
     selectedBoard = id;
     const copy = words();
     const model = row.querySelector('.model')?.textContent?.trim() || row.cells[2]?.textContent?.trim() || '—';
@@ -95,17 +156,19 @@
     const name = document.getElementById('vehicle-preview-model');
     const number = document.getElementById('vehicle-preview-number');
     name.textContent = model.replace(/^\(TrP Classic port\)\s*/i, '');
+    name.setAttribute('aria-label', `${copy.details} · ${name.textContent}`);
     number.textContent = `${copy.number} ${board.textContent.trim() || id}`;
     badge.hidden = !status?.textContent.trim();
     badge.textContent = status?.textContent.trim() || '';
     badge.dataset.status = status?.dataset.status || '';
     badge.style.backgroundColor = status?.style.backgroundColor || '';
     badge.style.color = status?.style.color || '';
-    const url = asset ? new URL(asset, imageBase).href : '';
-    image.parentElement.hidden = !url;
-    if (url && image.src !== url) image.src = url;
-    if (!url) image.removeAttribute('src');
+    const gallery = window.TrpVehiclePhotos;
+    photos = (gallery?.forBoard(id) ?? []).map(photo => ({ ...photo, url: gallery.url(photo.img) }));
+    photoIndex = Math.max(0, photos.findIndex(photo => photo.url === priorUrl));
+    modelPreview = asset ? new URL(asset, imageBase).href : '';
     image.alt = model;
+    showPhoto();
   }
 
   function refresh() {
@@ -158,8 +221,15 @@
       window.applyVehicleListVisibility?.();
       return;
     }
-    if (event.target.closest('#vehicle-preview-details')) {
+    if (event.target.closest('#vehicle-preview-model')) {
       [...document.querySelectorAll(boardSelector)].find(board => board.dataset.id === selectedBoard)?.click();
+      return;
+    }
+    const photoButton = event.target.closest('#vehicle-photo-prev, #vehicle-photo-next, #vehicle-photo-info-toggle');
+    if (photoButton) {
+      if (photoButton.id === 'vehicle-photo-info-toggle') infoOpen = !infoOpen;
+      else if (photos.length) photoIndex = (photoIndex + photos.length + (photoButton.id === 'vehicle-photo-next' ? 1 : -1)) % photos.length;
+      showPhoto();
       return;
     }
     const row = event.target.closest('#vehicle-list-content .table-block tbody > tr:not([hidden])');
@@ -167,6 +237,15 @@
     if (!board) return;
     selectBoard(board);
   });
+
+  document.addEventListener('error', event => {
+    if (event.target.id !== 'vehicle-preview-image') return;
+    if (photos[photoIndex]) {
+      photos.splice(photoIndex, 1);
+      photoIndex = Math.min(photoIndex, Math.max(photos.length - 1, 0));
+    } else modelPreview = '';
+    showPhoto();
+  }, true);
 
   document.addEventListener('keydown', event => {
     const board = event.target.closest('#vehicle-list-content .tbus-link[role="button"]');

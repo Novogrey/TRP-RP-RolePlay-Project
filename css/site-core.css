@@ -139,22 +139,22 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
   background: var(--trp-scheme-accent-hover) !important;
 }
 /* Shared surfaces and responsive navigation */
-:root {
+:root:where(:not([data-trp-interface="classic"])) {
   --trp-card-radius: 20px;
   --trp-control-radius: 12px;
   --trp-interface-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
-body {
+:where(html:not([data-trp-interface="classic"])) body {
   font-family: var(--trp-interface-font);
 }
 
-:root[data-trp-palette] body {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] body {
   background-color: var(--trp-scheme-background);
 }
 
-:root[data-trp-palette] .navbar,
-.navbar {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .navbar,
+:where(html:not([data-trp-interface="classic"])) .navbar {
   background: transparent;
   border-bottom-color: var(--trp-nav-border);
   box-shadow: none;
@@ -162,7 +162,7 @@ body {
   -webkit-backdrop-filter: none;
 }
 
-.navbar::before {
+:where(html:not([data-trp-interface="classic"])) .navbar::before {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -174,91 +174,93 @@ body {
   backdrop-filter: blur(18px);
 }
 
-.navbar-container {
+:where(html:not([data-trp-interface="classic"])) .navbar-container {
   max-width: 1440px;
   gap: clamp(10px, 1.4vw, 22px);
 }
 
-.navbar .logo-section { gap: 9px; }
-.navbar .navbar-avatar { border-radius: 11px; }
-.navbar .logo { font-family: var(--trp-interface-font); letter-spacing: -.025em; }
-.navbar .nav-menu { gap: clamp(3px, .7vw, 10px); }
+:where(html:not([data-trp-interface="classic"])) .navbar .logo-section { gap: 9px; }
+:where(html:not([data-trp-interface="classic"])) .navbar .navbar-avatar { border-radius: 11px; }
+:where(html:not([data-trp-interface="classic"])) .navbar .logo { font-family: var(--trp-interface-font); letter-spacing: -.025em; }
+:where(html:not([data-trp-interface="classic"])) .navbar .nav-menu { gap: clamp(3px, .7vw, 10px); }
 
-.navbar :is(.nav-link, .dropdown-toggle) {
+:where(html:not([data-trp-interface="classic"])) .navbar :is(.nav-link, .dropdown-toggle) {
   border-radius: var(--trp-control-radius);
   font-size: clamp(.79rem, .9vw, .93rem);
   padding: .56rem .64rem;
 }
 
-.navbar :is(.nav-link, .dropdown-toggle):hover {
+:where(html:not([data-trp-interface="classic"])) .navbar :is(.nav-link, .dropdown-toggle):hover {
   background-color: color-mix(in srgb, var(--trp-nav-text) 8%, transparent);
 }
 
-.navbar :is(.nav-link.active, .nav-item.open > .dropdown-toggle, .nav-item:has(.dropdown-link.active) > .dropdown-toggle) {
+:where(html:not([data-trp-interface="classic"])) .navbar :is(.nav-link.active,
+:where(html:not([data-trp-interface="classic"])) .nav-item.open > .dropdown-toggle,
+:where(html:not([data-trp-interface="classic"])) .nav-item:has(.dropdown-link.active) > .dropdown-toggle) {
   background: var(--trp-scheme-accent, #0973dc);
   color: var(--trp-scheme-on-accent, white);
 }
 
-:root[data-trp-palette] .navbar :is(.dropdown-menu, .dropdown-submenu-list) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .navbar :is(.dropdown-menu, .dropdown-submenu-list) {
   background-color: var(--trp-scheme-surface);
   border-color: var(--trp-scheme-border);
 }
 
-.navbar :is(.dropdown-menu, .dropdown-submenu-list) {
+:where(html:not([data-trp-interface="classic"])) .navbar :is(.dropdown-menu, .dropdown-submenu-list) {
   border-radius: 16px;
   box-shadow: 0 12px 30px rgb(14 26 45 / .14);
   padding: 5px;
 }
 
-.navbar .dropdown-link {
+:where(html:not([data-trp-interface="classic"])) .navbar .dropdown-link {
   border-radius: 9px;
   color: var(--trp-scheme-text, var(--trp-nav-text));
   white-space: normal;
 }
 
-.navbar .dropdown-link:hover,
-.navbar .dropdown-link.active {
+:where(html:not([data-trp-interface="classic"])) .navbar .dropdown-link:hover,
+:where(html:not([data-trp-interface="classic"])) .navbar .dropdown-link.active {
   background-color: var(--trp-scheme-accent-soft, rgb(9 115 220 / .14));
   color: var(--trp-scheme-accent-ink, var(--trp-nav-accent));
 }
 
-.navbar :is(.language-selector, .theme-selector, .settings-selector) :is(button, a) {
+:where(html:not([data-trp-interface="classic"])) .navbar :is(.language-selector, .theme-selector, .settings-selector) :is(button, a) {
   border-color: var(--trp-nav-border);
   background-color: color-mix(in srgb, var(--trp-nav-text) 6%, transparent);
 }
 
-:where(.hero-content, .hero-list-content, .content-section .text-content, .settings-section, .events-section) h1 {
+:where(html:not([data-trp-interface="classic"])) :where(.hero-content, .hero-list-content, .content-section .text-content, .settings-section, .events-section) h1 {
   font-family: var(--trp-interface-font);
   letter-spacing: -.035em;
 }
 
-:root[data-trp-palette] :is(.content-section, .events-section, .updates-section, .faq-section, .tables-section, .charter-section, .generator-section, .schemes-section) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] :is(.content-section, .events-section, .updates-section, .faq-section, .tables-section, .charter-section, .generator-section, .schemes-section) {
   background-color: var(--trp-scheme-background);
 }
 
-:root[data-trp-palette] :is(.form-card, .update-entry, .faq-item, .scheme-card, .charter-card, .section-panel, .official-doc-card, .shift-calendar-panel) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] :is(.form-card, .update-entry, .faq-item, .scheme-card, .charter-card, .section-panel, .official-doc-card, .shift-calendar-panel) {
   background-color: var(--trp-scheme-surface);
   border-color: var(--trp-scheme-border);
   border-radius: var(--trp-card-radius);
   box-shadow: 0 3px 14px rgb(18 32 52 / .05);
 }
 
-:is(.contacts-section, .docs-section) :is(.contact-btn, .doc-btn),
-.hero .buttons-container > a {
+:where(html:not([data-trp-interface="classic"])) :is(.contacts-section, .docs-section) :is(.contact-btn, .doc-btn),
+:where(html:not([data-trp-interface="classic"])) .hero .buttons-container > a {
   border-radius: var(--trp-control-radius);
 }
 
-:root[data-trp-palette] :is(.contacts-section, .docs-section) :is(.contact-btn, .doc-btn) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] :is(.contacts-section, .docs-section) :is(.contact-btn, .doc-btn) {
   border-color: var(--trp-nav-border);
 }
 
-:root[data-trp-palette] .hero .buttons-container > a:not(.server-button.red, .server-button.green, .server-button.yellow) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .hero .buttons-container > a:not(.server-button.red, .server-button.green, .server-button.yellow) {
   background-color: var(--trp-scheme-accent);
   border-color: var(--trp-scheme-accent);
   color: var(--trp-scheme-on-accent);
 }
 
-.hero#home {
+:where(html:not([data-trp-interface="classic"])) .hero#home {
   position: relative;
   isolation: isolate;
   align-items: flex-end;
@@ -274,7 +276,7 @@ body {
   text-align: left;
 }
 
-.hero#home::after {
+:where(html:not([data-trp-interface="classic"])) .hero#home::after {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -283,55 +285,55 @@ body {
   background: linear-gradient(90deg, rgb(8 20 38 / .86), rgb(8 20 38 / .58) 54%, rgb(8 20 38 / .10));
 }
 
-.hero#home .hero-content { max-width: 685px; }
-.hero#home .hero-title {
+:where(html:not([data-trp-interface="classic"])) .hero#home .hero-content { max-width: 685px; }
+:where(html:not([data-trp-interface="classic"])) .hero#home .hero-title {
   font-size: clamp(2.15rem, 5.2vw, 4.1rem);
   line-height: 1.07;
   text-shadow: none;
 }
 
-.hero#home .hero-subtitle {
+:where(html:not([data-trp-interface="classic"])) .hero#home .hero-subtitle {
   margin-bottom: 20px;
   font-size: clamp(1rem, 1.8vw, 1.2rem);
   line-height: 1.55;
 }
 
-.hero#home .hero-buttons { margin: 0; }
-.hero#home .buttons-container { justify-content: flex-start; }
+:where(html:not([data-trp-interface="classic"])) .hero#home .hero-buttons { margin: 0; }
+:where(html:not([data-trp-interface="classic"])) .hero#home .buttons-container { justify-content: flex-start; }
 
-.hero#home ~ .content-section .content-row {
+:where(html:not([data-trp-interface="classic"])) .hero#home ~ .content-section .content-row {
   padding: clamp(15px, 3vw, 28px);
   border: 1px solid var(--trp-scheme-border, var(--border-color));
   border-radius: var(--trp-card-radius);
   background: var(--trp-scheme-surface, var(--card-bg));
 }
 
-.hero#home ~ .content-section .image-content { border-radius: calc(var(--trp-card-radius) - 4px); }
+:where(html:not([data-trp-interface="classic"])) .hero#home ~ .content-section .image-content { border-radius: calc(var(--trp-card-radius) - 4px); }
 
-:root[data-trp-palette] :is(.settings-card, .calendar-card, .settings-color-preview, .settings-scheme-card) {
+:root:where(:not([data-trp-interface="classic"]))[data-trp-palette] :is(.settings-card, .calendar-card, .settings-color-preview, .settings-scheme-card) {
   border-color: var(--trp-scheme-border);
   border-radius: var(--trp-card-radius);
 }
 
 @media (max-width: 640px) {
-  .hero#home { min-height: 400px; padding: 21px; }
-  .hero#home::after {
+  :where(html:not([data-trp-interface="classic"])) .hero#home { min-height: 400px; padding: 21px; }
+  :where(html:not([data-trp-interface="classic"])) .hero#home::after {
     background: linear-gradient(0deg, rgb(8 20 38 / .88), rgb(8 20 38 / .56) 65%, rgb(8 20 38 / .18));
   }
 }
 
 @media (max-width: 1090px) {
-  .navbar .menu-toggle {
+  :where(html:not([data-trp-interface="classic"])) .navbar .menu-toggle {
     border-color: var(--trp-nav-border);
     background-color: color-mix(in srgb, var(--trp-nav-text) 7%, transparent);
   }
 
-  body.menu-open .navbar {
+  :where(html:not([data-trp-interface="classic"])) body.menu-open .navbar {
     animation: none;
     transform: none;
   }
 
-  .navbar .nav-menu {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu {
     inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     width: auto;
     max-width: 620px;
@@ -356,13 +358,13 @@ body {
     transition: transform .26s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear .26s;
   }
 
-  .navbar .nav-menu.active {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu.active {
     transform: translateY(0);
     visibility: visible;
     transition-delay: 0s;
   }
 
-  .navbar .nav-menu > li {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu > li {
     grid-column: 1 / -1;
     border: 0;
     opacity: 1;
@@ -370,7 +372,7 @@ body {
     transition: none;
   }
 
-  .navbar .nav-menu > .menu-back-item {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu > .menu-back-item {
     position: sticky;
     top: -10px;
     z-index: 1;
@@ -382,7 +384,7 @@ body {
     background: var(--trp-scheme-surface, var(--trp-nav-surface-strong));
   }
 
-  .navbar .menu-back-item::before {
+  :where(html:not([data-trp-interface="classic"])) .navbar .menu-back-item::before {
     position: absolute;
     top: 4px;
     left: calc(50% - 17px);
@@ -393,17 +395,17 @@ body {
     background: var(--trp-scheme-border-strong, var(--trp-nav-border));
   }
 
-  .navbar .menu-back-item::after {
+  :where(html:not([data-trp-interface="classic"])) .navbar .menu-back-item::after {
     order: -1;
     content: "Меню";
     font-weight: 720;
     font-size: 1.2rem;
   }
 
-  :lang(en) .navbar .menu-back-item::after { content: "Menu"; }
+  :where(html:not([data-trp-interface="classic"])) :lang(en) .navbar .menu-back-item::after { content: "Menu"; }
 
-  :root[data-trp-palette] .navbar .menu-back-btn,
-  .navbar .menu-back-btn {
+  :root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .navbar .menu-back-btn,
+  :where(html:not([data-trp-interface="classic"])) .navbar .menu-back-btn {
     width: auto;
     padding: 0 10px;
     color: var(--trp-scheme-accent-ink, var(--trp-nav-accent));
@@ -411,7 +413,7 @@ body {
     background: transparent;
   }
 
-  .navbar .nav-menu :is(.nav-link, .dropdown-toggle) {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu :is(.nav-link, .dropdown-toggle) {
     min-height: 45px;
     color: var(--trp-scheme-text, var(--trp-nav-text));
     background-color: var(--trp-scheme-subtle, var(--trp-nav-surface));
@@ -419,31 +421,116 @@ body {
     font-size: 1rem;
   }
 
-  .navbar .nav-menu :is(.nav-link.active, .nav-item.open > .dropdown-toggle, .nav-item:has(.dropdown-link.active) > .dropdown-toggle) {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu :is(.nav-link.active,
+  :where(html:not([data-trp-interface="classic"])) .nav-item.open > .dropdown-toggle,
+  :where(html:not([data-trp-interface="classic"])) .nav-item:has(.dropdown-link.active) > .dropdown-toggle) {
     color: var(--trp-scheme-accent-ink, var(--trp-nav-accent));
     background-color: var(--trp-scheme-accent-soft, var(--trp-nav-surface));
   }
 
-  :root[data-trp-palette] .navbar .nav-menu :is(.dropdown-menu, .dropdown-submenu-list),
-  .navbar .nav-menu :is(.dropdown-menu, .dropdown-submenu-list) {
+  :root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .navbar .nav-menu :is(.dropdown-menu, .dropdown-submenu-list),
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu :is(.dropdown-menu, .dropdown-submenu-list) {
     border: 0;
     box-shadow: none;
     background-color: transparent;
     padding: 3px 0;
   }
 
-  .navbar .nav-menu .dropdown-link { min-height: 44px; }
-  .navbar .nav-menu > :is(.language-selector, .theme-selector, .settings-selector) {
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu .dropdown-link { min-height: 44px; }
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu > :is(.language-selector, .theme-selector, .settings-selector) {
     grid-column: auto;
     padding: 4px 3px;
   }
 
-  :root[data-trp-palette] .navbar .nav-menu :is(.lang-btn, .theme-btn, .trp-settings-btn),
-  .navbar .nav-menu :is(.lang-btn, .theme-btn, .trp-settings-btn) {
+  :root:where(:not([data-trp-interface="classic"]))[data-trp-palette] .navbar .nav-menu :is(.lang-btn, .theme-btn, .trp-settings-btn),
+  :where(html:not([data-trp-interface="classic"])) .navbar .nav-menu :is(.lang-btn, .theme-btn, .trp-settings-btn) {
     color: var(--trp-scheme-text, var(--trp-nav-text));
     border-color: var(--trp-scheme-border, var(--trp-nav-border));
     background-color: var(--trp-scheme-subtle, var(--trp-nav-surface));
   }
 
-  .trp-menu-overlay { background: rgb(6 15 27 / .47); }
+  :where(html:not([data-trp-interface="classic"])) .trp-menu-overlay { background: rgb(6 15 27 / .47); }
+}
+
+/* Workspaces use the same surfaces and controls as the site shell. */
+:where(html:not([data-trp-interface="classic"])) :is(.admin-main, .application-workspace, .personnel-application-page, .employee-identifier-shell, .editor-page main) {
+  font-family: var(--trp-interface-font);
+}
+
+:where(html:not([data-trp-interface="classic"])) :is(
+  .admin-auth, .admin-panel, .admin-tabs, .application-main, .application-sidebar,
+  .application-step, .identifier-guide, .employee-identifier-form, .employee-identifier-aside
+) {
+  border-color: var(--trp-scheme-border, var(--border-color));
+  border-radius: var(--trp-card-radius);
+  background-color: var(--trp-scheme-surface, var(--card-bg));
+}
+
+:where(html:not([data-trp-interface="classic"])) :is(
+  .admin-field, .application-main, .employee-identifier-form, .editor-page main
+) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  border-color: var(--trp-scheme-border, var(--border-color));
+  border-radius: var(--trp-control-radius);
+  background-color: var(--trp-scheme-subtle, var(--bg-secondary));
+  color: var(--trp-scheme-text, var(--text-color));
+}
+
+:where(html:not([data-trp-interface="classic"])) :is(
+  .admin-header h1, .application-hero h1, .personnel-heading h1, .employee-identifier-hero h1
+) { letter-spacing: -.032em; }
+
+:where(html:not([data-trp-interface="classic"])) :is(
+  .admin-primary-button, .admin-secondary-button, .admin-tab, .employee-submit,
+  .application-actions button, .application-step button
+) { border-radius: var(--trp-control-radius); }
+
+:where(html:not([data-trp-interface="classic"])) :is(.admin-primary-button, .employee-submit, .application-actions button[type="submit"]) {
+  border-color: transparent;
+  background-color: var(--trp-scheme-accent, var(--accent-color));
+  color: var(--trp-scheme-on-accent, #fff);
+}
+
+:where(html:not([data-trp-interface="classic"])) .admin-tab.is-active {
+  background-color: var(--trp-scheme-accent-soft, var(--bg-secondary));
+  color: var(--trp-scheme-accent-ink, var(--accent-color));
+}
+
+:where(html:not([data-trp-interface="classic"])) .admin-tabs {
+  gap: 5px;
+  padding: 6px;
+}
+
+:root:where(:not([data-trp-interface="classic"])) .admin-main {
+  padding-top: clamp(24px, 5vw, 56px);
+}
+
+:where(html:not([data-trp-interface="classic"])) .editor-page :is(
+  .local-generator-card, .map-editor-wrapper, .schedule-card, .livery-editor-inner, .spawn-panel
+) {
+  border-color: var(--trp-editor-border) !important;
+  border-radius: var(--trp-card-radius) !important;
+  background-color: var(--trp-editor-surface) !important;
+}
+
+:where(html:not([data-trp-interface="classic"])) .editor-page :is(
+  .map-editor-wrapper, .schedule-card, .livery-editor-inner, .spawn-panel
+) :is(input, select, textarea, button) {
+  border-radius: var(--trp-control-radius) !important;
+}
+
+@media (max-width: 700px) {
+  :where(html:not([data-trp-interface="classic"])) :is(.admin-tabs, .application-actions) { flex-wrap: wrap; }
+  :where(html:not([data-trp-interface="classic"])) :is(.admin-tab, .application-actions button, .employee-submit) { min-height: 44px; }
+}
+
+/* Scroll reveal */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.trp-motion-disabled) :is(.trp-scroll-reveal, .reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-section) {
+    transition: opacity 170ms ease, transform 170ms ease !important;
+    will-change: auto;
+  }
+}
+
+.trp-scroll-reveal:not(.trp-visible) {
+  transform: translateY(8px);
 }

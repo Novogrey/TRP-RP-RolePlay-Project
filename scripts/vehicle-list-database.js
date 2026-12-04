@@ -501,6 +501,7 @@
   }
 
   function resolvePhotoUrl(value) {
+    if (!String(value || '').trim()) return '';
     try {
       const url = new URL(String(value || '').trim(), window.location.href);
       return /^https?:$/.test(url.protocol) ? url.href : '';
@@ -509,13 +510,17 @@
     }
   }
 
+  function vehiclePhotos(vehicle) {
+    return Array.isArray(vehicle?.photos)
+      ? vehicle.photos.filter(photo => resolvePhotoUrl(photo?.img))
+      : [];
+  }
+
   function renderVehiclePhotos(vehicle) {
     const section = document.getElementById('modalPhotosSection');
     const list = document.getElementById('modalPhotosList');
     if (!section || !list) return;
-    const photos = Array.isArray(vehicle?.photos)
-      ? vehicle.photos.filter(photo => resolvePhotoUrl(photo?.img))
-      : [];
+    const photos = vehiclePhotos(vehicle);
     list.replaceChildren();
     section.hidden = !photos.length;
     section.style.display = photos.length ? '' : 'none';
@@ -650,6 +655,10 @@
   window.TrpVehicleStatus = {
     label: localizedStatus,
     paint: applyStatusColor
+  };
+  window.TrpVehiclePhotos = {
+    forBoard: number => vehiclePhotos(vehicleByBoardNumber(number)),
+    url: resolvePhotoUrl
   };
 
   syncPageTitle();

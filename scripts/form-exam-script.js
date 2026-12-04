@@ -485,12 +485,12 @@ function initDropdowns() {
                   (e.target.classList.add(a), c.unobserve(e.target));
               });
             },
-            { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+            { threshold:0,rootMargin:"0px 0px 12px 0px" },
           )),
         (function (e) {
           const t = e.getBoundingClientRect();
           return (
-            (t.top < window.innerHeight - 40 || 0 === t.top) &&
+            (t.top < window.innerHeight || 0 === t.top) &&
             (u(() => {
               e.classList.add(a);
             }),
