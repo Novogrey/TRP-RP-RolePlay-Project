@@ -95,7 +95,7 @@ DestinationText2 - Can be nil. If nil, it makes DestinationText1 be displayed on
 Locked - Can be nil. Means the line cannot be taken out of destination board container. Default map uses this for Service line
 
 Data - Can be nil. If nil, the game treats it as non passenger line. This is a table that contains 3 types of data:
-- number is placed before stop ReferenceName, and represents time in minutes it takes to reach this stop. This is useful for timetables, and for electronic arrival boards. Its suggested to have it set for every stop, but if you wish so, you can skip it, but it might make timetable award system not give out timetable bonuses
+- A number before a stop's ReferenceName gives the travel time from the previous stop in minutes. Timetables and electronic arrival boards use this value. It is recommended to set it for every stop, though it is optional.
 - string is stops ReferenceName
 - special marker string, there are only 2: &quot;END&quot; means that passengers should leave the vehicle, and special announcement plays. &quot;MID&quot; means line has reached the middle point, and from now on the announcements will be in the DestinationText2 direction
 
