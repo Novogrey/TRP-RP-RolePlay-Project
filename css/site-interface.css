@@ -182,7 +182,7 @@
   }
 }
 
-@media (max-width: 1090px) {
+@media (max-width: 1440px) {
   :where(html:not([data-trp-interface="classic"])) .navbar .menu-toggle {
     border-color: var(--trp-nav-border);
     background-color: color-mix(in srgb, var(--trp-nav-text) 7%, transparent);

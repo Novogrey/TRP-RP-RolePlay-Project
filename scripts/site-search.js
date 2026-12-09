@@ -1,0 +1,362 @@
+(() => {
+  'use strict';
+
+  const asset = new URL('.', document.currentScript.src);
+  const root = new URL('../', asset);
+  const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const copy = {
+    ru: {
+      title: 'Поиск по сайту', placeholder: 'Команда, документ или раздел', close: 'Закрыть поиск',
+      clear: 'Очистить запрос', shortcuts: 'Быстрые ссылки', loading: 'Загрузка поиска…',
+      empty: 'Ничего не найдено.', failed: 'Доступен поиск по разделам. Загрузить поиск по тексту ещё раз?',
+      retry: 'Повторить', move: 'Перейти к результату', open: 'Открыть', exit: 'Закрыть',
+      results: (shown, total) => shown === total ? `Найдено: ${total}` : `Показано ${shown} из ${total}`
+    },
+    en: {
+      title: 'Search the site', placeholder: 'Command, document or section', close: 'Close search',
+      clear: 'Clear search', shortcuts: 'Quick links', loading: 'Loading search…',
+      empty: 'No results found.', failed: 'Section search is available. Retry loading full-text search?',
+      retry: 'Retry', move: 'Move between results', open: 'Open', exit: 'Close',
+      results: (shown, total) => shown === total ? `Results: ${total}` : `Showing ${shown} of ${total}`
+    }
+  };
+  const categories = {
+    docs: ['Документы', 'Documentation', '<path d="M5 4h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H5zM14 7a3 3 0 0 1 3-3h3v13h-3a3 3 0 0 0-3 3"/>'],
+    forms: ['Формы', 'Forms', '<path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/>'],
+    editor: ['Редакторы', 'Editors', '<path d="m5 17 10-10 3 3-10 10H5zM14 8l3 3m0-6 2-2 2 2-2 2"/>'],
+    commands: ['Команды', 'Commands', '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>'],
+    transport: ['Транспорт', 'Transport', '<rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 12h14M8 18v2m8-2v2"/>'],
+    page: ['Страницы', 'Pages', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16"/>']
+  };
+  const quickLinks = [
+    ['other/commands/', 'Команды сервера', 'Server commands'],
+    ['documentation/charter/', 'Устав проекта', 'Project charter'],
+    ['other/vehicle_list/', 'Список транспорта', 'Vehicle list'],
+    ['other/editors_and_generators/vehicle_spawn_generator/', 'Генератор спавна', 'Spawn generator']
+  ];
+  const language = () => (window.TrpSiteSettings?.getPreferences().language ?? document.documentElement.lang) === 'en' ? 'en' : 'ru';
+  const strings = () => copy[language()];
+  const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+  const magnifier = icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>');
+  const cross = icon('<path d="m6 6 12 12M18 6 6 18"/>');
+  const arrow = icon('<path d="M5 12h14m-5-5 5 5-5 5"/>');
+  const russianEnding = /(?:иями|ями|ами|ого|его|ому|ему|иях|ях|ах|ые|ие|ой|ый|ий|ая|яя|ов|ев|ам|ям|ом|ем|а|я|ы|и|у|ю|е|о)$/u;
+
+  function searchTerm(word) {
+    if (!/^[а-я]{5,}$/u.test(word)) return word;
+    const stem = word.replace(russianEnding, '');
+    return stem.length >= 5 ? stem : word;
+  }
+
+  let dialog;
+  let input;
+  let results;
+  let status;
+  let clear;
+  let retry;
+  let index;
+  let stylesheetTask;
+  let indexTask;
+  let opening = false;
+
+  function loadStyles() {
+    if (stylesheetTask) return stylesheetTask;
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = new URL('../css/site-search.css?v=2', asset);
+    stylesheetTask = new Promise((resolve, reject) => {
+      stylesheet.onload = resolve;
+      stylesheet.onerror = reject;
+      document.head.append(stylesheet);
+    }).catch(() => {
+      stylesheet.remove();
+      stylesheetTask = undefined;
+    });
+    return stylesheetTask;
+  }
+
+  function loadIndex() {
+    if (indexTask) return indexTask;
+    const script = document.createElement('script');
+    script.src = new URL('site-search-index.js?v=1', asset);
+    indexTask = new Promise((resolve, reject) => {
+      script.onload = () => {
+        const pages = window.TrpSiteSearchPages;
+        delete window.TrpSiteSearchPages;
+        if (Array.isArray(pages) && pages.length) resolve(pages);
+        else reject(new Error('Invalid search index'));
+      };
+      script.onerror = () => reject(new Error('Search index unavailable'));
+      document.head.append(script);
+    }).then(preparePages).catch(error => {
+      indexTask = undefined;
+      throw error;
+    }).finally(() => script.remove());
+    return indexTask;
+  }
+
+  function preparePages(pages) {
+    return pages.map(page => ({
+      ...page,
+      searchTitle: normalize([page.title, page.english, decodeURIComponent(page.path)].join(' ')),
+      searchDescription: normalize(page.description),
+      matches: page.matches.map(([text, translated, id]) => ({
+        text, translated, id, key: normalize(text + ' ' + translated)
+      }))
+    }));
+  }
+
+  function navigationPages() {
+    const pages = new Map(quickLinks.map(([path, title, english]) => [path, { path, title, english, matches: [], description: '' }]));
+    for (const link of document.querySelectorAll('.navbar a[href]')) {
+      const url = new URL(link.href);
+      if (url.protocol !== root.protocol || url.host !== root.host || !url.pathname.startsWith(root.pathname)) continue;
+      if (link.getAttribute('href').startsWith('#')) continue;
+      const path = url.pathname.slice(root.pathname.length).replace(/index\.html$/, '') || './';
+      const title = link.textContent.trim();
+      if (pages.has(path) || !title) continue;
+      const english = link.dataset.en || title;
+      pages.set(path, { path, title, english, matches: [], description: '' });
+    }
+    return preparePages([...pages.values()]);
+  }
+
+  function category(path) {
+    if (path.startsWith('documentation/')) return categories.docs;
+    if (path.startsWith('forms/')) return categories.forms;
+    if (path.startsWith('other/editors_and_generators/')) return categories.editor;
+    if (path === 'other/commands/') return categories.commands;
+    if (path === 'other/vehicle_list/') return categories.transport;
+    return categories.page;
+  }
+
+  function addResult(list, { path, title, excerpt, id, terms = [] }) {
+    const [ru, en, glyph] = category(path);
+    const url = new URL(path, root);
+    if (url.protocol === 'file:' && url.pathname.endsWith('/')) url.pathname += 'index.html';
+    if (id) url.hash = id;
+    const row = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = url;
+    link.innerHTML = '<span class="trp-search-result-icon">' + icon(glyph) + '</span>' +
+      '<span class="trp-search-result-main"><strong></strong><small></small></span>' +
+      '<span class="trp-search-result-arrow">' + arrow + '</span>';
+    link.querySelector('strong').textContent = title;
+    const detail = link.querySelector('small');
+    if (excerpt) {
+      const pattern = terms.map(term => term.replace(/е/g, '[её]')).join('|');
+      if (pattern) {
+        const parts = excerpt.split(new RegExp('(' + pattern + ')', 'giu'));
+        for (const [position, part] of parts.entries()) {
+          if (position % 2 === 0) detail.append(part);
+          else {
+            const highlight = document.createElement('mark');
+            highlight.textContent = part;
+            detail.append(highlight);
+          }
+        }
+      } else detail.textContent = excerpt;
+    } else detail.textContent = language() === 'en' ? en : ru;
+    row.append(link);
+    list.append(row);
+  }
+
+  function render() {
+    const words = strings();
+    const query = normalize(input.value);
+    results.replaceChildren();
+    clear.hidden = !input.value;
+    retry.hidden = true;
+    dialog.querySelector('.trp-search-content').scrollTop = 0;
+    dialog.querySelector('.trp-search-keyboard').hidden = false;
+    if (!query) {
+      status.textContent = words.shortcuts;
+      for (const [path, ru, en] of quickLinks) addResult(results, { path, title: language() === 'en' ? en : ru });
+      return;
+    }
+    const failed = status.dataset.failed === 'true';
+    const pages = index || (failed ? navigationPages() : null);
+    if (!pages) {
+      status.textContent = words.loading;
+      dialog.querySelector('.trp-search-keyboard').hidden = true;
+      return;
+    }
+    const terms = query.split(' ');
+    const stems = terms.map(searchTerm);
+    const exact = value => terms.every(term => value.includes(term));
+    const includes = value => stems.every((stem, position) => value.includes(terms[position]) || value.includes(stem));
+    const ranked = [];
+    for (const page of pages) {
+      const match = page.matches.find(entry => exact(entry.key)) || page.matches.find(entry => includes(entry.key));
+      const titleMatch = includes(page.searchTitle);
+      if (!titleMatch && !match && !includes(page.searchDescription)) continue;
+      const rank = Number(titleMatch) * 8 + Number(exact(page.searchTitle)) * 4 +
+        Number(Boolean(match)) * 2 + Number(Boolean(match && exact(match.key)));
+      ranked.push({ page, match, rank });
+    }
+    ranked.sort((left, right) => right.rank - left.rank);
+    const english = language() === 'en';
+    const visible = ranked.slice(0, 20);
+    for (const { page, match } of visible) {
+      const text = (english && match?.translated) || match?.text || page.description;
+      const position = normalize(text).indexOf(stems[0]);
+      const start = Math.max(0, position - 48);
+      const excerpt = (start ? '…' : '') + text.slice(start, start + 185) + (text.length > start + 185 ? '…' : '');
+      addResult(results, { path: page.path, title: english ? page.english : page.title, excerpt, id: match?.id, terms: stems });
+    }
+    dialog.querySelector('.trp-search-keyboard').hidden = !visible.length;
+    retry.hidden = !failed;
+    status.textContent = failed ? words.failed : visible.length ? words.results(visible.length, ranked.length) : words.empty;
+  }
+
+  function localize() {
+    const words = strings();
+    const button = document.getElementById('trp-site-search-toggle');
+    if (button) {
+      button.title = words.title;
+      button.setAttribute('aria-label', words.title);
+    }
+    if (!dialog?.isConnected) return;
+    for (const node of dialog.querySelectorAll('[data-copy]')) node.textContent = words[node.dataset.copy];
+    input.placeholder = words.placeholder;
+    input.setAttribute('aria-label', words.title);
+    dialog.querySelector('.trp-search-close').setAttribute('aria-label', words.close);
+    clear.setAttribute('aria-label', words.clear);
+  }
+
+  function createDialog() {
+    dialog = document.createElement('dialog');
+    dialog.className = 'trp-site-search';
+    dialog.setAttribute('aria-labelledby', 'trp-site-search-title');
+    dialog.innerHTML = `
+      <div class="trp-search-head">
+        <h2 id="trp-site-search-title" data-copy="title"></h2>
+        <button type="button" class="trp-search-close">${cross}</button>
+      </div>
+      <div class="trp-search-field">
+        ${magnifier}
+        <input type="search" autocomplete="off" maxlength="160" autofocus>
+        <button type="button" class="trp-search-clear" hidden>${cross}</button>
+      </div>
+      <div class="trp-search-content">
+        <p role="status"></p>
+        <button type="button" class="trp-search-retry" data-copy="retry" hidden></button>
+        <ul></ul>
+      </div>
+      <div class="trp-search-keyboard" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd><span data-copy="move"></span></span>
+        <span><kbd>Enter</kbd><span data-copy="open"></span></span>
+        <span><kbd>Esc</kbd><span data-copy="exit"></span></span>
+      </div>`;
+    input = dialog.querySelector('input');
+    results = dialog.querySelector('ul');
+    status = dialog.querySelector('[role="status"]');
+    clear = dialog.querySelector('.trp-search-clear');
+    retry = dialog.querySelector('.trp-search-retry');
+    input.addEventListener('input', render);
+    dialog.querySelector('.trp-search-close').addEventListener('click', () => dialog.close());
+    clear.addEventListener('click', () => {
+      input.value = '';
+      render();
+      input.focus();
+    });
+    retry.addEventListener('click', () => void refreshIndex());
+    results.addEventListener('click', event => {
+      if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close();
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    dialog.addEventListener('keydown', event => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'Enter' && document.activeElement === input && normalize(input.value)) results.querySelector('a')?.click();
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      const links = [...results.querySelectorAll('a')];
+      const active = links.indexOf(document.activeElement);
+      if (active < 0 && document.activeElement !== input) return;
+      const target = event.key === 'ArrowDown' ? links[active + 1] : links[active - 1] || input;
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+    });
+    document.body.append(dialog);
+  }
+
+  async function refreshIndex() {
+    delete status.dataset.failed;
+    render();
+    try {
+      index = await loadIndex();
+    } catch {
+      status.dataset.failed = 'true';
+    }
+    render();
+  }
+
+  async function open() {
+    if (opening || document.querySelector('dialog[open]:not(.trp-site-search)')) return;
+    if (dialog?.open) {
+      input.focus();
+      return;
+    }
+    opening = true;
+    try {
+      await loadStyles();
+      if (document.querySelector('dialog[open]')) return;
+      if (!dialog?.isConnected) createDialog();
+      localize();
+      dialog.showModal();
+      input.focus();
+      if (index) render();
+      else void refreshIndex();
+    } finally {
+      opening = false;
+    }
+  }
+
+  function mount() {
+    const nav = document.querySelector('.navbar-container');
+    if (!nav || nav.querySelector('#trp-site-search-toggle')) return;
+    const launcher = document.createElement('button');
+    launcher.type = 'button';
+    launcher.id = 'trp-site-search-toggle';
+    launcher.className = 'theme-btn';
+    launcher.setAttribute('aria-haspopup', 'dialog');
+    launcher.innerHTML = magnifier;
+    launcher.style.cssText = 'display:grid;place-items:center;flex:none;width:40px;min-width:40px;padding-inline:0';
+    launcher.querySelector('svg').setAttribute('width', '18');
+    launcher.querySelector('svg').setAttribute('height', '18');
+    let actions = nav.querySelector('.trp-nav-tools');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'trp-nav-tools';
+      actions.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;margin-inline-start:auto';
+      const menu = nav.querySelector('.menu-toggle');
+      if (menu) {
+        nav.append(actions);
+        actions.append(menu);
+      } else nav.append(actions);
+    }
+    actions.prepend(launcher);
+    localize();
+  }
+
+  mount();
+  new MutationObserver(mount).observe(document.body, { childList: true });
+  window.addEventListener('trp-site-settings-change', () => { mount(); localize(); if (dialog?.open) render(); });
+  document.addEventListener('click', event => {
+    if (event.target.closest('#trp-site-search-toggle')) void open();
+  });
+  document.addEventListener('keydown', event => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k' ||
+        !document.getElementById('trp-site-search-toggle')) return;
+    if (document.querySelector('dialog[open]:not(.trp-site-search)')) return;
+    event.preventDefault();
+    open();
+  });
+})();
