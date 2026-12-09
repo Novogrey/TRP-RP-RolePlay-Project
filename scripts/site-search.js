@@ -42,11 +42,28 @@
   const cross = icon('<path d="m6 6 12 12M18 6 6 18"/>');
   const arrow = icon('<path d="M5 12h14m-5-5 5 5-5 5"/>');
   const russianEnding = /(?:иями|ями|ами|ого|его|ому|ему|иях|ях|ах|ые|ие|ой|ый|ий|ая|яя|ов|ев|ам|ям|ом|ем|а|я|ы|и|у|ю|е|о)$/u;
+  const formWord = /^(?:анкет(?:а|у|ы|е|ой)?|заявлени(?:е|я|ю|и|ем)|форм(?:а|у|ы|е|ой)|applications?|forms?)$/u;
+  const formConnector = /^(?:на|в|для|по|for|to|of|the|an?)$/u;
 
   function searchTerm(word) {
     if (!/^[а-я]{5,}$/u.test(word)) return word;
     const stem = word.replace(russianEnding, '');
     return stem.length >= 5 ? stem : word;
+  }
+
+  function formSubjectWords(query) {
+    const words = query.split(' ');
+    if (!words.some(word => formWord.test(word))) return;
+    return words.filter(word => !formWord.test(word) && !formConnector.test(word));
+  }
+
+  function isFormPage(page) {
+    return page.path.startsWith('forms/') && !page.path.startsWith('forms/tests/');
+  }
+
+  function matchesFormTitle(page, formTerms) {
+    return formTerms !== undefined && isFormPage(page) &&
+      formTerms.every(term => page.searchTitle.includes(term));
   }
 
   let dialog;
@@ -142,17 +159,24 @@
   async function findPages(query) {
     const title = normalize(query);
     if (!title) return { entries: [] };
+    const formWords = formSubjectWords(title);
+    const formSubject = formWords?.join(' ');
+    const formTerms = formWords?.map(searchTerm);
     const terms = title.split(' ').map(searchTerm);
     const indexedPages = index || await loadIndex().catch(() => []);
     const matches = new Map();
     const english = language() === 'en';
 
     for (const page of [...navigationPages(), ...indexedPages]) {
-      if (!terms.every(term => page.searchTitle.includes(term))) continue;
+      const formMatch = matchesFormTitle(page, formTerms);
+      if (!formMatch && !terms.every(term => page.searchTitle.includes(term))) continue;
       const url = pageUrl(page.path);
       if (!url) continue;
       const key = decodeURIComponent(url.pathname);
-      const exact = [page.title, page.english].some(name => normalize(name) === title);
+      const exact = [page.title, page.english].some(name => {
+        const label = normalize(name);
+        return label === title || (formMatch && label === formSubject);
+      });
       if (!matches.has(key) || (exact && !matches.get(key).exact)) {
         matches.set(key, { url: url.href, title: english ? page.english : page.title, exact });
       }
@@ -213,6 +237,7 @@
       dialog.querySelector('.trp-search-keyboard').hidden = true;
       return;
     }
+    const formTerms = formSubjectWords(query)?.map(searchTerm);
     const terms = query.split(' ');
     const stems = terms.map(searchTerm);
     const exact = value => terms.every(term => value.includes(term));
@@ -220,7 +245,7 @@
     const ranked = [];
     for (const page of pages) {
       const match = page.matches.find(entry => exact(entry.key)) || page.matches.find(entry => includes(entry.key));
-      const titleMatch = includes(page.searchTitle);
+      const titleMatch = includes(page.searchTitle) || matchesFormTitle(page, formTerms);
       if (!titleMatch && !match && !includes(page.searchDescription)) continue;
       const rank = Number(titleMatch) * 8 + Number(exact(page.searchTitle)) * 4 +
         Number(Boolean(match)) * 2 + Number(Boolean(match && exact(match.key)));
