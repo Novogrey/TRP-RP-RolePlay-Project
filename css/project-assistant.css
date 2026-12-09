@@ -15,7 +15,7 @@
   box-shadow: 0 16px 48px rgb(9 17 29 / .24);
   font: 1rem/1.5 var(--trp-interface-font, system-ui, sans-serif);
 }
-.trp-assistant-panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.trp-assistant-panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .trp-assistant-panel::backdrop { background: rgb(9 17 29 / .45); }
 .trp-assistant-panel header {
   display: flex;
@@ -67,7 +67,6 @@
   padding: 16px;
 }
 .trp-assistant-panel p { margin: 0; }
-.trp-assistant-status { color: var(--trp-scheme-muted, inherit); }
 .trp-assistant-message { display: flex; align-items: flex-start; gap: 8px; max-width: 94%; overflow-wrap: anywhere; }
 .trp-assistant-message .trp-assistant-avatar { width: 28px; height: 28px; margin-top: 3px; }
 .trp-assistant-bubble {
@@ -112,8 +111,30 @@
   font: .78rem/1.5 ui-monospace, monospace;
 }
 .trp-assistant-panel .trp-assistant-search-results { margin-top: 8px; font-size: .85rem; }
-.trp-assistant-panel .trp-assistant-status { margin: 0 16px 8px; font-size: .84rem; }
-.trp-assistant-status:empty { display: none; }
+.trp-assistant-typing { align-items: center; }
+.trp-assistant-typing[hidden] { display: none; }
+.trp-assistant-typing .trp-assistant-avatar { margin-top: 0; }
+.trp-assistant-typing .trp-assistant-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--trp-scheme-muted, currentColor);
+}
+.trp-assistant-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.trp-assistant-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .trp-assistant-panel form {
   display: flex;
   gap: 8px;
@@ -142,11 +163,18 @@
     animation: trp-assistant-enter 180ms ease-out both;
   }
   .trp-assistant-panel[open]::backdrop { animation: trp-assistant-backdrop 180ms ease-out both; }
+  :root:not(.trp-motion-disabled) .trp-assistant-typing span { animation: trp-assistant-dot 1.05s ease-in-out infinite; }
+  :root:not(.trp-motion-disabled) .trp-assistant-typing span:nth-child(2) { animation-delay: 150ms; }
+  :root:not(.trp-motion-disabled) .trp-assistant-typing span:nth-child(3) { animation-delay: 300ms; }
   @keyframes trp-assistant-enter {
     from { opacity: 0; transform: translateY(10px) scale(.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes trp-assistant-backdrop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trp-assistant-dot {
+    0%, 42%, 100% { transform: translateY(0); }
+    21% { transform: translateY(-5px); }
+  }
 }
 @media (max-width: 600px) {
   .trp-assistant-panel {

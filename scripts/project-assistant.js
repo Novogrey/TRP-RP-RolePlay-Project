@@ -9,8 +9,8 @@
   const copy = {
     ru: {
       open: 'Открыть чат', close: 'Закрыть чат', search: 'Поиск по сайту',
-      welcome: 'Спросите о проекте или попросите открыть страницу. Напишите «Команды чата», чтобы посмотреть доступные действия.',
-      placeholder: 'Напишите сообщение', send: 'Отправить', waiting: 'Ищу ответ в материалах проекта…',
+      welcome: 'Отвечаю на вопросы о правилах, заявках и работе в TRP RP. Спросите, например, «Как подать заявку на экзамен?» или напишите «Что ты умеешь?», чтобы посмотреть другие возможности.',
+      placeholder: 'Напишите сообщение', send: 'Отправить', typing: 'TRP RP Systems готовит ответ',
       sources: 'Источники', failed: 'Помощник временно недоступен. Попробуйте позже.',
       limited: 'Слишком много запросов. Попробуйте чуть позже.',
       choosePage: 'Какую страницу открыть?', noPage: 'Не нашёл страницу по этому названию.',
@@ -18,8 +18,8 @@
     },
     en: {
       open: 'Open chat', close: 'Close chat', search: 'Search the site',
-      welcome: 'Ask about the project or ask me to open a page. Type “Chat commands” to see what you can do.',
-      placeholder: 'Write a message', send: 'Send', waiting: 'Checking the project materials…',
+      welcome: 'I answer questions about TRP RP rules, applications, and jobs. Try “How do I apply for the exam?” or type “What can you do?” to see more.',
+      placeholder: 'Write a message', send: 'Send', typing: 'TRP RP Systems is preparing a reply',
       sources: 'Sources', failed: 'The assistant is temporarily unavailable. Please try again later.',
       limited: 'Too many requests. Please try again shortly.',
       choosePage: 'Which page would you like to open?', noPage: 'I could not find a page with that name.',
@@ -33,7 +33,8 @@
   let launcher;
   let input;
   let log;
-  let status;
+  let typingBubble;
+  let typingStatus;
   let busy = false;
   const history = [];
 
@@ -62,7 +63,13 @@
     panel.querySelector('.trp-assistant-search').setAttribute('aria-label', words().search);
     input.setAttribute('aria-label', words().placeholder);
     input.placeholder = words().placeholder;
-    if (busy) status.textContent = words().waiting;
+    if (!typingBubble.hidden) typingStatus.textContent = words().typing;
+  }
+
+  function setTyping(active) {
+    typingBubble.hidden = !active;
+    typingStatus.textContent = active ? words().typing : '';
+    if (active) log.scrollTop = log.scrollHeight;
   }
 
   function createAvatar() {
@@ -195,7 +202,7 @@
       bubble.append(button);
     }
     message.append(bubble);
-    log.append(message);
+    typingBubble.before(message);
     log.scrollTop = log.scrollHeight;
   }
 
@@ -243,12 +250,12 @@
     busy = true;
     appendMessage(question, 'user');
     input.value = '';
-    status.textContent = words().waiting;
     try {
       if (window.TrpAssistantActions?.run(question, {
         respond: text => appendMessage(text, 'reply'), openSearch, language
       })) return;
 
+      setTyping(true);
       const page = requestedPage(question);
       if (page && window.TrpSiteSearch) {
         const { entries, destination } = await window.TrpSiteSearch.findPages(page);
@@ -282,7 +289,7 @@
       appendMessage(words().failed, 'reply');
     } finally {
       busy = false;
-      status.textContent = '';
+      setTyping(false);
       submit.disabled = false;
     }
   }
@@ -301,13 +308,19 @@
           <button type="button" class="trp-assistant-close">×</button>
         </div>
       </header>
-      <div class="trp-assistant-log" role="log" aria-live="polite"></div>
+      <div class="trp-assistant-log" role="log" aria-live="polite">
+        <div class="trp-assistant-message trp-assistant-typing" hidden aria-hidden="true">
+          <div class="trp-assistant-bubble"><span></span><span></span><span></span></div>
+        </div>
+      </div>
       <p class="trp-assistant-status" role="status"></p>
       <form><textarea rows="2" maxlength="1000" required autofocus></textarea>
         <button type="submit" data-copy="send"></button></form>`;
     input = panel.querySelector('textarea');
     log = panel.querySelector('[role="log"]');
-    status = panel.querySelector('[role="status"]');
+    typingBubble = log.querySelector('.trp-assistant-typing');
+    typingStatus = panel.querySelector('[role="status"]');
+    typingBubble.prepend(createAvatar());
     panel.querySelector('.trp-assistant-identity').prepend(createAvatar());
     panel.querySelector('h2').textContent = assistantName;
     appendMessage(words().welcome, 'reply', { welcome: true });
@@ -330,7 +343,7 @@
   async function open() {
     if (document.querySelector('dialog[open]')) return;
     try {
-      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=3', root));
+      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=4', root));
       await stylesheet;
     } catch {
       stylesheet = undefined;

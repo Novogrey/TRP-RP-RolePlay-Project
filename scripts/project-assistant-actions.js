@@ -5,6 +5,7 @@
   const copy = {
     ru: {
       help: [
+        'Отвечаю на вопросы о TRP RP по материалам сайта. Спроси, например, «Как стать водителем?», «Как записаться на смену?» или «Чем занимается отдел ОБД?»',
         '«Открой команду проекта» или «Найди анкету на экзамен».',
         '«Сгенерируй код спавна Мегаполиса, борт 1022, Slot_7».',
         '«Включи тёмную тему», «Поставь тему Полночь», «Какие темы есть?»',
@@ -23,6 +24,7 @@
     },
     en: {
       help: [
+        'I answer TRP RP questions using the project website. Ask me “How do I become a driver?”, “How do I sign up for a shift?”, or “What does the Traffic Safety Department do?”',
         '“Open the project team” or “Search for the exam form”.',
         '“Generate a Megapolis spawn code, fleet number 1022, Slot_7”.',
         '“Enable dark mode”, “Set the theme to Midnight”, or “List themes”.',
