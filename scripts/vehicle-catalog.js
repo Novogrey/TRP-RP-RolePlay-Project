@@ -55,14 +55,18 @@
     'VAZ-2109 Sputnik': slots,
     Monorail: slots
   });
+  const tatraVehicles = new Set(models.filter(model => model.startsWith('(TrP Classic port) Tatra ')));
   const classicVehiclesWithBoards = new Set([
-    '(TrP Classic port) Tatra T6B5 (T3M)',
-    '(TrP Classic port) Tatra T6B5 (T3M) EMU',
+    ...tatraVehicles,
     '(TrP Classic port) TrolZa-5265 Megapolis'
   ]);
 
   function supportsElectronicBoards(model) {
     return classicVehiclesWithBoards.has(model) || (models.includes(model) && model.startsWith('ZiU-'));
+  }
+
+  function supportsFlags(model) {
+    return tatraVehicles.has(model) || (models.includes(model) && model.startsWith('ZiU-'));
   }
 
   function isTrolleybus(model) {
@@ -118,5 +122,5 @@
     return previewAssets[editorModel(name)] || '';
   }
 
-  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels, getPreviewAsset, isTrolleybus, supportsElectronicBoards });
+  return Object.freeze({ models, liveries, editorModel, getLiveries, getModels, getPreviewAsset, isTrolleybus, supportsElectronicBoards, supportsFlags });
 }));
