@@ -13,7 +13,8 @@
       placeholder: 'Напишите сообщение', send: 'Отправить', waiting: 'Ищу ответ в материалах проекта…',
       sources: 'Источники', failed: 'Помощник временно недоступен. Попробуйте позже.',
       limited: 'Слишком много запросов. Попробуйте чуть позже.',
-      choosePage: 'Какую страницу открыть?', noPage: 'Не нашёл страницу по этому названию.'
+      choosePage: 'Какую страницу открыть?', noPage: 'Не нашёл страницу по этому названию.',
+      codeReady: 'Код готов.', copyCode: 'Копировать', copiedCode: 'Скопировано', downloadCode: 'Скачать'
     },
     en: {
       open: 'Open chat', close: 'Close chat', search: 'Search the site',
@@ -21,7 +22,8 @@
       placeholder: 'Write a message', send: 'Send', waiting: 'Checking the project materials…',
       sources: 'Sources', failed: 'The assistant is temporarily unavailable. Please try again later.',
       limited: 'Too many requests. Please try again shortly.',
-      choosePage: 'Which page would you like to open?', noPage: 'I could not find a page with that name.'
+      choosePage: 'Which page would you like to open?', noPage: 'I could not find a page with that name.',
+      codeReady: 'Your code is ready.', copyCode: 'Copy', copiedCode: 'Copied', downloadCode: 'Download'
     }
   };
   const language = () => (window.TrpSiteSettings?.getPreferences().language ?? document.documentElement.lang) === 'en' ? 'en' : 'ru';
@@ -94,7 +96,64 @@
     void window.TrpSiteSearch?.open(query);
   }
 
-  function appendMessage(text, kind, { links = [], linkLabel, search, welcome = false } = {}) {
+  function codeBlock({ name, text }) {
+    const block = document.createElement('div');
+    block.className = 'trp-assistant-code';
+    const header = document.createElement('div');
+    const filename = document.createElement('span');
+    filename.textContent = name;
+    const copyButton = document.createElement('button');
+    const downloadButton = document.createElement('button');
+    copyButton.type = downloadButton.type = 'button';
+    copyButton.dataset.copy = 'copyCode';
+    downloadButton.dataset.copy = 'downloadCode';
+    copyButton.textContent = words().copyCode;
+    downloadButton.textContent = words().downloadCode;
+    const preview = document.createElement('pre');
+    const code = document.createElement('code');
+    preview.tabIndex = 0;
+    code.textContent = text;
+    preview.append(code);
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = words().copiedCode;
+        setTimeout(() => { copyButton.textContent = words().copyCode; }, 1400);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    });
+    downloadButton.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([text], {
+        type: name.endsWith('.json') ? 'application/json' : 'text/plain'
+      }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    header.append(filename, copyButton, downloadButton);
+    block.append(header, preview);
+    return block;
+  }
+
+  function readReply(result) {
+    const artifact = result.artifact;
+    if (artifact && typeof artifact.name === 'string' && /^[a-z0-9_-]+\.(?:json|txt)$/.test(artifact.name) &&
+        typeof artifact.text === 'string' && artifact.text.length > 0 && artifact.text.length <= 5000) {
+      return { answer: words().codeReady, artifact };
+    }
+    const match = result.answer.match(/^([\s\S]*?)\n```trp ([a-z0-9_-]+\.(?:json|txt))\n([\s\S]+)\n```$/);
+    if (match) return { answer: match[1], artifact: { name: match[2], text: match[3] } };
+    return { answer: result.answer };
+  }
+
+  function appendMessage(text, kind, { links = [], linkLabel, search, welcome = false, artifact } = {}) {
     const message = document.createElement('article');
     message.className = 'trp-assistant-message trp-assistant-' + kind;
     const bubble = document.createElement('div');
@@ -110,6 +169,7 @@
     body.textContent = text;
     if (welcome) body.dataset.copy = 'welcome';
     bubble.append(body);
+    if (artifact) bubble.append(codeBlock(artifact));
     const references = document.createElement('ul');
     for (const source of links) {
       const url = siteUrl(source?.url);
@@ -211,8 +271,9 @@
       if (result.ok && typeof result.answer === 'string') {
         history.push(question);
         if (history.length > 2) history.shift();
-        appendMessage(result.answer, 'reply', {
-          links: Array.isArray(result.sources) ? result.sources : [], linkLabel: words().sources
+        const reply = readReply(result);
+        appendMessage(reply.answer, 'reply', {
+          links: Array.isArray(result.sources) ? result.sources : [], linkLabel: words().sources, artifact: reply.artifact
         });
       } else {
         appendMessage(result.code === 'RATE_LIMITED' ? words().limited : words().failed, 'reply');
@@ -269,7 +330,7 @@
   async function open() {
     if (document.querySelector('dialog[open]')) return;
     try {
-      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=2', root));
+      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=3', root));
       await stylesheet;
     } catch {
       stylesheet = undefined;

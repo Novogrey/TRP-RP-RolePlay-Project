@@ -6,6 +6,7 @@
     ru: {
       help: [
         '«Открой команду проекта» или «Найди анкету на экзамен».',
+        '«Сгенерируй код спавна Мегаполиса, борт 1022, Slot_7».',
         '«Включи тёмную тему», «Поставь тему Полночь», «Какие темы есть?»',
         '«Сделай фон #182030» или «Поставь цвет текста #FFFFFF».',
         '«Поменяй язык на английский», «Верни старый интерфейс», «Отключи анимации».',
@@ -23,6 +24,7 @@
     en: {
       help: [
         '“Open the project team” or “Search for the exam form”.',
+        '“Generate a Megapolis spawn code, fleet number 1022, Slot_7”.',
         '“Enable dark mode”, “Set the theme to Midnight”, or “List themes”.',
         '“Set the background to #182030” or “Set the text color to #FFFFFF”.',
         '“Switch the language to Russian”, “Use the classic interface”, or “Disable animations”.',
