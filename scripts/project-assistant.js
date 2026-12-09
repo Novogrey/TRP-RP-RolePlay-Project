@@ -9,7 +9,7 @@
   const copy = {
     ru: {
       open: 'Открыть чат', close: 'Закрыть чат', search: 'Поиск по сайту',
-      welcome: 'Спросите о проекте или попросите открыть страницу. Например, «Открой список транспорта».',
+      welcome: 'Спросите о проекте или попросите открыть страницу. Напишите «Команды чата», чтобы посмотреть доступные действия.',
       placeholder: 'Напишите сообщение', send: 'Отправить', waiting: 'Ищу ответ в материалах проекта…',
       sources: 'Источники', failed: 'Помощник временно недоступен. Попробуйте позже.',
       limited: 'Слишком много запросов. Попробуйте чуть позже.',
@@ -17,7 +17,7 @@
     },
     en: {
       open: 'Open chat', close: 'Close chat', search: 'Search the site',
-      welcome: 'Ask about the project or ask me to open a page. For example, “Open the vehicle list”.',
+      welcome: 'Ask about the project or ask me to open a page. Type “Chat commands” to see what you can do.',
       placeholder: 'Write a message', send: 'Send', waiting: 'Checking the project materials…',
       sources: 'Sources', failed: 'The assistant is temporarily unavailable. Please try again later.',
       limited: 'Too many requests. Please try again shortly.',
@@ -185,6 +185,10 @@
     input.value = '';
     status.textContent = words().waiting;
     try {
+      if (window.TrpAssistantActions?.run(question, {
+        respond: text => appendMessage(text, 'reply'), openSearch, language
+      })) return;
+
       const page = requestedPage(question);
       if (page && window.TrpSiteSearch) {
         const { entries, destination } = await window.TrpSiteSearch.findPages(page);

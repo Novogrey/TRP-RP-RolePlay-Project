@@ -66,6 +66,23 @@
       formTerms.every(term => page.searchTitle.includes(term));
   }
 
+  function oneTypo(first, second) {
+    if (first.length > second.length) return oneTypo(second, first);
+    if (first.length < 5 || second.length - first.length > 1) return false;
+    let position = 0;
+    while (position < first.length && first[position] === second[position]) position++;
+    if (first.length < second.length) return first.slice(position) === second.slice(position + 1);
+    return first.slice(position + 1) === second.slice(position + 1) ||
+      (first[position] === second[position + 1] && first[position + 1] === second[position] &&
+        first.slice(position + 2) === second.slice(position + 2));
+  }
+
+  function typoTitleRank(page, terms) {
+    const missing = terms.filter(term => !page.searchTitle.includes(term));
+    if (!missing.length || !missing.every(term => page.titleWords.some(word => oneTypo(term, word)))) return 0;
+    return terms.length - missing.length + 1;
+  }
+
   let dialog;
   let input;
   let results;
@@ -114,14 +131,18 @@
   }
 
   function preparePages(pages) {
-    return pages.map(page => ({
-      ...page,
-      searchTitle: normalize([page.title, page.english, decodeURIComponent(page.path)].join(' ')),
-      searchDescription: normalize(page.description),
-      matches: page.matches.map(([text, translated, id]) => ({
-        text, translated, id, key: normalize(text + ' ' + translated)
-      }))
-    }));
+    return pages.map(page => {
+      const searchTitle = normalize([page.title, page.english, decodeURIComponent(page.path)].join(' '));
+      return {
+        ...page,
+        searchTitle,
+        titleWords: [...new Set(searchTitle.split(' ').map(searchTerm))],
+        searchDescription: normalize(page.description),
+        matches: page.matches.map(([text, translated, id]) => ({
+          text, translated, id, key: normalize(text + ' ' + translated)
+        }))
+      };
+    });
   }
 
   function navigationPages() {
@@ -165,11 +186,15 @@
     const terms = title.split(' ').map(searchTerm);
     const indexedPages = index || await loadIndex().catch(() => []);
     const matches = new Map();
+    const approximate = new Map();
     const english = language() === 'en';
 
     for (const page of [...navigationPages(), ...indexedPages]) {
       const formMatch = matchesFormTitle(page, formTerms);
-      if (!formMatch && !terms.every(term => page.searchTitle.includes(term))) continue;
+      const titleMatch = terms.every(term => page.searchTitle.includes(term));
+      const typoRank = formMatch || titleMatch ? 0 : Math.max(typoTitleRank(page, terms),
+        formTerms && isFormPage(page) ? typoTitleRank(page, formTerms) : 0);
+      if (!formMatch && !titleMatch && !typoRank) continue;
       const url = pageUrl(page.path);
       if (!url) continue;
       const key = decodeURIComponent(url.pathname);
@@ -177,13 +202,15 @@
         const label = normalize(name);
         return label === title || (formMatch && label === formSubject);
       });
-      if (!matches.has(key) || (exact && !matches.get(key).exact)) {
-        matches.set(key, { url: url.href, title: english ? page.english : page.title, exact });
+      const rank = typoRank || (exact ? 2 : 1);
+      const results = typoRank ? approximate : matches;
+      if (rank > (results.get(key)?.rank || 0)) {
+        results.set(key, { url: url.href, title: english ? page.english : page.title, rank });
       }
     }
 
-    const entries = [...matches.values()].sort((first, second) => Number(second.exact) - Number(first.exact));
-    const destination = entries.length === 1 || (entries[0]?.exact && !entries[1]?.exact) ? entries[0] : undefined;
+    const entries = [...(matches.size ? matches : approximate).values()].sort((first, second) => second.rank - first.rank);
+    const destination = entries[0]?.rank > (entries[1]?.rank || 0) ? entries[0] : undefined;
     return { entries: entries.slice(0, 4), destination };
   }
 
@@ -250,6 +277,13 @@
       const rank = Number(titleMatch) * 8 + Number(exact(page.searchTitle)) * 4 +
         Number(Boolean(match)) * 2 + Number(Boolean(match && exact(match.key)));
       ranked.push({ page, match, rank });
+    }
+    if (!ranked.length) {
+      for (const page of pages) {
+        const rank = Math.max(typoTitleRank(page, stems),
+          formTerms && isFormPage(page) ? typoTitleRank(page, formTerms) : 0);
+        if (rank) ranked.push({ page, rank });
+      }
     }
     ranked.sort((left, right) => right.rank - left.rank);
     const english = language() === 'en';
