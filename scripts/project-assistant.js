@@ -1,22 +1,27 @@
 (() => {
   const script = document.currentScript;
   const root = new URL('../', script.src);
+  const publicRoot = new URL('https://novogrey.github.io/TRP-RP-RolePlay-Project/');
+  const assistantName = 'TRP RP Systems';
+  const avatarUrl = new URL('images/avatar-nav.webp', root);
   const endpoint = window.TRP_PROJECT_ASSISTANT_API_URL ||
     'https://script.google.com/macros/s/AKfycbwEm3aHpguw2kZKSeaVRpiJHKH6ZugIAIfoZUuGXQa0lEssHBUSUhEKVCkQDuqUZLWc/exec';
   const copy = {
     ru: {
-      title: 'Помощник TRP RP', open: 'Открыть чат', close: 'Закрыть чат',
-      welcome: 'Спросите о правилах, заявках, редакторах или работе на маршруте.',
-      placeholder: 'Ваш вопрос о TRP RP', send: 'Отправить', waiting: 'Ищу ответ в материалах проекта…',
+      open: 'Открыть чат', close: 'Закрыть чат', search: 'Поиск по сайту',
+      welcome: 'Спросите о проекте или попросите открыть страницу. Например, «Открой список транспорта».',
+      placeholder: 'Напишите сообщение', send: 'Отправить', waiting: 'Ищу ответ в материалах проекта…',
       sources: 'Источники', failed: 'Помощник временно недоступен. Попробуйте позже.',
-      limited: 'Слишком много запросов. Попробуйте чуть позже.'
+      limited: 'Слишком много запросов. Попробуйте чуть позже.',
+      choosePage: 'Какую страницу открыть?', noPage: 'Не нашёл страницу по этому названию.'
     },
     en: {
-      title: 'TRP RP assistant', open: 'Open chat', close: 'Close chat',
-      welcome: 'Ask about the rules, applications, editors, or driving a route.',
-      placeholder: 'Your question about TRP RP', send: 'Send', waiting: 'Checking the project materials…',
+      open: 'Open chat', close: 'Close chat', search: 'Search the site',
+      welcome: 'Ask about the project or ask me to open a page. For example, “Open the vehicle list”.',
+      placeholder: 'Write a message', send: 'Send', waiting: 'Checking the project materials…',
       sources: 'Sources', failed: 'The assistant is temporarily unavailable. Please try again later.',
-      limited: 'Too many requests. Please try again shortly.'
+      limited: 'Too many requests. Please try again shortly.',
+      choosePage: 'Which page would you like to open?', noPage: 'I could not find a page with that name.'
     }
   };
   const language = () => (window.TrpSiteSettings?.getPreferences().language ?? document.documentElement.lang) === 'en' ? 'en' : 'ru';
@@ -46,45 +51,101 @@
 
   function localize() {
     if (launcher) {
-      launcher.title = words().title;
+      launcher.title = words().open;
       launcher.setAttribute('aria-label', words().open);
     }
     if (!panel) return;
     for (const element of panel.querySelectorAll('[data-copy]')) element.textContent = words()[element.dataset.copy];
     panel.querySelector('.trp-assistant-close').setAttribute('aria-label', words().close);
+    panel.querySelector('.trp-assistant-search').setAttribute('aria-label', words().search);
     input.setAttribute('aria-label', words().placeholder);
     input.placeholder = words().placeholder;
     if (busy) status.textContent = words().waiting;
   }
 
-  function appendMessage(text, kind, sources = []) {
+  function createAvatar() {
+    const avatar = document.createElement('img');
+    avatar.className = 'trp-assistant-avatar';
+    avatar.src = avatarUrl;
+    avatar.alt = '';
+    avatar.width = 40;
+    avatar.height = 40;
+    return avatar;
+  }
+
+  function siteUrl(value) {
+    try {
+      const url = new URL(value);
+      if (url.username || url.password) return;
+      const base = [root, publicRoot].find(candidate => url.protocol === candidate.protocol &&
+        url.host === candidate.host && url.pathname.startsWith(candidate.pathname));
+      if (!base) return;
+      const local = new URL('./' + url.pathname.slice(base.pathname.length), root);
+      if (local.protocol === 'file:' && local.pathname.endsWith('/')) local.pathname += 'index.html';
+      local.hash = url.hash;
+      return local;
+    } catch {
+      return;
+    }
+  }
+
+  function openSearch(query = '') {
+    panel.close();
+    void window.TrpSiteSearch?.open(query);
+  }
+
+  function appendMessage(text, kind, { links = [], linkLabel, search, welcome = false } = {}) {
     const message = document.createElement('article');
     message.className = 'trp-assistant-message trp-assistant-' + kind;
+    const bubble = document.createElement('div');
+    bubble.className = 'trp-assistant-bubble';
+    if (kind === 'reply') {
+      message.append(createAvatar());
+      const name = document.createElement('strong');
+      name.className = 'trp-assistant-name';
+      name.textContent = assistantName;
+      bubble.append(name);
+    }
     const body = document.createElement('p');
     body.textContent = text;
-    message.append(body);
+    if (welcome) body.dataset.copy = 'welcome';
+    bubble.append(body);
     const references = document.createElement('ul');
-    for (const source of sources) {
+    for (const source of links) {
+      const url = siteUrl(source?.url);
+      if (!url || typeof source.title !== 'string') continue;
       const link = document.createElement('a');
-      try {
-        const url = new URL(source.url);
-        const publicRoot = new URL('https://novogrey.github.io/TRP-RP-RolePlay-Project/');
-        if (url.origin !== publicRoot.origin || !url.pathname.startsWith(publicRoot.pathname)) continue;
-        link.href = new URL(url.pathname.slice(publicRoot.pathname.length) + url.hash || './', root);
-      } catch {
-        continue;
-      }
+      link.href = url;
       link.textContent = source.title;
       const item = document.createElement('li');
       item.append(link);
       references.append(item);
     }
     if (references.childElementCount) {
-      references.setAttribute('aria-label', words().sources);
-      message.append(references);
+      references.setAttribute('aria-label', linkLabel);
+      bubble.append(references);
     }
+    if (search && window.TrpSiteSearch) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'trp-assistant-search-results';
+      button.dataset.copy = 'search';
+      button.textContent = words().search;
+      button.addEventListener('click', () => openSearch(search));
+      bubble.append(button);
+    }
+    message.append(bubble);
     log.append(message);
     log.scrollTop = log.scrollHeight;
+  }
+
+  function requestedPage(question) {
+    const command = /^(?:(?:пожалуйста|please),?\s+)?(?:(?:можешь|можете|can you|could you)\s+)?(?:открой(?:те)?|открыть|перейди(?:те)?\s+на|open(?:\s+up)?|go to)\s+/iu;
+    if (!command.test(question)) return '';
+    return question.replace(command, '')
+      .replace(/^(?:(?:страницу|раздел|вкладку|the page|the tab|the section)\s*(?::\s*|\s+)|the\s+)/iu, '')
+      .replace(/[\s?.!]+$/u, '').replace(/\s+(?:на сайте|on the site)$/iu, '')
+      .replace(/^["«“]|["»”]$/gu, '').trim();
   }
 
   async function queueRequest(endpoint, payload) {
@@ -124,6 +185,20 @@
     input.value = '';
     status.textContent = words().waiting;
     try {
+      const page = requestedPage(question);
+      if (page && window.TrpSiteSearch) {
+        const { entries, destination } = await window.TrpSiteSearch.findPages(page);
+        const url = siteUrl(destination?.url);
+        if (url && panel.open) {
+          window.location.assign(url.href);
+          return;
+        }
+        appendMessage(entries.length ? words().choosePage : words().noPage, 'reply', {
+          links: entries, linkLabel: words().search, search: page
+        });
+        return;
+      }
+
       const ticket = await queueRequest(endpoint, {
         action: 'submit', question, previousQuestions: history.slice(-2).map(text => text.slice(0, 400)),
         language: language()
@@ -132,14 +207,14 @@
       if (result.ok && typeof result.answer === 'string') {
         history.push(question);
         if (history.length > 2) history.shift();
-        appendMessage(result.answer, 'reply', Array.isArray(result.sources) ? result.sources : []);
+        appendMessage(result.answer, 'reply', {
+          links: Array.isArray(result.sources) ? result.sources : [], linkLabel: words().sources
+        });
       } else {
         appendMessage(result.code === 'RATE_LIMITED' ? words().limited : words().failed, 'reply');
-        input.value ||= question;
       }
     } catch {
       appendMessage(words().failed, 'reply');
-      input.value ||= question;
     } finally {
       busy = false;
       status.textContent = '';
@@ -152,17 +227,25 @@
     panel.className = 'trp-assistant-panel';
     panel.setAttribute('aria-labelledby', 'trp-assistant-title');
     panel.innerHTML = `
-      <header><h2 id="trp-assistant-title" data-copy="title"></h2>
-        <button type="button" class="trp-assistant-close">×</button></header>
-      <div class="trp-assistant-log" role="log" aria-live="polite">
-        <p class="trp-assistant-welcome" data-copy="welcome"></p>
-      </div>
+      <header>
+        <div class="trp-assistant-identity"><h2 id="trp-assistant-title"></h2></div>
+        <div class="trp-assistant-actions">
+          <button type="button" class="trp-assistant-search">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          </button>
+          <button type="button" class="trp-assistant-close">×</button>
+        </div>
+      </header>
+      <div class="trp-assistant-log" role="log" aria-live="polite"></div>
       <p class="trp-assistant-status" role="status"></p>
       <form><textarea rows="2" maxlength="1000" required autofocus></textarea>
         <button type="submit" data-copy="send"></button></form>`;
     input = panel.querySelector('textarea');
     log = panel.querySelector('[role="log"]');
     status = panel.querySelector('[role="status"]');
+    panel.querySelector('.trp-assistant-identity').prepend(createAvatar());
+    panel.querySelector('h2').textContent = assistantName;
+    appendMessage(words().welcome, 'reply', { welcome: true });
     const form = panel.querySelector('form');
     form.addEventListener('submit', send);
     input.addEventListener('keydown', event => {
@@ -171,6 +254,9 @@
         form.requestSubmit();
       }
     });
+    const search = panel.querySelector('.trp-assistant-search');
+    search.hidden = !window.TrpSiteSearch;
+    search.addEventListener('click', () => openSearch());
     panel.querySelector('.trp-assistant-close').addEventListener('click', () => panel.close());
     panel.addEventListener('close', () => launcher?.setAttribute('aria-expanded', 'false'));
     document.body.append(panel);
@@ -179,7 +265,7 @@
   async function open() {
     if (document.querySelector('dialog[open]')) return;
     try {
-      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=1', root));
+      stylesheet ||= loadStylesheet(new URL('css/project-assistant.css?v=2', root));
       await stylesheet;
     } catch {
       stylesheet = undefined;

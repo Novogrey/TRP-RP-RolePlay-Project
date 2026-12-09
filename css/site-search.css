@@ -30,6 +30,15 @@ html:has(.trp-site-search[open]) { overflow-y: hidden; }
 }
 
 .trp-site-search::backdrop { background: rgb(9 15 24 / .62); }
+@media (prefers-reduced-motion: no-preference) {
+  .trp-site-search[open] { animation: trp-search-enter 170ms ease-out both; }
+  .trp-site-search[open]::backdrop { animation: trp-search-backdrop 170ms ease-out both; }
+  @keyframes trp-search-enter {
+    from { opacity: 0; transform: translateY(-8px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes trp-search-backdrop { from { opacity: 0; } to { opacity: 1; } }
+}
 .trp-site-search [hidden] { display: none !important; }
 .trp-site-search svg { display: block; width: 20px; height: 20px; flex: none; }
 

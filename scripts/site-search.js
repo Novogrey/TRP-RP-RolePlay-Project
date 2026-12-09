@@ -64,7 +64,7 @@
     if (stylesheetTask) return stylesheetTask;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = new URL('../css/site-search.css?v=2', asset);
+    stylesheet.href = new URL('../css/site-search.css?v=3', asset);
     stylesheetTask = new Promise((resolve, reject) => {
       stylesheet.onload = resolve;
       stylesheet.onerror = reject;
@@ -131,11 +131,42 @@
     return categories.page;
   }
 
-  function addResult(list, { path, title, excerpt, id, terms = [] }) {
-    const [ru, en, glyph] = category(path);
+  function pageUrl(path, id) {
     const url = new URL(path, root);
+    if (url.protocol !== root.protocol || url.host !== root.host || !url.pathname.startsWith(root.pathname)) return;
     if (url.protocol === 'file:' && url.pathname.endsWith('/')) url.pathname += 'index.html';
     if (id) url.hash = id;
+    return url;
+  }
+
+  async function findPages(query) {
+    const title = normalize(query);
+    if (!title) return { entries: [] };
+    const terms = title.split(' ').map(searchTerm);
+    const indexedPages = index || await loadIndex().catch(() => []);
+    const matches = new Map();
+    const english = language() === 'en';
+
+    for (const page of [...navigationPages(), ...indexedPages]) {
+      if (!terms.every(term => page.searchTitle.includes(term))) continue;
+      const url = pageUrl(page.path);
+      if (!url) continue;
+      const key = decodeURIComponent(url.pathname);
+      const exact = [page.title, page.english].some(name => normalize(name) === title);
+      if (!matches.has(key) || (exact && !matches.get(key).exact)) {
+        matches.set(key, { url: url.href, title: english ? page.english : page.title, exact });
+      }
+    }
+
+    const entries = [...matches.values()].sort((first, second) => Number(second.exact) - Number(first.exact));
+    const destination = entries.length === 1 || (entries[0]?.exact && !entries[1]?.exact) ? entries[0] : undefined;
+    return { entries: entries.slice(0, 4), destination };
+  }
+
+  function addResult(list, { path, title, excerpt, id, terms = [] }) {
+    const [ru, en, glyph] = category(path);
+    const url = pageUrl(path, id);
+    if (!url) return;
     const row = document.createElement('li');
     const link = document.createElement('a');
     link.href = url;
@@ -273,6 +304,11 @@
     });
     dialog.addEventListener('keydown', event => {
       if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.close();
+        return;
+      }
       if (event.key === 'Enter' && document.activeElement === input && normalize(input.value)) results.querySelector('a')?.click();
       if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
       const links = [...results.querySelectorAll('a')];
@@ -298,9 +334,13 @@
     render();
   }
 
-  async function open() {
+  async function open(query) {
     if (opening || document.querySelector('dialog[open]:not(.trp-site-search)')) return;
     if (dialog?.open) {
+      if (typeof query === 'string') {
+        input.value = query;
+        render();
+      }
       input.focus();
       return;
     }
@@ -310,6 +350,7 @@
       if (document.querySelector('dialog[open]')) return;
       if (!dialog?.isConnected) createDialog();
       localize();
+      if (typeof query === 'string') input.value = query;
       dialog.showModal();
       input.focus();
       if (index) render();
@@ -346,6 +387,7 @@
     localize();
   }
 
+  window.TrpSiteSearch = { findPages, open };
   mount();
   new MutationObserver(mount).observe(document.body, { childList: true });
   window.addEventListener('trp-site-settings-change', () => { mount(); localize(); if (dialog?.open) render(); });
