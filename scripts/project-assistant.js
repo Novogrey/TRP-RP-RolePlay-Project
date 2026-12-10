@@ -28,6 +28,8 @@
   };
   const language = () => (window.TrpSiteSettings?.getPreferences().language ?? document.documentElement.lang) === 'en' ? 'en' : 'ru';
   const words = () => copy[language()];
+  const browserIdKey = 'trp-assistant-browser-id';
+  let browserId;
   let stylesheet;
   let panel;
   let launcher;
@@ -215,6 +217,20 @@
       .replace(/^["«“]|["»”]$/gu, '').trim();
   }
 
+  function getBrowserId() {
+    if (browserId) return browserId;
+    try {
+      const saved = localStorage.getItem(browserIdKey);
+      if (saved && /^[a-f0-9-]{36}$/.test(saved)) {
+        browserId = saved;
+        return browserId;
+      }
+    } catch { /* Continue without storage access. */ }
+    browserId = crypto.randomUUID();
+    try { localStorage.setItem(browserIdKey, browserId); } catch { /* Use the ID for this page. */ }
+    return browserId;
+  }
+
   async function queueRequest(endpoint, payload) {
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -272,12 +288,14 @@
 
       const ticket = await queueRequest(endpoint, {
         action: 'submit', question, previousQuestions: history.slice(-2).map(text => text.slice(0, 400)),
-        language: language()
+        language: language(), browserId: getBrowserId()
       });
       const result = await waitForReply(endpoint, ticket);
       if (result.ok && typeof result.answer === 'string') {
-        history.push(question);
-        if (history.length > 2) history.shift();
+        if (!result.rateLimited) {
+          history.push(question);
+          if (history.length > 2) history.shift();
+        }
         const reply = readReply(result);
         appendMessage(reply.answer, 'reply', {
           links: Array.isArray(result.sources) ? result.sources : [], linkLabel: words().sources, artifact: reply.artifact
