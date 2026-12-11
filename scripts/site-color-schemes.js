@@ -22,6 +22,40 @@
   let appliedId;
   let switchFrame;
 
+  function applyLiquidGlass(scriptUrl) {
+    const root = document.documentElement;
+    const previewKey = 'trp-liquid-glass-preview';
+    const mode = new URLSearchParams(window.location.search).get('liquid-glass');
+    let preview = mode === 'preview';
+    try {
+      if (preview) window.sessionStorage.setItem(previewKey, '1');
+      else if (mode === 'off') window.sessionStorage.removeItem(previewKey);
+      else preview = window.sessionStorage.getItem(previewKey) === '1';
+    } catch {
+      // The explicit preview link also works when session storage is blocked.
+    }
+
+    const { userAgent, platform, userAgentData } = window.navigator;
+    const reportedPlatform = userAgentData?.platform || platform;
+    const otherDevice = /Android|Windows|CrOS|Linux/i.test(`${reportedPlatform} ${userAgent}`);
+    const appleDevice = !otherDevice && /\b(?:iPhone|iPad|iPod|Macintosh|MacIntel|MacPPC|macOS|visionOS)\b/i.test(`${reportedPlatform} ${userAgent}`);
+    if (!appleDevice && !preview) {
+      delete root.dataset.trpLiquidGlass;
+      return;
+    }
+
+    if (!document.getElementById('trp-liquid-glass-style')) {
+      const stylesheet = document.createElement('link');
+      stylesheet.id = 'trp-liquid-glass-style';
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = new URL('../css/site-liquid-glass.css?v=3', scriptUrl).href;
+      const animation = document.createElement('script');
+      animation.src = new URL('./site-liquid-glass.js?v=2', scriptUrl).href;
+      document.head.append(stylesheet, animation);
+    }
+    root.dataset.trpLiquidGlass = preview ? 'preview' : 'apple';
+  }
+
   function normalizeCustom(value, fallbackId) {
     if (!value || typeof value !== 'object') return null;
     const fallback = (byId.get(fallbackId) || byId.get('light')).colors;
@@ -122,6 +156,13 @@
   }
 
   window.TrpColorSchemes = { storageKey, fields, presets, normalizeCustom, normalizeId, resolve, contrast, mode, paint, apply };
+  const scriptUrl = document.currentScript?.src;
+  if (scriptUrl) {
+    applyLiquidGlass(scriptUrl);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) applyLiquidGlass(scriptUrl);
+    });
+  }
   if (document.currentScript?.hasAttribute('data-restore-palette')) {
     restoreStandalone();
     window.addEventListener('pageshow', event => {

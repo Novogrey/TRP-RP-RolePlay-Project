@@ -1,0 +1,286 @@
+/* Optional Apple appearance. The classic interface can still be selected in settings. */
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) {
+  --trp-card-radius: 28px;
+  --trp-control-radius: 16px;
+  --glass-base: var(--trp-scheme-background, Canvas);
+  --glass-surface: var(--trp-scheme-surface, Canvas);
+  --glass-ink: var(--trp-scheme-text, CanvasText);
+  --glass-accent: var(--trp-scheme-accent, #1468d8);
+  --glass-edge: color-mix(in srgb, var(--glass-ink) 15%, var(--glass-surface));
+  --glass-highlight: rgb(255 255 255 / .83);
+  --glass-shadow: rgb(27 43 68 / .17);
+  --glass-fill: color-mix(in srgb, var(--glass-surface) 77%, transparent);
+  --glass-panel: color-mix(in srgb, var(--glass-surface) 91%, transparent);
+  --glass-reflection: linear-gradient(154deg, rgb(255 255 255 / .25), transparent 49%);
+  --glass-filter: blur(23px) saturate(165%);
+  --glass-backdrop:
+    radial-gradient(ellipse at 2% 5%, color-mix(in srgb, var(--glass-accent) 21%, transparent), transparent 48%),
+    radial-gradient(ellipse at 99% 28%, color-mix(in srgb, #a5a1dd 23%, transparent), transparent 48%);
+}
+
+html[data-trp-liquid-glass].trp-theme-dark:not([data-trp-interface="classic"]) {
+  --glass-highlight: rgb(255 255 255 / .16);
+  --glass-shadow: rgb(0 0 0 / .42);
+  --glass-fill: color-mix(in srgb, var(--glass-surface) 79%, transparent);
+  --glass-reflection: linear-gradient(154deg, rgb(255 255 255 / .09), transparent 46%);
+  --glass-backdrop:
+    radial-gradient(ellipse at 2% 4%, color-mix(in srgb, var(--glass-accent) 14%, transparent), transparent 48%),
+    radial-gradient(ellipse at 96% 28%, rgb(98 85 168 / .17), transparent 45%);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) body {
+  background-color: var(--glass-base);
+  background-image: var(--glass-backdrop);
+  background-repeat: no-repeat;
+  font-family: var(--trp-interface-font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar {
+  width: auto;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar::before { content: none; }
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar-container {
+  position: relative;
+  isolation: isolate;
+  max-width: 1540px;
+  min-height: 60px;
+  padding: 3px clamp(8px, 1.1vw, 18px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 36px;
+  color: var(--glass-ink);
+  pointer-events: auto;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-reflection), var(--glass-fill);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 32px var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  pointer-events: none;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar :is(.logo, .nav-link, .dropdown-toggle, .menu-toggle, .lang-btn, .theme-btn, .trp-settings-btn, #trp-site-search-toggle, #trp-assistant-toggle) {
+  color: var(--glass-ink);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar :is(.nav-link, .dropdown-toggle, .menu-toggle, button, .trp-settings-btn, .dropdown-link) {
+  border-radius: 999px;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar :is(.nav-link.active, .dropdown-toggle:has(+ .dropdown-menu .active), .nav-item.open > .dropdown-toggle) {
+  background: color-mix(in srgb, var(--glass-accent) 18%, var(--glass-surface));
+  color: var(--glass-ink);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar .nav-menu:has(.nav-item.open) :is(.nav-link.active, .nav-item:not(.open) > .dropdown-toggle:has(+ .dropdown-menu .active)) {
+  background: var(--glass-panel);
+  box-shadow: none;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(.trp-site-search, .trp-assistant-panel, .admin-dialog, .tbus-modal, .trp-link-preview-card, #trp-consent-root .trp-consent-panel) {
+  background: var(--glass-reflection), var(--glass-fill);
+  border-color: var(--glass-edge);
+  border-radius: var(--trp-card-radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 18px 56px var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+@media (min-width: 1441px) {
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar :is(.dropdown-menu, .dropdown-submenu-list) {
+    padding: 6px;
+    background: var(--glass-reflection), var(--glass-panel);
+    border-color: var(--glass-edge);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 30px var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+}
+
+@media (max-width: 1440px) {
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar .nav-menu {
+    margin-bottom: 4px;
+    background: var(--glass-reflection), var(--glass-fill);
+    border-color: var(--glass-edge);
+    border-radius: 32px;
+    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 16px 48px var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar .menu-back-item {
+    background: var(--glass-panel);
+    border-radius: 24px 24px 14px 14px;
+    padding-inline: 12px;
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar .nav-menu :is(.nav-link, .dropdown-toggle) {
+    background-color: var(--glass-panel);
+    padding-inline: 16px;
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar .nav-menu :is(.nav-link.active, .nav-item.open > .dropdown-toggle) {
+    background: color-mix(in srgb, var(--glass-accent) 20%, var(--glass-surface));
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .trp-menu-overlay {
+    background: rgb(7 15 27 / .31);
+  }
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(.content-section, .contacts-section, .docs-section, .events-section, .updates-section, .faq-section, .tables-section, .charter-section, .generator-section, .schemes-section) {
+  background-color: transparent;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(main h1, .hero-title, .hero-list-content h1, .content-row h2, .settings-section h1) {
+  font-family: var(--trp-interface-font, system-ui, sans-serif);
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home {
+  width: min(1380px, calc(100% - clamp(24px, 6vw, 96px)));
+  min-height: clamp(450px, 44vw, 620px);
+  border: 1px solid var(--glass-edge);
+  border-radius: clamp(30px, 4vw, 50px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 20px 58px var(--glass-shadow);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home .hero-title {
+  font-size: clamp(2.6rem, 6.4vw, 5.3rem);
+  font-weight: 780;
+  line-height: 1.01;
+  text-wrap: initial;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home .buttons-container > a {
+  padding-inline: clamp(12px, 2vw, 22px);
+  border-radius: 999px;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home .buttons-container > a:not(.server-button) {
+  color: #fff;
+  background: linear-gradient(155deg, rgb(255 255 255 / .28), transparent), rgb(14 26 44 / .6);
+  border-color: rgb(255 255 255 / .43);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28);
+  -webkit-backdrop-filter: blur(9px) saturate(140%);
+  backdrop-filter: blur(9px) saturate(140%);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(
+  .hero#home ~ .content-section .content-row, .form-card, .update-entry, .faq-item, .scheme-card,
+  .charter-card, .official-doc-card, .section-panel, .calendar-card, .shift-calendar-panel,
+  .settings-card, .settings-scheme-card, .admin-auth, .admin-panel, .admin-tabs, .application-main,
+  .application-sidebar, .application-step, .identifier-guide, .employee-identifier-form,
+  .employee-identifier-aside, .personnel-application-page .form-container,
+  .vehicle-browser-preview, .table-sort-panel, .table-wrapper, .paint-card, .circuit-palette-menu,
+  .local-generator-card, .map-editor-wrapper, .schedule-card, .livery-editor-inner, .spawn-panel
+) {
+  background-image: var(--glass-reflection);
+  background-color: var(--glass-panel) !important;
+  border-color: var(--glass-edge) !important;
+  border-radius: var(--trp-card-radius) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 26px color-mix(in srgb, var(--glass-shadow) 47%, transparent);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(
+  .contact-btn, .doc-btn, .lg-btn, .lv-btn, .admin-primary-button, .admin-secondary-button,
+  .admin-tab, .employee-submit, .application-actions button, .settings-action, .tbus-modal-btn,
+  .trp-search-close, .trp-assistant-close, .trp-assistant-panel button[type="submit"]
+) {
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) :is(.admin-main, .application-workspace, .settings-section, .editor-page main, .vehicle-toolbar) :is(
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="color"]), select, textarea
+) {
+  border-radius: var(--trp-control-radius);
+  border-color: var(--glass-edge);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .vehicle-spawn-page #generator .form-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .spawn-title {
+  padding-inline: 8px;
+  letter-spacing: -.042em;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .spawn-panel :is(.lg-input, .lg-select, .spawn-preview) {
+  border-color: var(--glass-edge);
+  border-radius: var(--trp-control-radius) !important;
+  background-color: color-mix(in srgb, var(--glass-accent) 6%, var(--glass-surface));
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .trp-glass-selecting {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .trp-glass-selecting > .trp-glass-droplet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--glass-highlight);
+  border-radius: inherit;
+  background: var(--glass-reflection), color-mix(in srgb, var(--glass-accent) 22%, var(--glass-fill));
+  box-shadow: inset 0 1px 2px var(--glass-highlight), 0 4px 12px var(--glass-shadow);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home {
+    min-height: clamp(440px, 63svh, 560px);
+    padding: 22px;
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home .hero-title { font-size: clamp(2.2rem, 10.1vw, 3.6rem); }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) { --glass-fill: var(--glass-surface); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) {
+    --glass-fill: var(--glass-surface);
+    --glass-panel: var(--glass-surface);
+    --glass-filter: none;
+  }
+
+  html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .hero#home .buttons-container > a:not(.server-button) {
+    background: #182b47;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
