@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  const asset = new URL('.', document.currentScript.src);
-  const root = new URL('../', asset);
+  const server = typeof module === 'object' && module.exports;
+  const asset = server ? null : new URL('.', document.currentScript.src);
+  const root = server ? null : new URL('../', asset);
   const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const copy = {
@@ -113,7 +114,7 @@
   function loadIndex() {
     if (indexTask) return indexTask;
     const script = document.createElement('script');
-    script.src = new URL('site-search-index.js?v=1', asset);
+    script.src = new URL('site-search-index.js?v=2', asset);
     indexTask = new Promise((resolve, reject) => {
       script.onload = () => {
         const pages = window.TrpSiteSearchPages;
@@ -132,9 +133,12 @@
 
   function preparePages(pages) {
     return pages.map(page => {
-      const searchTitle = normalize([page.title, page.english, decodeURIComponent(page.path)].join(' '));
+      const aliases = page.aliases || [];
+      const searchTitle = normalize([page.title, page.english, ...aliases, decodeURIComponent(page.path)].join(' '));
       return {
         ...page,
+        title: /[а-яё]/i.test(page.title) ? page.title : aliases.find(name => /[а-яё]/i.test(name)) || page.title,
+        english: /[а-яё]/i.test(page.english) ? aliases.find(name => !/[а-яё]/i.test(name)) || page.english : page.english,
         searchTitle,
         titleWords: [...new Set(searchTitle.split(' ').map(searchTerm))],
         searchDescription: normalize(page.description),
@@ -169,36 +173,34 @@
     return categories.page;
   }
 
-  function pageUrl(path, id) {
-    const url = new URL(path, root);
-    if (url.protocol !== root.protocol || url.host !== root.host || !url.pathname.startsWith(root.pathname)) return;
+  function pageUrl(path, id, base = root) {
+    const url = new URL(path, base);
+    if (url.protocol !== base.protocol || url.host !== base.host || !url.pathname.startsWith(base.pathname) || url.username || url.password) return;
     if (url.protocol === 'file:' && url.pathname.endsWith('/')) url.pathname += 'index.html';
     if (id) url.hash = id;
     return url;
   }
 
-  async function findPages(query) {
+  function matchPages(query, pages, english, base) {
     const title = normalize(query);
     if (!title) return { entries: [] };
     const formWords = formSubjectWords(title);
     const formSubject = formWords?.join(' ');
     const formTerms = formWords?.map(searchTerm);
     const terms = title.split(' ').map(searchTerm);
-    const indexedPages = index || await loadIndex().catch(() => []);
     const matches = new Map();
     const approximate = new Map();
-    const english = language() === 'en';
 
-    for (const page of [...navigationPages(), ...indexedPages]) {
+    for (const page of pages) {
       const formMatch = matchesFormTitle(page, formTerms);
       const titleMatch = terms.every(term => page.searchTitle.includes(term));
       const typoRank = formMatch || titleMatch ? 0 : Math.max(typoTitleRank(page, terms),
         formTerms && isFormPage(page) ? typoTitleRank(page, formTerms) : 0);
       if (!formMatch && !titleMatch && !typoRank) continue;
-      const url = pageUrl(page.path);
+      const url = pageUrl(page.path, '', base);
       if (!url) continue;
       const key = decodeURIComponent(url.pathname);
-      const exact = [page.title, page.english].some(name => {
+      const exact = [page.title, page.english, ...(page.aliases || [])].some(name => {
         const label = normalize(name);
         return label === title || (formMatch && label === formSubject);
       });
@@ -212,6 +214,11 @@
     const entries = [...(matches.size ? matches : approximate).values()].sort((first, second) => second.rank - first.rank);
     const destination = entries[0]?.rank > (entries[1]?.rank || 0) ? entries[0] : undefined;
     return { entries: entries.slice(0, 4), destination };
+  }
+
+  async function findPages(query) {
+    const pages = index || await loadIndex().catch(() => []);
+    return matchPages(query, [...navigationPages(), ...pages], language() === 'en', root);
   }
 
   function addResult(list, { path, title, excerpt, id, terms = [] }) {
@@ -244,26 +251,8 @@
     list.append(row);
   }
 
-  function render() {
-    const words = strings();
-    const query = normalize(input.value);
-    results.replaceChildren();
-    clear.hidden = !input.value;
-    retry.hidden = true;
-    dialog.querySelector('.trp-search-content').scrollTop = 0;
-    dialog.querySelector('.trp-search-keyboard').hidden = false;
-    if (!query) {
-      status.textContent = words.shortcuts;
-      for (const [path, ru, en] of quickLinks) addResult(results, { path, title: language() === 'en' ? en : ru });
-      return;
-    }
-    const failed = status.dataset.failed === 'true';
-    const pages = index || (failed ? navigationPages() : null);
-    if (!pages) {
-      status.textContent = words.loading;
-      dialog.querySelector('.trp-search-keyboard').hidden = true;
-      return;
-    }
+  function rankPages(value, pages) {
+    const query = normalize(value);
     const formTerms = formSubjectWords(query)?.map(searchTerm);
     const terms = query.split(' ');
     const stems = terms.map(searchTerm);
@@ -286,6 +275,30 @@
       }
     }
     ranked.sort((left, right) => right.rank - left.rank);
+    return { ranked, stems };
+  }
+
+  function render() {
+    const words = strings();
+    const query = normalize(input.value);
+    results.replaceChildren();
+    clear.hidden = !input.value;
+    retry.hidden = true;
+    dialog.querySelector('.trp-search-content').scrollTop = 0;
+    dialog.querySelector('.trp-search-keyboard').hidden = false;
+    if (!query) {
+      status.textContent = words.shortcuts;
+      for (const [path, ru, en] of quickLinks) addResult(results, { path, title: language() === 'en' ? en : ru });
+      return;
+    }
+    const failed = status.dataset.failed === 'true';
+    const pages = index || (failed ? navigationPages() : null);
+    if (!pages) {
+      status.textContent = words.loading;
+      dialog.querySelector('.trp-search-keyboard').hidden = true;
+      return;
+    }
+    const { ranked, stems } = rankPages(query, pages);
     const english = language() === 'en';
     const visible = ranked.slice(0, 20);
     for (const { page, match } of visible) {
@@ -446,8 +459,20 @@
     localize();
   }
 
+  if (server) {
+    module.exports = { preparePages, matchPages, rankPages, pageUrl, quickLinks };
+    return;
+  }
   window.TrpSiteSearch = { findPages, open };
   mount();
+  function openLinkedSearch() {
+    if (!location.hash.startsWith('#trp-search=')) return;
+    const query = new URLSearchParams(location.hash.slice(1)).get('trp-search');
+    if (query && query.length <= 200) void open(query);
+  }
+  window.addEventListener('hashchange', openLinkedSearch);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openLinkedSearch, { once: true });
+  else openLinkedSearch();
   new MutationObserver(mount).observe(document.body, { childList: true });
   window.addEventListener('trp-site-settings-change', () => { mount(); localize(); if (dialog?.open) render(); });
   document.addEventListener('click', event => {

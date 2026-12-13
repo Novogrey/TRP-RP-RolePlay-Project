@@ -7,7 +7,7 @@
       help: [
         'Отвечаю на вопросы о TRP RP по материалам сайта. Спроси, например, «Как стать водителем?», «Как записаться на смену?» или «Чем занимается отдел ОБД?»',
         '«Открой команду проекта» или «Найди анкету на экзамен».',
-        '«Сгенерируй код спавна Мегаполиса, борт 1022, Slot_7».',
+        'Генерирую коды спавна, окрасок, маршрутов, информатора, расписания, трибуны TDW, карт и логических схем. Например, «Сгенерируй код спавна Мегаполиса, борт 1022, Slot_7».',
         '«Включи тёмную тему», «Поставь тему Полночь», «Какие темы есть?»',
         '«Сделай фон #182030» или «Поставь цвет текста #FFFFFF».',
         '«Поменяй язык на английский», «Верни старый интерфейс», «Отключи анимации».',
@@ -26,7 +26,7 @@
       help: [
         'I answer TRP RP questions using the project website. Ask me “How do I become a driver?”, “How do I sign up for a shift?”, or “What does the Traffic Safety Department do?”',
         '“Open the project team” or “Search for the exam form”.',
-        '“Generate a Megapolis spawn code, fleet number 1022, Slot_7”.',
+        'I generate spawn, livery, route, announcement, schedule, TDW stage, map and circuit codes. Try “Generate a Megapolis spawn code, fleet number 1022, Slot_7”.',
         '“Enable dark mode”, “Set the theme to Midnight”, or “List themes”.',
         '“Set the background to #182030” or “Set the text color to #FFFFFF”.',
         '“Switch the language to Russian”, “Use the classic interface”, or “Disable animations”.',
@@ -81,12 +81,19 @@
     picker.click();
   }
 
-  function applyPreference(command, question, settings, respond, language) {
+  function requestedPage(question) {
+    const command = /^(?:(?:пожалуйста|please),?\s+)?(?:(?:можешь|можете|can you|could you)\s+)?(?:открой(?:те)?|открыть|перейди(?:те)?\s+на|open(?:\s+up)?|go to)\s+/iu;
+    if (!command.test(question)) return '';
+    return question.replace(command, '')
+      .replace(/^(?:(?:страницу|раздел|вкладку|the page|the tab|the section)\s*(?::\s*|\s+)|the\s+)/iu, '')
+      .replace(/[\s?.!]+$/u, '').replace(/\s+(?:на сайте|on the site)$/iu, '')
+      .replace(/^["«“]|["»”]$/gu, '').trim();
+  }
+
+  function parsePreference(command, question, presets) {
     const match = command.match(/^(выключи|отключи|включи|сделай|поставь|установи|поменяй|измени|смени|верни|переключи|покажи|скрой|разверни|сверни|turn off|turn on|disable|enable|make|set|change|switch|use|show|hide|expand|collapse) (.+)$/u);
     if (!match) return false;
     const [, verb, target] = match;
-    const text = copy[language()];
-    const { TrpColorSchemes: schemes } = window;
     const value = target.replace(/\bthe\b/g, ' ').replace(/\bto\b/g, ' ')
       .split(' ').filter(word => word && !/^(?:на|тему|темой|тема|режим|theme|mode|цветовую|схему|color|scheme)$/u.test(word))
       .join(' ');
@@ -114,104 +121,119 @@
       if (/(?:^| )(?:новый|современный|modern|new)(?: |$)/u.test(value)) update = { interfaceStyle: 'modern' };
     }
 
-    if (update) {
-      settings.setPreferences(update);
-      respond(copy[language()].saved);
-      return true;
-    }
-    if (!schemes) return false;
+    if (update) return { kind: 'preference', update };
+    if (!presets) return;
 
     const field = colorFields.find(([, pattern]) => pattern.test(value.replace(/^цвет /u, '')));
     if (field && selecting) {
       const hex = question.match(/#[0-9a-f]{6}(?![\p{L}\p{N}])/iu)?.[0];
-      if (!hex) {
-        respond(text.colorHelp);
-        return true;
-      }
-      const { colorScheme, customColors } = settings.getPreferences();
-      settings.setPreferences({
-        colorScheme: 'custom',
-        customColors: { ...schemes.resolve(colorScheme, customColors), [field[0]]: hex.toLowerCase() }
-      });
-      respond(text.saved);
-      return true;
+      return hex ? { kind: 'color', field: field[0], hex: hex.toLowerCase() } : { kind: 'colorHelp' };
     }
-
     const alias = /^(?:темн(?:ая|ую|ый)|ночн(?:ая|ую|ой)|dark)$/u.test(value) ? 'dark' :
       /^(?:светл(?:ая|ую|ый)|дневн(?:ая|ую|ой)|light)$/u.test(value) ? 'light' : value;
-    const preset = schemes.presets.find(item => [item.id, normalize(item.ru), normalize(item.en)].includes(alias));
-    if (preset && selecting) {
-      settings.setPreferences({ colorScheme: preset.id });
-      respond(text.theme(preset[language()]));
-      return true;
-    }
-    if (selecting && /^(?:свои цвета|свою|мою|custom|custom colors)$/u.test(value)) {
-      if (settings.getPreferences().customColors) {
-        settings.setPreferences({ colorScheme: 'custom' });
-        respond(text.saved);
-      } else {
-        respond(text.colorHelp);
-      }
-      return true;
-    }
-    if (/^(?:переключи|switch)$/u.test(verb) && /^(?:тему|темы|theme|the theme)$/u.test(target)) {
-      const id = settings.getPreferences().theme === 'dark' ? 'light' : 'dark';
-      settings.setPreferences({ colorScheme: id });
-      respond(text.theme(schemes.presets.find(item => item.id === id)[language()]));
-      return true;
-    }
-    if (/(?:^| )(?:тему|тема|theme|схему|scheme)(?: |$)/u.test(target)) {
-      respond(text.themes(schemes.presets.map(item => item[language()])));
-      return true;
-    }
-    return false;
+    const preset = presets.find(item => [item.id, normalize(item.ru), normalize(item.en)].includes(alias));
+    if (preset && selecting) return { kind: 'preset', id: preset.id };
+    if (selecting && /^(?:свои цвета|свою|мою|custom|custom colors)$/u.test(value)) return { kind: 'custom' };
+    if (/^(?:переключи|switch)$/u.test(verb) && /^(?:тему|темы|theme|the theme)$/u.test(target)) return { kind: 'toggle' };
+    if (/(?:^| )(?:тему|тема|theme|схему|scheme)(?: |$)/u.test(target)) return { kind: 'themes' };
+  }
+
+  function parse(question, presets) {
+    const command = normalize(question).replace(/^(?:пожалуйста |please )?(?:можешь |можете |can you |could you )?/u, '');
+    const search = command.match(/^(?:найди|поищи|поиск по сайту|search(?: the site)?(?: for)?) (.+)$/u);
+    if (search) return { kind: 'search', query: search[1] };
+    if (/^(?:команды чата|что ты умеешь|помощь по чату|chat commands|what can you do|chat help)$/u.test(command)) return { kind: 'help' };
+    if (/^(?:темы|какие темы есть|покажи темы|список тем|list themes|show themes)$/u.test(command)) return { kind: 'themes' };
+    if (/^(?:добавь (?:эту )?страницу в избранное|сохрани (?:эту )?страницу|add this page to favou?rites|bookmark this page)$/u.test(command)) return { kind: 'favorite' };
+    if (/^(?:(?:удали|убери) (?:эту )?страницу из избранного|remove this page from favou?rites)$/u.test(command)) return { kind: 'unfavorite' };
+    if (/^(?:очисти историю(?: посещений)?|clear (?:site )?history)$/u.test(command)) return { kind: 'clearHistory' };
+    if (/^(?:очисти избранное|clear favou?rites)$/u.test(command)) return { kind: 'clearFavorites' };
+    if (/^(?:(?:экспортируй|скачай) настройки(?: json)?|export settings)$/u.test(command)) return { kind: 'export' };
+    if (/^(?:импортируй настройки(?: json)?|import settings)$/u.test(command)) return { kind: 'import' };
+    return parsePreference(command, question, presets);
+  }
+
+  function localReply(action, presets, lang) {
+    const text = copy[lang];
+    if (action.kind === 'help') return text.help;
+    if (action.kind === 'themes' && presets) return text.themes(presets.map(item => item[lang]));
+    if (action.kind === 'colorHelp') return text.colorHelp;
   }
 
   function run(question, { respond, openSearch, language }) {
-    const command = normalize(question).replace(/^(?:пожалуйста |please )?(?:можешь |можете |can you |could you )?/u, '');
-    const text = copy[language()];
     const settings = window.TrpSiteSettings;
-    const search = command.match(/^(?:найди|поищи|поиск по сайту|search(?: the site)?(?: for)?) (.+)$/u);
-    if (search && window.TrpSiteSearch) {
-      openSearch(search[1]);
+    const schemes = window.TrpColorSchemes;
+    const action = parse(question, schemes?.presets);
+    if (!action) return false;
+    const reply = localReply(action, schemes?.presets, language());
+    if (reply) {
+      respond(reply);
       return true;
     }
-    if (/^(?:команды чата|что ты умеешь|помощь по чату|chat commands|what can you do|chat help)$/u.test(command)) {
-      respond(text.help);
+    if (action.kind === 'search' && window.TrpSiteSearch) {
+      openSearch(action.query);
       return true;
     }
     if (!settings) return false;
-    const schemes = window.TrpColorSchemes;
-    if (schemes && /^(?:темы|какие темы есть|покажи темы|список тем|list themes|show themes)$/u.test(command)) {
-      respond(text.themes(schemes.presets.map(item => item[language()])));
-      return true;
+    switch (action.kind) {
+      case 'preference':
+        settings.setPreferences(action.update);
+        break;
+      case 'color': {
+        const { colorScheme, customColors } = settings.getPreferences();
+        settings.setPreferences({
+          colorScheme: 'custom',
+          customColors: { ...schemes.resolve(colorScheme, customColors), [action.field]: action.hex }
+        });
+        break;
+      }
+      case 'toggle':
+      case 'preset': {
+        const id = action.id || (settings.getPreferences().theme === 'dark' ? 'light' : 'dark');
+        settings.setPreferences({ colorScheme: id });
+        respond(copy[language()].theme(schemes.presets.find(item => item.id === id)[language()]));
+        return true;
+      }
+      case 'custom':
+        if (!settings.getPreferences().customColors) {
+          respond(copy[language()].colorHelp);
+          return true;
+        }
+        settings.setPreferences({ colorScheme: 'custom' });
+        break;
+      case 'favorite': {
+        const title = document.querySelector('main h1, h1')?.textContent || document.title;
+        settings.addFavorite({ path: settings.getCurrentSitePath(), title });
+        break;
+      }
+      case 'unfavorite': settings.removeFavorite(settings.getCurrentSitePath()); break;
+      case 'clearHistory': settings.clearRecentPages(); break;
+      case 'clearFavorites': settings.replaceFavorites([]); break;
+      case 'export':
+        downloadSettings(settings);
+        respond(copy[language()].export);
+        return true;
+      case 'import':
+        importSettings(settings, respond, language);
+        return true;
+      default: return false;
     }
-    if (applyPreference(command, question, settings, respond, language)) return true;
-
-    const currentPage = /^(?:добавь (?:эту )?страницу в избранное|сохрани (?:эту )?страницу|add this page to favou?rites|bookmark this page)$/u;
-    const removePage = /^(?:(?:удали|убери) (?:эту )?страницу из избранного|remove this page from favou?rites)$/u;
-    if (currentPage.test(command)) {
-      const title = document.querySelector('main h1, h1')?.textContent || document.title;
-      settings.addFavorite({ path: settings.getCurrentSitePath(), title });
-    } else if (removePage.test(command)) {
-      settings.removeFavorite(settings.getCurrentSitePath());
-    } else if (/^(?:очисти историю(?: посещений)?|clear (?:site )?history)$/u.test(command)) {
-      settings.clearRecentPages();
-    } else if (/^(?:очисти избранное|clear favou?rites)$/u.test(command)) {
-      settings.replaceFavorites([]);
-    } else if (/^(?:(?:экспортируй|скачай) настройки(?: json)?|export settings)$/u.test(command)) {
-      downloadSettings(settings);
-      respond(text.export);
-      return true;
-    } else if (/^(?:импортируй настройки(?: json)?|import settings)$/u.test(command)) {
-      importSettings(settings, respond, language);
-      return true;
-    } else {
-      return false;
-    }
-    respond(text.saved);
+    respond(copy[language()].saved);
     return true;
   }
 
-  window.TrpAssistantActions = { run };
+  // A chat link may prepare a local action, but only the user can submit it.
+  function readDraft(hash, presets) {
+    if (!hash.startsWith('#trp-assistant=')) return;
+    const text = new URLSearchParams(hash.slice(1)).get('trp-assistant');
+    if (!text || text.length > 200 || /[\p{Cc}\p{Cf}]/u.test(text)) return;
+    const action = parse(text, presets);
+    if (action && !localReply(action, presets, 'ru') && action.kind !== 'search') return text;
+  }
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { parse, localReply, requestedPage, readDraft };
+  } else {
+    window.TrpAssistantActions = { run, requestedPage, readDraft };
+  }
 })();

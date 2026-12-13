@@ -364,6 +364,10 @@
   ].map(([id, group, ru, en, ...values]) => ({
     id, group, ru, en, colors: Object.fromEntries(fields.map((field, index) => [field, values[index]]))
   }));
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { presets };
+    return;
+  }
   const byId = new Map(presets.map(preset => [preset.id, preset]));
   let appliedColors;
   let appliedId;

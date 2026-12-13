@@ -208,15 +208,6 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function requestedPage(question) {
-    const command = /^(?:(?:пожалуйста|please),?\s+)?(?:(?:можешь|можете|can you|could you)\s+)?(?:открой(?:те)?|открыть|перейди(?:те)?\s+на|open(?:\s+up)?|go to)\s+/iu;
-    if (!command.test(question)) return '';
-    return question.replace(command, '')
-      .replace(/^(?:(?:страницу|раздел|вкладку|the page|the tab|the section)\s*(?::\s*|\s+)|the\s+)/iu, '')
-      .replace(/[\s?.!]+$/u, '').replace(/\s+(?:на сайте|on the site)$/iu, '')
-      .replace(/^["«“]|["»”]$/gu, '').trim();
-  }
-
   function getBrowserId() {
     if (browserId) return browserId;
     try {
@@ -272,7 +263,7 @@
       })) return;
 
       setTyping(true);
-      const page = requestedPage(question);
+      const page = window.TrpAssistantActions?.requestedPage(question);
       if (page && window.TrpSiteSearch) {
         const { entries, destination } = await window.TrpSiteSearch.findPages(page);
         const url = siteUrl(destination?.url);
@@ -369,6 +360,11 @@
     if (document.querySelector('dialog[open]')) return;
     if (!panel?.isConnected) createPanel();
     localize();
+    const draft = window.TrpAssistantActions?.readDraft?.(location.hash, window.TrpColorSchemes?.presets);
+    if (draft && !input.value) {
+      input.value = draft;
+      window.history.replaceState(window.history.state, '', location.pathname + location.search);
+    }
     panel.showModal();
     launcher.setAttribute('aria-expanded', 'true');
   }
@@ -400,4 +396,10 @@
   window.addEventListener('trp-site-settings-change', mount);
   new MutationObserver(mount).observe(document.body, { childList: true });
   mount();
+  function openDraft() {
+    if (launcher && window.TrpAssistantActions?.readDraft?.(location.hash, window.TrpColorSchemes?.presets)) void open();
+  }
+  window.addEventListener('hashchange', openDraft);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDraft, { once: true });
+  else openDraft();
 })();
