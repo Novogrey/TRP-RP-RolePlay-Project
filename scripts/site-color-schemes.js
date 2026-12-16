@@ -26,10 +26,9 @@
   let appliedId;
   let switchFrame;
 
-  function applyLiquidGlass(scriptUrl) {
-    const root = document.documentElement;
-    const previewKey = 'trp-liquid-glass-preview';
-    const mode = new URLSearchParams(window.location.search).get('liquid-glass');
+  function previewRequested(feature) {
+    const previewKey = 'trp-' + feature + '-preview';
+    const mode = new URLSearchParams(window.location.search).get(feature);
     let preview = mode === 'preview';
     try {
       if (preview) window.sessionStorage.setItem(previewKey, '1');
@@ -38,7 +37,12 @@
     } catch {
       // The explicit preview link also works when session storage is blocked.
     }
+    return preview;
+  }
 
+  function applyLiquidGlass(scriptUrl) {
+    const root = document.documentElement;
+    const preview = previewRequested('liquid-glass');
     const { userAgent, platform, userAgentData } = window.navigator;
     const reportedPlatform = userAgentData?.platform || platform;
     const otherDevice = /Android|Windows|CrOS|Linux/i.test(`${reportedPlatform} ${userAgent}`);
@@ -159,9 +163,46 @@
     apply({ theme: mode(colorScheme, customColors), colorScheme, customColors });
   }
 
+  // The season follows local calendar days, including tabs left open overnight.
+  function watchNewYear(scriptUrl) {
+    let timer;
+    let sheet;
+
+    function sync() {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const month = now.getMonth();
+      const day = now.getDate();
+      // Leaving preview only clears the tab setting. The holiday remains mandatory.
+      const preview = previewRequested('new-year');
+      const active = preview || (month === 11 && day >= 20) || (month === 0 && day <= 10);
+      if (active && !sheet) {
+        sheet = document.createElement('link');
+        sheet.rel = 'stylesheet';
+        sheet.media = 'screen';
+        sheet.href = new URL('../css/new-year.css?v=1', scriptUrl).href;
+        document.head.append(sheet);
+      } else if (!active && sheet) {
+        sheet.remove();
+        sheet = null;
+      }
+
+      if (active) document.documentElement.dataset.trpNewYear = month === 0 ? 'january' : 'december';
+      else delete document.documentElement.dataset.trpNewYear;
+
+      const midnight = new Date(now.getFullYear(), month, day + 1);
+      timer = window.setTimeout(sync, midnight - now);
+    }
+
+    sync();
+    window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+  }
+
   window.TrpColorSchemes = { storageKey, fields, presets, normalizeCustom, normalizeId, resolve, contrast, mode, paint, apply };
   const scriptUrl = document.currentScript?.src;
   if (scriptUrl) {
+    watchNewYear(scriptUrl);
     applyLiquidGlass(scriptUrl);
     window.addEventListener('pageshow', event => {
       if (event.persisted) applyLiquidGlass(scriptUrl);

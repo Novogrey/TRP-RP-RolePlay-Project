@@ -1,0 +1,173 @@
+/* Loaded during the holiday season or in a preview tab, independently of the palette. */
+/* Menus are rebuilt after language changes, so ornaments belong to their CSS. */
+:is(.navbar, .memory-topbar, .site-header)::after,
+html:not(:has(body > :is(.navbar, .memory-topbar, .site-header)))::after {
+  --sprig: clamp(42px, 5vw, 82px);
+  --wire: 218px;
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(30px, var(--sprig) / 2);
+  z-index: 1;
+  background:
+    url("../images/new-year/spruce.webp") left top / var(--sprig) auto no-repeat,
+    url("../images/new-year/spruce-right.webp") right top / var(--sprig) auto no-repeat,
+    url("../images/new-year/lights.webp") center top / var(--wire) auto repeat-x;
+  pointer-events: none;
+  user-select: none;
+}
+
+:is(.navbar, .memory-topbar, .site-header)::after {
+  top: calc(100% - 3px);
+  z-index: -1;
+}
+
+body:not(.editor-page) > :is(.navbar, .memory-topbar, .site-header)::after {
+  --sprig: clamp(54px, 10vw, 184px);
+  --wire: clamp(212px, 25vw, 324px);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar::after {
+  top: calc(100% - 7px);
+  margin-inline: max(4%, (100% - 1440px) / 2);
+}
+
+/* The bus, its lights and the snowy trees share one background to keep them aligned. */
+html body .hero#home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #071d2d url("../images/new-year/night.webp") center / cover no-repeat;
+  color: #fff;
+  text-align: left;
+  align-items: flex-end;
+  justify-content: flex-start;
+  height: auto;
+  padding: clamp(145px, 12vw, 184px) clamp(28px, 4vw, 64px) clamp(30px, 4vw, 64px);
+}
+
+html[data-trp-interface="classic"] .hero#home {
+  margin-top: 0;
+  min-height: min(45vw, 760px);
+}
+
+html body .hero#home::before,
+html body .hero#home::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html body .hero#home::before {
+  inset: 0 auto auto 0;
+  width: min(36%, 520px);
+  aspect-ratio: 790 / 270;
+  background: url("../images/new-year/toys.webp") top left / contain no-repeat;
+}
+
+html body .hero#home::after {
+  inset: -138px -42px 0 0;
+  background:
+    radial-gradient(circle at 21% 68%, #fff9 1px, transparent 2px) 0 0 / 192px 138px,
+    radial-gradient(circle at 72% 21%, #fffc .6px, transparent 1.5px) 0 0 / 114px 138px,
+    radial-gradient(circle at 56% 45%, #e1fbff77 1.2px, transparent 2.8px) 0 0 / 325px 138px;
+}
+
+html body .hero#home .hero-content { max-width: min(49%, 680px); }
+html body .hero#home .hero-content::before {
+  content: "С Новым годом!";
+  display: block;
+  color: #ffda8b;
+  margin-bottom: .48em;
+  font: italic 600 clamp(21px, 2.1vw, 33px)/1.2 Georgia, serif;
+  text-shadow: 0 2px 12px #051726;
+}
+
+html[data-trp-new-year="december"] body .hero#home .hero-content::before { content: "С наступающим!"; }
+html:lang(en) body .hero#home .hero-content::before { content: "Happy New Year!"; }
+:root[data-trp-new-year] body section.hero#home .hero-title {
+  color: #fff;
+  font-size: clamp(2.1rem, 3.9vw, 3.85rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+html body .hero#home .hero-subtitle { color: #e6f4ff; }
+html body .hero#home .buttons-container {
+  justify-content: flex-start;
+  max-width: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+:root[data-trp-new-year] body section.hero#home .buttons-container > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(.875rem, 1.2vw, 1.125rem);
+  padding-inline: 8px;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (min-width: 761px) and (max-width: 1150px) {
+  html body .hero#home {
+    padding: 13vw 3.4vw 32px;
+  }
+
+  html body .hero#home .hero-content { max-width: 48%; }
+  html body .hero#home .hero-subtitle { font-size: 1rem; }
+  html body .hero#home .buttons-container > a { padding-block: 12px; }
+}
+
+@media (max-width: 760px) {
+  :root[data-trp-new-year] body section.hero#home {
+    background-image:
+      linear-gradient(transparent 36vw, #071d2d 62vw),
+      url("../images/new-year/night-small.webp");
+    background-size: 100% 100%, 100% auto;
+    background-position: top, center -8vw;
+    padding: 53vw clamp(18px, 5vw, 32px) 26px;
+    margin-top: 18px;
+    min-height: 0;
+  }
+
+  html body .hero#home::before {
+    width: 52%;
+    left: 1%;
+  }
+  html body .hero#home .hero-content { max-width: 100%; width: 100%; }
+  :root[data-trp-new-year] body section.hero#home .hero-title { font-size: clamp(1.8rem, 8.3vw, 2.8rem); }
+  html body .hero#home .hero-subtitle { font-size: 1rem; }
+  html body .hero#home .buttons-container > a { padding-block: 13px; }
+}
+
+.footer > p::before,
+.footer > .container > p::before {
+  display: block;
+  content: "";
+  width: min(84vw, 420px);
+  max-width: 100%;
+  aspect-ratio: 960 / 275;
+  margin: 0 auto 16px;
+  background: url("../images/new-year/terminus.webp") no-repeat center / contain;
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.trp-motion-disabled) .navbar::after { animation: trp-lights 3.6s ease-in-out infinite alternate; }
+  html:not(.trp-motion-disabled) body .hero#home::after { animation: trp-snow 10s linear infinite; }
+}
+
+@keyframes trp-lights {
+  from { opacity: .8; }
+  to { opacity: 1; }
+}
+
+@keyframes trp-snow {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-18px, 69px); }
+  100% { transform: translate(0, 138px); }
+}
