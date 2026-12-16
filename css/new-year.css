@@ -156,6 +156,84 @@ html body .hero#home .buttons-container {
   pointer-events: none;
 }
 
+/* Every inner page pairs one tree and one object. Keep them out of the hit area of controls. */
+[data-winter~="gifts"]     { --winter-fir: url("../images/new-year/gifts.webp"); }
+[data-winter~="grove"]     { --winter-fir: url("../images/new-year/grove.webp"); }
+[data-winter~="bells"]     { --winter-fir: url("../images/new-year/bells.webp"); }
+[data-winter~="frost"]     { --winter-fir: url("../images/new-year/frost.webp"); }
+[data-winter~="cabin"]     { --winter-fir: url("../images/new-year/cabin.webp"); }
+[data-winter~="twins"]     { --winter-fir: url("../images/new-year/twins.webp"); }
+[data-winter~="snowman"]   { --winter-object: url("../images/new-year/snowman.webp"); }
+[data-winter~="clock"]     { --winter-object: url("../images/new-year/clock.webp"); }
+[data-winter~="post"]      { --winter-object: url("../images/new-year/post.webp"); }
+[data-winter~="tram"]      { --winter-object: url("../images/new-year/tram.webp"); }
+[data-winter~="sleigh"]    { --winter-object: url("../images/new-year/sleigh.webp"); }
+[data-winter~="library"]   { --winter-object: url("../images/new-year/library.webp"); }
+[data-winter~="ornaments"] { --winter-object: url("../images/new-year/ornaments.webp"); }
+[data-winter~="globe"]     { --winter-object: url("../images/new-year/globe.webp"); }
+[data-winter~="lantern"]   { --winter-object: url("../images/new-year/lantern.webp"); }
+[data-winter~="village"]   { --winter-object: url("../images/new-year/village.webp"); }
+
+/* In narrow or full-bleed layouts the two illustrations share a snowbank below the content. */
+html[data-winter] :is(.contacts-section, .legal-footer, .footer-note, .security-section)::before {
+  content: var(--winter-inline, "");
+  display: block;
+  width: min(100%, 340px);
+  aspect-ratio: 2;
+  margin: 0 auto 20px;
+  pointer-events: none;
+  user-select: none;
+  background:
+    var(--winter-object) right 4% bottom / 45% auto no-repeat,
+    var(--winter-fir) left 4% bottom / 50% auto no-repeat,
+    radial-gradient(ellipse 42% 5% at 50% 91%, #ebfaff 32%, #afd6ee 83%, transparent 100%);
+}
+
+html[data-winter] .footer-note::before { width: min(100%, 210px); }
+
+/* The 404 page has a fixed skyline instead of a footer. */
+html[data-winter] .sky::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: min(22vh, 28vw, 220px);
+  background:
+    var(--winter-object) right 4% bottom / auto 91% no-repeat,
+    var(--winter-fir) left 4% bottom / auto 100% no-repeat;
+}
+
+/* Place the same pair in the free margins on larger screens, without following the scroll. */
+html[data-winter] body:not(:has(> .page, > .sky))::before {
+  content: var(--winter-sides, none);
+  pointer-events: none;
+  position: absolute;
+  --gutter: (100vw - var(--winter-column, 1200px) - 18px) / 2;
+  --size: min(220px, var(--gutter));
+  inset: clamp(420px, 52vh, 520px) calc((var(--gutter) - var(--size)) / 2) auto;
+  z-index: 1;
+  height: var(--size);
+  background:
+    var(--winter-fir) left bottom / auto 100% no-repeat,
+    var(--winter-object) right bottom / auto 94% no-repeat;
+}
+
+@media (min-width: 1380px) {
+  html[data-winter] body:not(.vehicle-browser-page, .circuit-page, :has(> .page, .database-frame-wrap)) {
+    --winter-sides: "";
+    --winter-inline: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  html[data-winter] body:has(> :is(.commands-section, .forms-section, .legal-shell, .faq-section, .updates-section, .personnel-application-page:not(.first-class-exam-page))) {
+    --winter-column: 990px;
+    --winter-sides: "";
+    --winter-inline: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not(.trp-motion-disabled) .navbar::after { animation: trp-lights 3.6s ease-in-out infinite alternate; }
   html:not(.trp-motion-disabled) body .hero#home::after { animation: trp-snow 10s linear infinite; }
