@@ -163,32 +163,63 @@
     apply({ theme: mode(colorScheme, customColors), colorScheme, customColors });
   }
 
-  // The season follows local calendar days, including tabs left open overnight.
-  function watchNewYear(scriptUrl) {
+  // Only one seasonal preview can be active in a tab. Liquid Glass is independent.
+  function seasonPreview() {
+    const params = new URLSearchParams(window.location.search);
+    const key = 'trp-season-preview';
+    const selected = ['halloween', 'new-year'].find(name => params.get(name) === 'preview');
+    try {
+      if (selected) window.sessionStorage.setItem(key, selected);
+      else {
+        const saved = window.sessionStorage.getItem(key);
+        if (saved !== 'halloween' && saved !== 'new-year') return;
+        if (params.get(saved) !== 'off') return saved;
+        window.sessionStorage.removeItem(key);
+      }
+    } catch {
+      // Explicit links still work without session storage.
+    }
+    return selected;
+  }
+
+  // Follow local calendar days, including tabs left open overnight.
+  function watchSeasons(scriptUrl) {
     let timer;
-    let sheet;
+    let active;
+    let sheets = [];
+
+    function stylesheet(file) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.media = 'screen';
+      link.href = new URL('../css/' + file, scriptUrl).href;
+      document.head.append(link);
+      return link;
+    }
 
     function sync() {
       window.clearTimeout(timer);
       const now = new Date();
       const month = now.getMonth();
       const day = now.getDate();
-      // Leaving preview only clears the tab setting. The holiday remains mandatory.
-      const preview = previewRequested('new-year');
-      const active = preview || (month === 11 && day >= 20) || (month === 0 && day <= 10);
-      if (active && !sheet) {
-        sheet = document.createElement('link');
-        sheet.rel = 'stylesheet';
-        sheet.media = 'screen';
-        sheet.href = new URL('../css/new-year.css?v=1', scriptUrl).href;
-        document.head.append(sheet);
-      } else if (!active && sheet) {
-        sheet.remove();
-        sheet = null;
+      let season = seasonPreview();
+      if (!season && ((month === 9 && day >= 28) || (month === 10 && day === 1))) season = 'halloween';
+      if (!season && ((month === 11 && day >= 20) || (month === 0 && day <= 10))) season = 'new-year';
+
+      if (active !== season) {
+        sheets.forEach(link => link.remove());
+        sheets = season ? [
+          stylesheet('seasonal.css?v=1'),
+          stylesheet(season === 'halloween' ? 'halloween.css?v=1' : 'new-year.css?v=2')
+        ] : [];
+        active = season;
       }
 
-      if (active) document.documentElement.dataset.trpNewYear = month === 0 ? 'january' : 'december';
-      else delete document.documentElement.dataset.trpNewYear;
+      const root = document.documentElement.dataset;
+      if (season === 'new-year') root.trpNewYear = month === 0 ? 'january' : 'december';
+      else delete root.trpNewYear;
+      if (season === 'halloween') root.trpHalloween = 'on';
+      else delete root.trpHalloween;
 
       const midnight = new Date(now.getFullYear(), month, day + 1);
       timer = window.setTimeout(sync, midnight - now);
@@ -202,7 +233,7 @@
   window.TrpColorSchemes = { storageKey, fields, presets, normalizeCustom, normalizeId, resolve, contrast, mode, paint, apply };
   const scriptUrl = document.currentScript?.src;
   if (scriptUrl) {
-    watchNewYear(scriptUrl);
+    watchSeasons(scriptUrl);
     applyLiquidGlass(scriptUrl);
     window.addEventListener('pageshow', event => {
       if (event.persisted) applyLiquidGlass(scriptUrl);

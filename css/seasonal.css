@@ -1,0 +1,106 @@
+/* Loaded during the holiday season or in a preview tab, independently of the palette. */
+/* Menus are rebuilt after language changes, so ornaments belong to their CSS. */
+:is(.navbar, .memory-topbar, .site-header)::after,
+html:not(:has(body > :is(.navbar, .memory-topbar, .site-header)))::after {
+  --sprig: clamp(42px, 5vw, 82px);
+  --wire: 218px;
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(30px, var(--sprig) / 2);
+  z-index: 1;
+  background:
+    var(--season-left) left top / var(--sprig) auto no-repeat,
+    var(--season-right) right top / var(--sprig) auto no-repeat,
+    var(--season-string) center top / var(--wire) auto repeat-x;
+  pointer-events: none;
+  user-select: none;
+}
+
+:is(.navbar, .memory-topbar, .site-header)::after {
+  top: calc(100% - 3px);
+  z-index: -1;
+}
+
+body:not(.editor-page) > :is(.navbar, .memory-topbar, .site-header)::after {
+  --sprig: clamp(54px, 10vw, 184px);
+  --wire: clamp(212px, 25vw, 324px);
+}
+
+html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar::after {
+  top: calc(100% - 7px);
+  margin-inline: max(4%, (100% - 1440px) / 2);
+}
+
+.footer > p::before,
+.footer > .container > p::before {
+  display: block;
+  content: "";
+  width: min(84vw, 420px);
+  max-width: 100%;
+  aspect-ratio: 960 / 275;
+  margin: 0 auto 16px;
+  background: var(--season-footer) no-repeat center / contain;
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+  pointer-events: none;
+}
+
+/* In narrow or full-bleed layouts the two illustrations share a snowbank below the content. */
+html:is([data-winter], [data-halloween]) :is(.contacts-section, .legal-footer, .footer-note, .security-section)::before {
+  content: var(--scene-inline, "");
+  display: block;
+  width: min(100%, 340px);
+  aspect-ratio: 2;
+  margin: 0 auto 20px;
+  pointer-events: none;
+  user-select: none;
+  background:
+    var(--scene-right) right 4% bottom / 45% auto no-repeat,
+    var(--scene-left) left 4% bottom / 50% auto no-repeat,
+    var(--season-base);
+}
+
+html:is([data-winter], [data-halloween]) .footer-note::before { width: min(100%, 210px); }
+
+/* The 404 page has a fixed skyline instead of a footer. */
+html:is([data-winter], [data-halloween]) .sky::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: min(22vh, 28vw, 220px);
+  background:
+    var(--scene-right) right 4% bottom / auto 91% no-repeat,
+    var(--scene-left) left 4% bottom / auto 100% no-repeat;
+}
+
+/* Place the same pair in the free margins on larger screens, without following the scroll. */
+html:is([data-winter], [data-halloween]) body:not(:has(> .page, > .sky))::before {
+  content: var(--scene-sides, none);
+  pointer-events: none;
+  position: absolute;
+  --gutter: (100vw - var(--scene-column, 1200px) - 18px) / 2;
+  --size: min(220px, var(--gutter));
+  inset: clamp(420px, 52vh, 520px) calc((var(--gutter) - var(--size)) / 2) auto;
+  z-index: 1;
+  height: var(--size);
+  background:
+    var(--scene-left) left bottom / auto 100% no-repeat,
+    var(--scene-right) right bottom / auto 94% no-repeat;
+}
+
+@media (min-width: 1380px) {
+  html:is([data-winter], [data-halloween]) body:not(.vehicle-browser-page, .circuit-page, :has(> .page, .database-frame-wrap)) {
+    --scene-sides: "";
+    --scene-inline: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  html:is([data-winter], [data-halloween]) body:has(> :is(.commands-section, .forms-section, .legal-shell, .faq-section, .updates-section, .personnel-application-page:not(.first-class-exam-page))) {
+    --scene-column: 990px;
+    --scene-sides: "";
+    --scene-inline: none;
+  }
+}

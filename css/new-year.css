@@ -1,43 +1,22 @@
-/* Loaded during the holiday season or in a preview tab, independently of the palette. */
-/* Menus are rebuilt after language changes, so ornaments belong to their CSS. */
-:is(.navbar, .memory-topbar, .site-header)::after,
-html:not(:has(body > :is(.navbar, .memory-topbar, .site-header)))::after {
-  --sprig: clamp(42px, 5vw, 82px);
-  --wire: 218px;
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: max(30px, var(--sprig) / 2);
-  z-index: 1;
-  background:
-    url("../images/new-year/spruce.webp") left top / var(--sprig) auto no-repeat,
-    url("../images/new-year/spruce-right.webp") right top / var(--sprig) auto no-repeat,
-    url("../images/new-year/lights.webp") center top / var(--wire) auto repeat-x;
-  pointer-events: none;
-  user-select: none;
+:root {
+  --season-left: url("../images/new-year/spruce.webp");
+  --season-right: url("../images/new-year/spruce-right.webp");
+  --season-string: url("../images/new-year/lights.webp");
+  --season-hero: url("../images/new-year/night.webp");
+  --season-mobile: url("../images/new-year/night-small.webp");
+  --season-corner: url("../images/new-year/toys.webp");
+  --season-footer: url("../images/new-year/terminus.webp");
+  --season-night: #071d2d;
+  --season-greeting: "С Новым годом!";
+  --season-base: radial-gradient(ellipse 42% 5% at 50% 91%, #ebfaff 32%, #afd6ee 83%, transparent 100%);
 }
 
-:is(.navbar, .memory-topbar, .site-header)::after {
-  top: calc(100% - 3px);
-  z-index: -1;
-}
-
-body:not(.editor-page) > :is(.navbar, .memory-topbar, .site-header)::after {
-  --sprig: clamp(54px, 10vw, 184px);
-  --wire: clamp(212px, 25vw, 324px);
-}
-
-html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar::after {
-  top: calc(100% - 7px);
-  margin-inline: max(4%, (100% - 1440px) / 2);
-}
-
-/* The bus, its lights and the snowy trees share one background to keep them aligned. */
+/* Keep the title and actions clear of the main illustration. */
 html body .hero#home {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #071d2d url("../images/new-year/night.webp") center / cover no-repeat;
+  background: var(--season-night) var(--season-hero) center / cover no-repeat;
   color: #fff;
   text-align: left;
   align-items: flex-end;
@@ -63,20 +42,12 @@ html body .hero#home::before {
   inset: 0 auto auto 0;
   width: min(36%, 520px);
   aspect-ratio: 790 / 270;
-  background: url("../images/new-year/toys.webp") top left / contain no-repeat;
-}
-
-html body .hero#home::after {
-  inset: -138px -42px 0 0;
-  background:
-    radial-gradient(circle at 21% 68%, #fff9 1px, transparent 2px) 0 0 / 192px 138px,
-    radial-gradient(circle at 72% 21%, #fffc .6px, transparent 1.5px) 0 0 / 114px 138px,
-    radial-gradient(circle at 56% 45%, #e1fbff77 1.2px, transparent 2.8px) 0 0 / 325px 138px;
+  background: var(--season-corner) top left / contain no-repeat;
 }
 
 html body .hero#home .hero-content { max-width: min(49%, 680px); }
 html body .hero#home .hero-content::before {
-  content: "С Новым годом!";
+  content: var(--season-greeting);
   display: block;
   color: #ffda8b;
   margin-bottom: .48em;
@@ -84,8 +55,6 @@ html body .hero#home .hero-content::before {
   text-shadow: 0 2px 12px #051726;
 }
 
-html[data-trp-new-year="december"] body .hero#home .hero-content::before { content: "С наступающим!"; }
-html:lang(en) body .hero#home .hero-content::before { content: "Happy New Year!"; }
 :root[data-trp-new-year] body section.hero#home .hero-title {
   color: #fff;
   font-size: clamp(2.1rem, 3.9vw, 3.85rem);
@@ -124,8 +93,8 @@ html body .hero#home .buttons-container {
 @media (max-width: 760px) {
   :root[data-trp-new-year] body section.hero#home {
     background-image:
-      linear-gradient(transparent 36vw, #071d2d 62vw),
-      url("../images/new-year/night-small.webp");
+      linear-gradient(transparent 36vw, var(--season-night) 62vw),
+      var(--season-mobile);
     background-size: 100% 100%, 100% auto;
     background-position: top, center -8vw;
     padding: 53vw clamp(18px, 5vw, 32px) 26px;
@@ -143,96 +112,34 @@ html body .hero#home .buttons-container {
   html body .hero#home .buttons-container > a { padding-block: 13px; }
 }
 
-.footer > p::before,
-.footer > .container > p::before {
-  display: block;
-  content: "";
-  width: min(84vw, 420px);
-  max-width: 100%;
-  aspect-ratio: 960 / 275;
-  margin: 0 auto 16px;
-  background: url("../images/new-year/terminus.webp") no-repeat center / contain;
-  border-radius: 0 0 50% 50% / 0 0 14% 14%;
-  pointer-events: none;
+html[data-trp-new-year="december"] body .hero#home .hero-content::before { content: "С наступающим!"; }
+html:lang(en) body .hero#home .hero-content::before { content: "Happy New Year!"; }
+
+html body .hero#home::after {
+  inset: -138px -42px 0 0;
+  background:
+    radial-gradient(circle at 21% 68%, #fff9 1px, transparent 2px) 0 0 / 192px 138px,
+    radial-gradient(circle at 72% 21%, #fffc .6px, transparent 1.5px) 0 0 / 114px 138px,
+    radial-gradient(circle at 56% 45%, #e1fbff77 1.2px, transparent 2.8px) 0 0 / 325px 138px;
 }
 
 /* Every inner page pairs one tree and one object. Keep them out of the hit area of controls. */
-[data-winter~="gifts"]     { --winter-fir: url("../images/new-year/gifts.webp"); }
-[data-winter~="grove"]     { --winter-fir: url("../images/new-year/grove.webp"); }
-[data-winter~="bells"]     { --winter-fir: url("../images/new-year/bells.webp"); }
-[data-winter~="frost"]     { --winter-fir: url("../images/new-year/frost.webp"); }
-[data-winter~="cabin"]     { --winter-fir: url("../images/new-year/cabin.webp"); }
-[data-winter~="twins"]     { --winter-fir: url("../images/new-year/twins.webp"); }
-[data-winter~="snowman"]   { --winter-object: url("../images/new-year/snowman.webp"); }
-[data-winter~="clock"]     { --winter-object: url("../images/new-year/clock.webp"); }
-[data-winter~="post"]      { --winter-object: url("../images/new-year/post.webp"); }
-[data-winter~="tram"]      { --winter-object: url("../images/new-year/tram.webp"); }
-[data-winter~="sleigh"]    { --winter-object: url("../images/new-year/sleigh.webp"); }
-[data-winter~="library"]   { --winter-object: url("../images/new-year/library.webp"); }
-[data-winter~="ornaments"] { --winter-object: url("../images/new-year/ornaments.webp"); }
-[data-winter~="globe"]     { --winter-object: url("../images/new-year/globe.webp"); }
-[data-winter~="lantern"]   { --winter-object: url("../images/new-year/lantern.webp"); }
-[data-winter~="village"]   { --winter-object: url("../images/new-year/village.webp"); }
-
-/* In narrow or full-bleed layouts the two illustrations share a snowbank below the content. */
-html[data-winter] :is(.contacts-section, .legal-footer, .footer-note, .security-section)::before {
-  content: var(--winter-inline, "");
-  display: block;
-  width: min(100%, 340px);
-  aspect-ratio: 2;
-  margin: 0 auto 20px;
-  pointer-events: none;
-  user-select: none;
-  background:
-    var(--winter-object) right 4% bottom / 45% auto no-repeat,
-    var(--winter-fir) left 4% bottom / 50% auto no-repeat,
-    radial-gradient(ellipse 42% 5% at 50% 91%, #ebfaff 32%, #afd6ee 83%, transparent 100%);
-}
-
-html[data-winter] .footer-note::before { width: min(100%, 210px); }
-
-/* The 404 page has a fixed skyline instead of a footer. */
-html[data-winter] .sky::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: min(22vh, 28vw, 220px);
-  background:
-    var(--winter-object) right 4% bottom / auto 91% no-repeat,
-    var(--winter-fir) left 4% bottom / auto 100% no-repeat;
-}
-
-/* Place the same pair in the free margins on larger screens, without following the scroll. */
-html[data-winter] body:not(:has(> .page, > .sky))::before {
-  content: var(--winter-sides, none);
-  pointer-events: none;
-  position: absolute;
-  --gutter: (100vw - var(--winter-column, 1200px) - 18px) / 2;
-  --size: min(220px, var(--gutter));
-  inset: clamp(420px, 52vh, 520px) calc((var(--gutter) - var(--size)) / 2) auto;
-  z-index: 1;
-  height: var(--size);
-  background:
-    var(--winter-fir) left bottom / auto 100% no-repeat,
-    var(--winter-object) right bottom / auto 94% no-repeat;
-}
-
-@media (min-width: 1380px) {
-  html[data-winter] body:not(.vehicle-browser-page, .circuit-page, :has(> .page, .database-frame-wrap)) {
-    --winter-sides: "";
-    --winter-inline: none;
-  }
-}
-
-@media (min-width: 1180px) {
-  html[data-winter] body:has(> :is(.commands-section, .forms-section, .legal-shell, .faq-section, .updates-section, .personnel-application-page:not(.first-class-exam-page))) {
-    --winter-column: 990px;
-    --winter-sides: "";
-    --winter-inline: none;
-  }
-}
+[data-winter~="gifts"]     { --scene-left: url("../images/new-year/gifts.webp"); }
+[data-winter~="grove"]     { --scene-left: url("../images/new-year/grove.webp"); }
+[data-winter~="bells"]     { --scene-left: url("../images/new-year/bells.webp"); }
+[data-winter~="frost"]     { --scene-left: url("../images/new-year/frost.webp"); }
+[data-winter~="cabin"]     { --scene-left: url("../images/new-year/cabin.webp"); }
+[data-winter~="twins"]     { --scene-left: url("../images/new-year/twins.webp"); }
+[data-winter~="snowman"]   { --scene-right: url("../images/new-year/snowman.webp"); }
+[data-winter~="clock"]     { --scene-right: url("../images/new-year/clock.webp"); }
+[data-winter~="post"]      { --scene-right: url("../images/new-year/post.webp"); }
+[data-winter~="tram"]      { --scene-right: url("../images/new-year/tram.webp"); }
+[data-winter~="sleigh"]    { --scene-right: url("../images/new-year/sleigh.webp"); }
+[data-winter~="library"]   { --scene-right: url("../images/new-year/library.webp"); }
+[data-winter~="ornaments"] { --scene-right: url("../images/new-year/ornaments.webp"); }
+[data-winter~="globe"]     { --scene-right: url("../images/new-year/globe.webp"); }
+[data-winter~="lantern"]   { --scene-right: url("../images/new-year/lantern.webp"); }
+[data-winter~="village"]   { --scene-right: url("../images/new-year/village.webp"); }
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.trp-motion-disabled) .navbar::after { animation: trp-lights 3.6s ease-in-out infinite alternate; }

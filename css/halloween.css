@@ -1,0 +1,75 @@
+:root {
+  --season-left: url("../images/halloween/web.webp");
+  --season-right: url("../images/halloween/web-right.webp");
+  --season-string: url("../images/halloween/string.webp");
+  --season-footer: url("../images/halloween/terminus.webp");
+  --season-base: radial-gradient(ellipse 42% 7% at 50% 87%, #5d398a80, transparent);
+}
+
+/* The regular light/dark photograph and its existing contrast layer stay in place. */
+.hero#home { position: relative; }
+.hero#home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("../images/halloween/corner.webp") right top / min(46%, 540px) auto no-repeat,
+    url("../images/halloween/jack.webp") right 3% bottom 2% / min(23%, 275px) auto no-repeat;
+}
+
+.hero#home .hero-content::before {
+  display: inline-block;
+  content: "С Хэллоуином!";
+  font: italic 600 clamp(21px, 2.1vw, 33px)/1.2 Georgia, serif;
+  margin-bottom: .5em;
+  color: #ffbf63;
+  text-shadow: 0 2px 6px #160824, 0 0 12px #160824;
+}
+
+html:lang(en) .hero#home .hero-content::before { content: "Happy Halloween!"; }
+
+@media (max-width: 1080px) {
+  .hero#home::before {
+    background:
+      url("../images/halloween/corner.webp") right top / min(36%, 320px) auto no-repeat,
+      url("../images/halloween/jack.webp") right 2% top 12% / min(16%, 132px) auto no-repeat;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero#home::before { content: none; }
+  .hero#home .hero-content::before {
+    padding: 11px 54px 11px 0;
+    background: url("../images/halloween/jack.webp") right center / 49px auto no-repeat;
+  }
+}
+
+/* Each page pairs two small transparent illustrations. */
+[data-halloween~="jack"]     { --scene-left: url("../images/halloween/jack.webp"); }
+[data-halloween~="lantern"]  { --scene-left: url("../images/halloween/lantern.webp"); }
+[data-halloween~="hat"]      { --scene-left: url("../images/halloween/hat.webp"); }
+[data-halloween~="tree"]     { --scene-left: url("../images/halloween/tree.webp"); }
+[data-halloween~="stack"]    { --scene-left: url("../images/halloween/stack.webp"); }
+[data-halloween~="sign"]     { --scene-left: url("../images/halloween/sign.webp"); }
+[data-halloween~="cat"]      { --scene-right: url("../images/halloween/cat.webp"); }
+[data-halloween~="tower"]    { --scene-right: url("../images/halloween/tower.webp"); }
+[data-halloween~="letter"]   { --scene-right: url("../images/halloween/letter.webp"); }
+[data-halloween~="tram"]     { --scene-right: url("../images/halloween/tram.webp"); }
+[data-halloween~="ghost"]    { --scene-right: url("../images/halloween/ghost.webp"); }
+[data-halloween~="book"]     { --scene-right: url("../images/halloween/book.webp"); }
+[data-halloween~="potion"]   { --scene-right: url("../images/halloween/potion.webp"); }
+[data-halloween~="moon"]     { --scene-right: url("../images/halloween/moon.webp"); }
+[data-halloween~="candles"]  { --scene-right: url("../images/halloween/candles.webp"); }
+[data-halloween~="house"]    { --scene-right: url("../images/halloween/house.webp"); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.trp-motion-disabled) .navbar::after {
+    animation: halloween-lights 3.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes halloween-lights {
+  from { opacity: .74; }
+  to { opacity: 1; }
+}
