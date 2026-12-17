@@ -26,6 +26,9 @@
         throw new Error(result?.error || 'Announcement API returned an invalid response.');
       }
       window.TRP_SITE_ANNOUNCEMENTS = result.announcements;
+      if (Array.isArray(result.news)) {
+        window.dispatchEvent(new CustomEvent('trp-news-index', { detail: result.news }));
+      }
       window.dispatchEvent(new CustomEvent('trp-site-announcements-updated'));
     } catch (error) {
       console.warn('[TRP Site Announcements] Failed to load announcements:', error?.message || error);

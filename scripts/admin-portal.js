@@ -234,7 +234,7 @@
   function applyCopy() {
     document.documentElement.lang = state.language;
     document.querySelectorAll('[data-copy]').forEach(element => {
-      element.textContent = t(element.dataset.copy);
+      if (t(element.dataset.copy) !== element.dataset.copy) element.textContent = t(element.dataset.copy);
     });
     const langButton = byId('lang-btn');
     if (langButton) langButton.textContent = state.language === 'ru' ? 'EN' : 'RU';
@@ -1661,6 +1661,7 @@
 
   async function login() {
     const identifier = byId('worker-identifier').value.trim().toUpperCase();
+    window.TrpNewsEditor?.reset();
     if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)) {
       return setNotice('admin-notice', t('invalidId'), 'error');
     }
@@ -1668,15 +1669,24 @@
     localStorage.setItem(STORAGE_KEY, identifier);
     setNotice('admin-notice', t('loading'), '');
     byId('admin-login').disabled = true;
-    const tasks = await Promise.allSettled([refreshApplications(), loadShifts(), loadStatusProfile(), loadVehicles()]);
+    const tasks = await Promise.allSettled([refreshApplications(), loadShifts(), loadStatusProfile(), loadVehicles(),
+      window.TrpNewsEditor.authorize(identifier)]);
     byId('admin-login').disabled = false;
     if (tasks.every(result => result.status === 'rejected')) {
       return setNotice('admin-notice', tasks[0].reason?.message || t('requestFailed'), 'error');
     }
     byId('admin-workspace').hidden = false;
+    if (location.hash === '#news' || tasks.slice(0, 4).every(result => result.status === 'rejected')) {
+      document.querySelector('.admin-tab[data-tab="news"]:not([hidden])')?.click();
+    }
     byId('admin-account').hidden = false;
     byId('admin-account-name').textContent = maskIdentifier(identifier);
-    setNotice('admin-notice', t('ready'), 'success');
+    const collapse = document.documentElement.dataset.trpInterface !== 'classic';
+    byId('admin-auth').hidden = collapse;
+    byId('admin-account').setAttribute('aria-expanded', String(!collapse));
+    byId('worker-identifier').type = 'password';
+    byId('identifier-visibility').title = t('show');
+    setNotice('admin-notice', collapse ? '' : t('ready'), 'success');
     window.dispatchEvent(new CustomEvent('trp-admin-authenticated', {
       detail: { identifier, language: state.language }
     }));
@@ -1686,6 +1696,15 @@
     document.body.classList.toggle('dark-mode', (localStorage.getItem('theme') || 'dark') === 'dark');
     const saved = localStorage.getItem(STORAGE_KEY) || '';
     byId('worker-identifier').value = saved;
+    byId('admin-account').addEventListener('click', () => {
+      const auth = byId('admin-auth');
+      auth.hidden = !auth.hidden;
+      byId('admin-account').setAttribute('aria-expanded', String(!auth.hidden));
+      if (!auth.hidden) byId('worker-identifier').focus();
+    });
+    byId('worker-identifier').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) byId('admin-login').click();
+    });
     byId('admin-login').addEventListener('click', () => login().catch(error => setNotice('admin-notice', error.message, 'error')));
     byId('identifier-visibility').addEventListener('click', () => {
       const input = byId('worker-identifier');
@@ -1693,7 +1712,10 @@
       byId('identifier-visibility').title = input.type === 'password' ? t('show') : t('hide');
     });
     document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
-      document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('is-active', item === tab));
+      document.querySelectorAll('.admin-tab').forEach(item => {
+        item.classList.toggle('is-active', item === tab);
+        item.setAttribute('aria-selected', String(item === tab));
+      });
       document.querySelectorAll('.admin-panel').forEach(panel => {
         const active = panel.id === tab.dataset.tab;
         panel.hidden = !active;
@@ -1767,7 +1789,7 @@
     bindShellControls();
     applyCopy();
     const initialTab = location.hash.slice(1);
-    document.querySelector(`.admin-tab[data-tab="${CSS.escape(initialTab)}"]`)?.click();
+    document.querySelector(`.admin-tab[data-tab="${CSS.escape(initialTab)}"]:not([hidden])`)?.click();
     syncSiteShell();
   }
 

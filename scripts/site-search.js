@@ -114,7 +114,7 @@
   function loadIndex() {
     if (indexTask) return indexTask;
     const script = document.createElement('script');
-    script.src = new URL('site-search-index.js?v=2', asset);
+    script.src = new URL('site-search-index.js?v=3', asset);
     indexTask = new Promise((resolve, reject) => {
       script.onload = () => {
         const pages = window.TrpSiteSearchPages;
@@ -314,6 +314,7 @@
   }
 
   function localize() {
+    paintNews();
     const words = strings();
     const button = document.getElementById('trp-site-search-toggle');
     if (button) {
@@ -432,6 +433,37 @@
     }
   }
 
+  const indexKey = 'trp-news-index-v1';
+  const readKey = 'trp-news-read-v1';
+  function readList(key) {
+    try {
+      const list = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(list)) return list.filter(item => typeof item === 'string');
+    } catch { /* Private browsing can disable storage. */ }
+    return [];
+  }
+  function remember(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* Use memory only. */ }
+  }
+  let newsIndex = [];
+  let seen = new Set();
+  function paintNews() {
+    const link = document.getElementById('trp-news-toggle');
+    if (!link) return;
+    const count = newsIndex.reduce((n, item) => n + Number(!seen.has(item)), 0);
+    const title = language() === 'en' ? 'News' : 'Новости';
+    const label = count ? title + (language() === 'en' ? ', unread ' : ', непрочитанных ') + count : title;
+    link.title = label;
+    link.setAttribute('aria-label', label);
+    const badge = link.lastElementChild;
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? '99+' : String(count);
+  }
+  function changeIndex(list) {
+    newsIndex = [...new Set(list.filter(item => /^[a-f0-9]{24}\.\d+$/.test(item)))];
+    remember(indexKey, newsIndex);
+    paintNews();
+  }
   function mount() {
     const nav = document.querySelector('.navbar-container');
     if (!nav || nav.querySelector('#trp-site-search-toggle')) return;
@@ -456,6 +488,13 @@
       } else nav.append(actions);
     }
     actions.prepend(launcher);
+    const news = document.createElement('a');
+    news.id = 'trp-news-toggle';
+    news.className = 'theme-btn';
+    news.href = new URL('news/', root).href;
+    news.style.cssText = 'display:grid;place-items:center;position:relative;overflow:visible;flex:none;width:40px;min-width:40px;padding:0;text-decoration:none;line-height:1;font-size:17px';
+    news.innerHTML = '<span aria-hidden="true">📰</span><span hidden aria-hidden="true" style="position:absolute;inset:-6px -5px auto auto;min-width:18px;padding:0 4px;background:#d82442;color:white;border-radius:20px;font:bold 11px/18px Arial;text-align:center"></span>';
+    actions.prepend(news);
     localize();
   }
 
@@ -463,6 +502,36 @@
     module.exports = { preparePages, matchPages, rankPages, pageUrl, quickLinks };
     return;
   }
+  newsIndex = readList(indexKey);
+  seen = new Set(readList(readKey));
+  window.TrpNews = {
+    read: key => seen.has(key),
+    mark(keys) {
+      const stored = readList(readKey);
+      seen = new Set([...stored, ...seen, ...keys]);
+      remember(readKey, [...seen]);
+      paintNews();
+      window.dispatchEvent(new Event('trp-news-read'));
+    },
+    get index() { return newsIndex.slice(); },
+    changeIndex
+  };
+  window.addEventListener('trp-news-index', event => changeIndex(event.detail));
+  window.addEventListener('storage', event => {
+    if (event.key === readKey || event.key === indexKey || !event.key) {
+      newsIndex = readList(indexKey);
+      seen = new Set(readList(readKey));
+      paintNews();
+      window.dispatchEvent(new Event('trp-news-read'));
+    }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      newsIndex = readList(indexKey);
+      seen = new Set(readList(readKey));
+      paintNews();
+    }
+  });
   window.TrpSiteSearch = { findPages, open };
   mount();
   function openLinkedSearch() {
