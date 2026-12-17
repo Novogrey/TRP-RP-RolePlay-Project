@@ -50,6 +50,23 @@
     const box = dialog.open ? $('message') : panel.querySelector('[role=status]');
     if (box) box.textContent = text;
   }
+  function telegramStatus(row) {
+    if (row.delivery[1] === 'waiting') {
+      const when = row.telegramRetryAt ? ' · ' + date(row.telegramRetryAt) : '';
+      return t('Запланирована повторная отправка', 'Retry scheduled') + when;
+    }
+    const reasons = {
+      CHAT_NOT_FOUND: t('Канал не найден. Проверьте TELEGRAM_CHANNEL_ID.', 'Channel not found. Check TELEGRAM_CHANNEL_ID.'),
+      ACCESS_BLOCKED: t('Доступ к API Telegram отклонён. Проверьте подключение с хостинга бота.', 'Access to Telegram API denied. Check connectivity from the bot host.'),
+      FORBIDDEN: t('Доступ запрещён. Проверьте права бота на публикацию в канале.', 'Access denied. Check the bot’s posting permissions.'),
+      AUTH: t('Не удалось авторизовать бота. Проверьте токен на хостинге.', 'Bot authorization failed. Check the token on the host.'),
+      CONNECTION: t('Бот не смог подключиться к Telegram.', 'The bot could not connect to Telegram.'),
+      UPSTREAM: t('Сервис временно недоступен.', 'Service unavailable.'),
+      RATE_LIMIT: t('Сработал лимит отправки. Повторите позже.', 'Rate limit reached. Try later.'),
+      REJECTED: t('Telegram отклонил публикацию.', 'Telegram rejected the post.')
+    };
+    return reasons[row.telegramReason] || t('Нет подтверждения отправки. Перед повтором проверьте канал.', 'Delivery unconfirmed. Check the channel before retrying.');
+  }
   function draw() {
     if (!identity || tab.hidden) return;
     tab.textContent = t('Новости', 'News');
@@ -79,12 +96,15 @@
         ['discord', 'telegram'].forEach((channel, i) => {
           const state = row.delivery?.[i];
           const name = i ? 'Telegram' : 'Discord';
+          if (channel === 'telegram' && ['failed', 'waiting'].includes(state)) {
+            text.append(el('div', 'ne-row-info', 'Telegram · ' + telegramStatus(row)));
+          }
           if (state === 'failed') actions.append(button(t('Повторить в ', 'Retry in ') + name, async () => {
             if (!confirm(t('Перед повтором убедитесь, что поста нет в канале. Повторить отправку?', 'Check for an existing message first. Retry?'))) return;
             await request('retry', { id: row.id, channel });
             await load();
           }));
-          else info.append(el('span', '', name + (state === 'sent' ? ' ✓' : ' …')));
+          else if (channel !== 'telegram' || state !== 'waiting') info.append(el('span', '', name + (state === 'sent' ? ' ✓' : ' …')));
         });
       }
       actions.append(button(t('Изменить', 'Edit'), () => edit(row)),

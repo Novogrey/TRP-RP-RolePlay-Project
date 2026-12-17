@@ -65,7 +65,8 @@
       photosHelp: 'Добавьте прямую ссылку на изображение и данные для подписи.', addPhoto: 'Добавить фотографию',
       photo: 'Фотография', imageUrl: 'URL изображения', depotRu: 'Депо (RU)', depotEn: 'Депо (EN)', photoDate: 'Дата',
       photoAuthor: 'Автор', authorUrl: 'Ссылка на автора', photoEventRu: 'Событие или подпись (RU)',
-      photoEventEn: 'Событие или подпись (EN)', removePhoto: 'Удалить',
+      photoEventEn: 'Событие или подпись (EN)', removePhoto: 'Удалить фото',
+      photoLoading: 'Загрузка фото…', photoUnavailable: 'Фото недоступно. Проверьте ссылку и доступ к файлу.',
       noPhotos: 'Фотографии не добавлены.', invalidPhotoUrl: 'Укажите корректную ссылку на изображение.',
       nameEn: 'Название (EN)', loading: 'Проверяем доступ к разделам...', ready: 'Доступ проверен.', invalidId: 'Укажите идентификатор формата TRP-RP-XXXX-XXXX-XXXX.',
       requestFailed: 'Не удалось выполнить запрос.', noApplications: 'Открытых заявлений для ваших ролей нет.',
@@ -141,7 +142,8 @@
       photosHelp: 'Add a direct image URL and the information displayed with it.', addPhoto: 'Add photo',
       photo: 'Photo', imageUrl: 'Image URL', depotRu: 'Depot (RU)', depotEn: 'Depot (EN)', photoDate: 'Date',
       photoAuthor: 'Author', authorUrl: 'Author URL', photoEventRu: 'Event or caption (RU)',
-      photoEventEn: 'Event or caption (EN)', removePhoto: 'Remove',
+      photoEventEn: 'Event or caption (EN)', removePhoto: 'Remove photo',
+      photoLoading: 'Loading photo…', photoUnavailable: 'Photo unavailable. Check the URL and file permissions.',
       noPhotos: 'No photos added.', invalidPhotoUrl: 'Enter a valid image URL.', loading: 'Checking section access...',
       ready: 'Access check completed.', invalidId: 'Enter an identifier in the TRP-RP-XXXX-XXXX-XXXX format.',
       requestFailed: 'The request could not be completed.', noApplications: 'There are no open applications for your roles.',
@@ -1477,26 +1479,46 @@
 
   function updatePhotoPreview(card) {
     const input = card.querySelector('[data-photo-key="img"]');
-    const image = card.querySelector('.admin-photo-preview img');
+    const preview = card.querySelector('.admin-photo-preview');
     const placeholder = card.querySelector('.admin-photo-placeholder');
     const value = input.value.trim();
-    if (!value) {
-      image.removeAttribute('src');
-      image.hidden = true;
+    preview.querySelector('img')?.remove();
+    function showStatus(key) {
+      placeholder.dataset.copy = key;
+      placeholder.textContent = t(key);
       placeholder.hidden = false;
-      return;
     }
+    if (!value) return showStatus('imageUrl');
+    let url;
     try {
-      const resolved = new URL(value, new URL('../other/vehicle_list/', location.href));
-      if (!/^https?:$/.test(resolved.protocol)) throw new Error('Invalid image protocol');
-      image.src = resolved.href;
+      url = new URL(value, new URL('../other/vehicle_list/', location.href));
+    } catch {
+      return showStatus('invalidPhotoUrl');
+    }
+    if (!/^https?:$/.test(url.protocol)) return showStatus('invalidPhotoUrl');
+    showStatus('photoLoading');
+    const image = new Image();
+    image.alt = preview.getAttribute('aria-label');
+    image.referrerPolicy = 'no-referrer';
+    image.decoding = 'async';
+    image.hidden = true;
+    image.onload = () => {
+      if (image.parentNode !== preview) return;
       image.hidden = false;
       placeholder.hidden = true;
-    } catch (error) {
-      image.removeAttribute('src');
-      image.hidden = true;
-      placeholder.hidden = false;
-    }
+    };
+    image.onerror = () => {
+      if (image.parentNode !== preview) return;
+      const id = url.searchParams.get('id');
+      if (url.hostname === 'drive.google.com' && url.pathname === '/thumbnail' && /^[\w-]+$/.test(id || '')) {
+        url = new URL('https://lh3.googleusercontent.com/d/' + id + '=w800');
+        image.src = url.href;
+        return;
+      }
+      showStatus('photoUnavailable');
+    };
+    preview.append(image);
+    image.src = url.href;
   }
 
   function photoCard(photo = {}, index = 0) {
@@ -1504,29 +1526,24 @@
     card.className = 'admin-photo-card';
     const preview = document.createElement('div');
     preview.className = 'admin-photo-preview';
-    const image = document.createElement('img');
-    image.alt = `${t('photo')} ${index + 1}`;
-    image.hidden = true;
-    image.addEventListener('error', () => {
-      image.hidden = true;
-      card.querySelector('.admin-photo-placeholder').hidden = false;
-    });
+    preview.setAttribute('aria-label', `${t('photo')} ${index + 1}`);
     const placeholder = document.createElement('span');
     placeholder.className = 'admin-photo-placeholder';
-    placeholder.textContent = String(index + 1).padStart(2, '0');
-    preview.append(image, placeholder);
+    preview.append(placeholder);
 
     const fields = document.createElement('div');
     fields.className = 'admin-photo-fields';
     const imageField = photoField('img', 'imageUrl', photo.img, 'text');
+    const authorField = photoField('authorUrl', 'authorUrl', photo.authorUrl, 'url');
     imageField.classList.add('admin-field-wide');
+    authorField.classList.add('admin-field-wide');
     fields.append(
       imageField,
       photoField('depot_ru', 'depotRu', photo.depot_ru),
       photoField('depot_en', 'depotEn', photo.depot_en),
       photoField('date', 'photoDate', photo.date),
       photoField('author', 'photoAuthor', photo.author),
-      photoField('authorUrl', 'authorUrl', photo.authorUrl, 'url'),
+      authorField,
       photoField('event_ru', 'photoEventRu', photo.event_ru || photo.event),
       photoField('event_en', 'photoEventEn', photo.event_en)
     );
@@ -1536,7 +1553,7 @@
       refreshPhotoEditorState();
     });
     remove.dataset.copy = 'removePhoto';
-    card.append(preview, fields, remove);
+    card.append(preview, remove, fields);
     card.querySelector('[data-photo-key="img"]').addEventListener('input', () => updatePhotoPreview(card));
     updatePhotoPreview(card);
     return card;
@@ -1548,8 +1565,11 @@
     list.querySelector('.admin-photo-empty')?.remove();
     const cards = [...list.querySelectorAll('.admin-photo-card')];
     cards.forEach((card, index) => {
-      card.querySelector('.admin-photo-placeholder').textContent = String(index + 1).padStart(2, '0');
-      card.querySelector('.admin-photo-preview img').alt = `${t('photo')} ${index + 1}`;
+      const preview = card.querySelector('.admin-photo-preview');
+      const label = `${t('photo')} ${index + 1}`;
+      preview.setAttribute('aria-label', label);
+      const image = preview.querySelector('img');
+      if (image) image.alt = label;
     });
     if (!cards.length) {
       const empty = document.createElement('p');
