@@ -4,7 +4,6 @@
   const panel = document.getElementById('news');
   const tab = document.querySelector('[data-tab="news"]');
   const base = new URL('.', document.currentScript.src);
-  const api = window.TRP_APPLICATIONS_API_URL;
   const roles = {
     everyone: 'everyone', '1086300688692289737': 'Новости', '1086300823501406268': 'Объявления',
     '1125856654416695458': 'Статус сервера', '1292575573159182367': 'Приказы', '1086300770510569512': 'Опросы'
@@ -18,7 +17,6 @@
   function reset() {
     identity = null;
     tab.hidden = true;
-    if (tab.classList.contains('is-active')) document.querySelector('[data-tab="applications"]').click();
     panel.replaceChildren();
     rows = [];
     dialog.close();
@@ -28,15 +26,12 @@
   async function request(action, data = {}) {
     const employee = identity;
     if (!employee) throw new Error(t('Войдите снова.', 'Please sign in again.'));
-    const response = await fetch(api, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...data, action, system: 'admin-news', workerIdentifier: employee, language: document.documentElement.lang }),
-      signal: AbortSignal.timeout(35000)
-    });
-    const result = await response.json();
+    const result = await window.NewsUI.newsRequest(action, {
+      ...data, workerIdentifier: employee, language: document.documentElement.lang
+    }, AbortSignal.timeout(35000));
     if (employee !== identity) throw new Error(t('Вход изменился.', 'Sign-in changed.'));
     if (!result.ok || (action === 'list' && !data.id && !Array.isArray(result.items))) {
-      throw new Error(result.error || t('Не удалось получить новости.', 'Could not load news.'));
+      throw Object.assign(new Error(result.error || t('Не удалось получить новости.', 'Could not load news.')), { code: result.code });
     }
     return result;
   }

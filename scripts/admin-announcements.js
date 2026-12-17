@@ -2,10 +2,9 @@
   'use strict';
 
   const API = String(window.TRP_APPLICATIONS_API_URL || '').trim();
-  const STORAGE_KEY = 'trp-rp-worker-identifier';
   const state = {
     language: localStorage.getItem('language') === 'en' ? 'en' : 'ru',
-    identifier: localStorage.getItem(STORAGE_KEY) || '',
+    identifier: '',
     announcements: [],
     loaded: false
   };
@@ -80,6 +79,7 @@
     if (!API) throw new Error(t('requestFailed'));
     const response = await fetch(API, {
       method: 'POST',
+      signal: system === 'admin-announcements-list' ? AbortSignal.timeout(35000) : undefined,
       body: new URLSearchParams({
         payload: JSON.stringify({
           system,
@@ -224,7 +224,8 @@
     setNotice('announcement-notice', t('loading'), '');
     try {
       const result = await post('admin-announcements-list');
-      state.announcements = Array.isArray(result.announcements) ? result.announcements : [];
+      if (!Array.isArray(result.announcements)) throw new Error(t('requestFailed'));
+      state.announcements = result.announcements;
       state.loaded = true;
       setNotice('announcement-notice', '', '');
       render();
@@ -346,12 +347,6 @@
       event.preventDefault();
       saveAnnouncement().catch(error => setNotice('announcement-dialog-notice', error.message, 'error'));
     });
-    window.addEventListener('trp-admin-authenticated', event => {
-      state.identifier = event.detail?.identifier || localStorage.getItem(STORAGE_KEY) || '';
-      state.language = event.detail?.language === 'en' ? 'en' : 'ru';
-      applyCopy();
-      loadAnnouncements().catch(() => {});
-    });
     window.addEventListener('trp-admin-language-change', event => {
       state.language = event.detail?.language === 'en' ? 'en' : 'ru';
       applyCopy();
@@ -359,6 +354,16 @@
     applyCopy();
   }
 
+  window.TrpAdminAnnouncements = {
+    authorize(identifier, language) {
+      state.identifier = identifier;
+      state.language = language;
+      state.announcements = [];
+      state.loaded = false;
+      applyCopy();
+      return loadAnnouncements();
+    }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
   else bind();
 }());

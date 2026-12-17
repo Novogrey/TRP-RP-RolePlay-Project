@@ -3,7 +3,6 @@
   const { el, t, date, categories, category, key, card, article } = window.NewsUI;
   const state = window.TrpNews;
   const $ = id => document.getElementById('news-' + id);
-  const api = window.TRP_APPLICATIONS_API_URL;
   const cacheKey = 'trp-news-feed-v1';
   const current = () => new URL(location.href).searchParams.get('id');
   const locale = () => document.documentElement.lang === 'en' ? 'en' : 'ru';
@@ -97,11 +96,7 @@
   }
 
   async function fetchNews(params, signal) {
-    const url = new URL(api);
-    url.searchParams.set('action', 'site-news');
-    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-    const response = await fetch(url, { signal, cache: 'no-store' });
-    const result = await response.json();
+    const result = await window.NewsUI.newsRequest('public', params, signal);
     if (!result?.ok || (!result.article && !Array.isArray(result.items))) {
       throw Object.assign(new Error('News unavailable'), { code: result?.code });
     }

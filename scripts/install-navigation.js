@@ -34,6 +34,11 @@
   }
 
   function syncLabels() {
+    const admin = document.querySelectorAll('a[data-trp-admin-link]');
+    for (const link of admin) {
+      const label = currentLanguage() === 'en' ? 'Administration' : 'Администрация';
+      if (link.textContent !== label) link.textContent = label;
+    }
     const item = document.getElementById(MENU_ID);
     if (!item) return;
     const language = currentLanguage();
@@ -82,41 +87,12 @@
     });
   }
 
-  function createAdministrativeSubmenu() {
-    const external = [...document.querySelectorAll('a[href*="sites.google.com/view/trp-rp-control"]')];
-    for (const link of external) {
-      const item = link.closest('li');
-      if (!item || item.dataset.adminSubmenu === 'true') continue;
-      item.dataset.adminSubmenu = 'true';
-      item.className = 'dropdown-submenu';
-      item.replaceChildren();
-      const toggle = document.createElement('a');
-      toggle.href = '#';
-      toggle.className = 'dropdown-link submenu-toggle';
-      toggle.textContent = currentLanguage() === 'en' ? 'Administration' : 'Администрирование';
-      const arrow = document.createElement('span');
-      arrow.className = 'submenu-arrow';
-      arrow.textContent = '▸';
-      toggle.append(' ', arrow);
-      const list = document.createElement('ul');
-      list.className = 'dropdown-submenu-list';
-      const entries = [
-        ['admin/#applications', 'Заявления', 'Applications'],
-        ['admin/#shifts', 'Смены и РП-сессии', 'Shifts and RP sessions'],
-        ['admin/#server-status', 'Статус сервера', 'Server status'],
-        ['admin/#announcements', 'Уведомления', 'Announcements'],
-        ['admin/#vehicles', 'Автотранспорт', 'Vehicles']
-      ];
-      for (const [href, ru, en] of entries) {
-        const child = document.createElement('li');
-        const anchor = document.createElement('a');
-        anchor.href = siteUrl(href);
-        anchor.className = 'dropdown-link';
-        anchor.textContent = currentLanguage() === 'en' ? en : ru;
-        child.append(anchor);
-        list.append(child);
-      }
-      item.append(toggle, list);
+  function installAdministrationLink() {
+    for (const link of document.querySelectorAll('a[data-trp-admin-link], a[href*="sites.google.com/view/trp-rp-control"]')) {
+      link.href = siteUrl('admin/');
+      link.removeAttribute('target');
+      link.dataset.trpAdminLink = 'true';
+      link.classList.toggle('active', /\/admin\/(?:index\.html)?$/i.test(location.pathname));
     }
   }
 
@@ -226,7 +202,7 @@
   function boot() {
     createMenu();
     bindWorkerIdentifierStorage();
-    createAdministrativeSubmenu();
+    installAdministrationLink();
     injectCurrentWebsiteUpdate();
     loadPersonnelApplicationPage().catch(error => console.error('Personnel application page failed:', error));
     loadFirstClassExamPage().catch(error => console.error('First-class exam page failed:', error));

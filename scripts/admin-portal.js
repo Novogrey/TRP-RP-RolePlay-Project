@@ -25,6 +25,10 @@
     ru: {
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
       accessText: 'Введите личный идентификатор работника. Доступ к каждому разделу определяется отдельно.',
+      denied: 'Для этого идентификатора нет доступных разделов администрации.',
+      failedSection: 'Не удалось проверить доступ. Попробуйте войти снова.',
+      failedNews: 'Не удалось загрузить редактор новостей. Повторите вход или проверьте версию бота.',
+      checking: 'Проверяем права доступа…',
       identifier: 'Идентификатор работника', login: 'Войти', applications: 'Заявления', shifts: 'Смены и РП-сессии', serverStatus: 'Статус сервера',
       vehicles: 'Автотранспорт', openApplications: 'Открытые заявления',
       openApplicationsText: 'Показываются только заявления, доступные вам для проверки.', refresh: 'Обновить',
@@ -98,6 +102,10 @@
     en: {
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
       accessText: 'Enter your personal employee identifier. Access is checked separately for each section.',
+      denied: 'No administration sections are available for this identifier.',
+      failedSection: 'Could not verify access. Try signing in again.',
+      failedNews: 'Could not load the news editor. Try signing in again or check the bot version.',
+      checking: 'Checking your permissions…',
       identifier: 'Employee identifier', login: 'Sign in', applications: 'Applications', shifts: 'Shifts and RP sessions', serverStatus: 'Server status',
       vehicles: 'Vehicles', openApplications: 'Open applications', openApplicationsText: 'Only applications available for your review are shown.',
       refresh: 'Refresh', serverStatusText: 'Changes are stored in MongoDB and published to Discord.', newStatus: 'New status',
@@ -216,6 +224,7 @@
     if (!API) throw new Error(t('requestFailed'));
     const response = await fetch(API, {
       method: 'POST',
+      signal: /-(list|load|profile)$/.test(payload.system) ? AbortSignal.timeout(35000) : undefined,
       body: new URLSearchParams({ payload: JSON.stringify(payload) })
     });
     const result = await response.json().catch(() => null);
@@ -634,7 +643,11 @@
 
   async function refreshApplications() {
     const result = await post(payload('admin-applications-list'));
-    state.applications = result.applications || [];
+    if (!Array.isArray(result.applications)) throw new Error(t('requestFailed'));
+    if (result.canReview !== true && !result.applications.length) {
+      throw Object.assign(new Error(t('accessDenied')), { code:'NO_ACCESS' });
+    }
+    state.applications = result.applications;
     renderApplications();
   }
 
@@ -724,14 +737,16 @@
     }
   }
 
-  async function loadStatusProfile() {
+  async function loadStatusProfile(checkAccess = false) {
     try {
       const result = await post(payload('admin-status-profile'));
+      if (!result.profile?.status) throw new Error(t('requestFailed'));
       state.statusProfile = result.profile;
       setNotice('server-status-notice', '', '');
     } catch (error) {
       state.statusProfile = null;
       setNotice('server-status-notice', error.message, 'error');
+      if (checkAccess) throw error;
     }
     renderStatus();
   }
@@ -850,9 +865,10 @@
     byId('shift-page-next').disabled = state.shiftPage >= state.shiftTotalPages - 1;
   }
 
-  async function loadShifts(page = state.shiftPage) {
+  async function loadShifts(page = state.shiftPage, checkAccess = false) {
     try {
       const result = await post(payload('admin-shifts-profile', { page }));
+      if (!result.profile) throw new Error(t('requestFailed'));
       state.shiftProfile = result.profile;
       state.shiftOffers = result.offers || [];
       state.rpSessions = result.rpSessions || [];
@@ -866,6 +882,7 @@
       state.shiftPage = 0;
       state.shiftTotalPages = 1;
       setNotice('shift-notice', error.message, 'error');
+      if (checkAccess) throw error;
     }
     renderShifts();
   }
@@ -1204,14 +1221,16 @@
     }
   }
 
-  async function loadVehicles() {
+  async function loadVehicles(checkAccess = false) {
     try {
       const result = await post(payload('vehicle-admin-load'));
-      state.vehicleDatabase = result.database || { sections: [], vehicles: [] };
+      if (!Array.isArray(result.database?.vehicles) || !Array.isArray(result.database?.sections)) throw new Error(t('requestFailed'));
+      state.vehicleDatabase = result.database;
       setNotice('vehicle-notice', '', '');
     } catch (error) {
       state.vehicleDatabase = { sections: [], vehicles: [] };
       setNotice('vehicle-notice', error.message, 'error');
+      if (checkAccess) throw error;
     }
     renderVehicles();
   }
@@ -1660,25 +1679,67 @@
   }
 
   async function login() {
+    if (byId('admin-login').disabled) return;
     const identifier = byId('worker-identifier').value.trim().toUpperCase();
+    const workspace = byId('admin-workspace');
+    const tabs = [...document.querySelectorAll('.admin-tab')];
+    const requested = location.hash.slice(1);
+    workspace.hidden = true;
+    byId('admin-account').hidden = true;
+    byId('admin-auth').hidden = false;
+    tabs.forEach(tab => { tab.hidden = true; });
+    document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = true; });
     window.TrpNewsEditor?.reset();
+    state.applications = [];
+    byId('application-list').replaceChildren();
+    state.vehicleSectionFilter = '';
+    state.selectedVehicleIds.clear();
+    state.shiftReservation = null;
     if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)) {
       return setNotice('admin-notice', t('invalidId'), 'error');
     }
     state.identifier = identifier;
-    localStorage.setItem(STORAGE_KEY, identifier);
-    setNotice('admin-notice', t('loading'), '');
+    setNotice('admin-notice', t('checking'), '');
     byId('admin-login').disabled = true;
-    const tasks = await Promise.allSettled([refreshApplications(), loadShifts(), loadStatusProfile(), loadVehicles(),
-      window.TrpNewsEditor.authorize(identifier)]);
-    byId('admin-login').disabled = false;
-    if (tasks.every(result => result.status === 'rejected')) {
-      return setNotice('admin-notice', tasks[0].reason?.message || t('requestFailed'), 'error');
+    byId('worker-identifier').readOnly = true;
+    const checks = {
+      applications: refreshApplications,
+      news: () => window.TrpNewsEditor.authorize(identifier),
+      shifts: () => loadShifts(0, true),
+      'server-status': () => loadStatusProfile(true),
+      announcements: () => window.TrpAdminAnnouncements.authorize(identifier, state.language),
+      vehicles: () => loadVehicles(true)
+    };
+    const failures = new Map();
+    try {
+      await Promise.all(tabs.map(async tab => {
+        const section = tab.dataset.tab;
+        try {
+          await checks[section]();
+          tab.hidden = false;
+        } catch (error) {
+          tab.hidden = true;
+          failures.set(section, error);
+        }
+      }));
+    } finally {
+      byId('admin-login').disabled = false;
+      byId('worker-identifier').readOnly = false;
     }
-    byId('admin-workspace').hidden = false;
-    if (location.hash === '#news' || tasks.slice(0, 4).every(result => result.status === 'rejected')) {
-      document.querySelector('.admin-tab[data-tab="news"]:not([hidden])')?.click();
+    const permitted = tabs.filter(tab => !tab.hidden);
+    const denied = new Set(['INVALID_WORKER_IDENTIFIER','NO_ACCESS','REVIEW_DENIED','NOT_MEMBER','NOT_VERIFIED']);
+    const failedNews = failures.has('news') && !denied.has(failures.get('news')?.code);
+    if (!permitted.length) {
+      state.identifier = '';
+      const errors = [...failures.values()];
+      const invalid = errors.find(error => error?.code === 'INVALID_WORKER_IDENTIFIER');
+      const failed = errors.some(error => !denied.has(error?.code) && error?.code !== 'INVALID_REQUEST');
+      return setNotice('admin-notice', invalid?.message || t(failedNews ? 'failedNews' : failed ? 'failedSection' : 'denied'), 'error');
     }
+    localStorage.setItem(STORAGE_KEY, identifier);
+    workspace.hidden = false;
+    const initial = permitted.find(tab => tab.dataset.tab === requested) || permitted[0];
+    initial.click();
     byId('admin-account').hidden = false;
     byId('admin-account-name').textContent = maskIdentifier(identifier);
     const collapse = document.documentElement.dataset.trpInterface !== 'classic';
@@ -1686,10 +1747,9 @@
     byId('admin-account').setAttribute('aria-expanded', String(!collapse));
     byId('worker-identifier').type = 'password';
     byId('identifier-visibility').title = t('show');
-    setNotice('admin-notice', collapse ? '' : t('ready'), 'success');
-    window.dispatchEvent(new CustomEvent('trp-admin-authenticated', {
-      detail: { identifier, language: state.language }
-    }));
+    if (failedNews) setNotice('admin-notice', t('failedNews'), 'error');
+    else if (requested === 'news' && failures.has('news')) setNotice('admin-notice', failures.get('news').message, 'error');
+    else setNotice('admin-notice', collapse ? '' : t('ready'), 'success');
   }
 
   function bind() {
@@ -1712,6 +1772,7 @@
       byId('identifier-visibility').title = input.type === 'password' ? t('show') : t('hide');
     });
     document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
+      if (tab.hidden || byId('admin-workspace').hidden) return;
       document.querySelectorAll('.admin-tab').forEach(item => {
         item.classList.toggle('is-active', item === tab);
         item.setAttribute('aria-selected', String(item === tab));
@@ -1788,9 +1849,10 @@
     });
     bindShellControls();
     applyCopy();
-    const initialTab = location.hash.slice(1);
-    document.querySelector(`.admin-tab[data-tab="${CSS.escape(initialTab)}"]:not([hidden])`)?.click();
     syncSiteShell();
+    if (window.self === window.top && /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(saved)) {
+      byId('admin-login').click();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });

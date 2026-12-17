@@ -8,6 +8,40 @@
     return node;
   };
   const t = (ru, en) => document.documentElement.lang === 'en' ? en : ru;
+  // The original Apps Script deployment already forwards announcement requests
+  // unchanged. The bot separates news from notices before checking editor roles.
+  async function newsRequest(action, data, signal) {
+    const api = window.TRP_APPLICATIONS_API_URL;
+    const storageKey = 'trp-news-proxy:' + api;
+    let proxy;
+    try { proxy = sessionStorage.getItem(storageKey); } catch { /* Optional. */ }
+    if (action === 'public' && proxy !== 'shared') {
+      const url = new URL(api);
+      url.searchParams.set('action', 'site-news');
+      for (const [k,v] of Object.entries(data)) url.searchParams.set(k,v);
+      const response = await fetch(url, { signal, cache: 'no-store' });
+      const result = await response.json();
+      if (result.code !== 'UNKNOWN_ACTION') {
+        if (result.ok) {
+          try { sessionStorage.setItem(storageKey, 'native'); } catch { /* Optional. */ }
+        }
+        return result;
+      }
+      proxy = 'shared';
+      try { sessionStorage.setItem(storageKey, proxy); } catch { /* Optional. */ }
+    }
+    const kind = action === 'delete' ? 'delete' : ['save','retry'].includes(action) ? 'save' : 'list';
+    const system = proxy === 'native' ? 'admin-news' : 'admin-announcements-' + kind;
+    const response = await fetch(api, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...data, action, resource: 'site-news', system }), signal
+    });
+    const result = await response.json();
+    if (Array.isArray(result?.announcements)) {
+      return { ok:false, code:'NEWS_UNAVAILABLE', error:t('Обновите модуль новостей на хостинге бота.', 'Update the news module on the bot host.') };
+    }
+    return result;
+  }
   const fonts = {
     arial: 'Arial', georgia: 'Georgia', times: 'Times New Roman', verdana: 'Verdana',
     trebuchet: 'Trebuchet MS', tahoma: 'Tahoma', impact: 'Impact', courier: 'Courier New',
@@ -194,5 +228,5 @@
     root.append(body(item.ops));
     return root;
   }
-  window.NewsUI = { el, t, key, categories, category, date, url, fonts, loadFont, safeLink, card, article, share };
+  window.NewsUI = { el, t, key, categories, category, date, url, fonts, loadFont, safeLink, card, article, share, newsRequest };
 })();
