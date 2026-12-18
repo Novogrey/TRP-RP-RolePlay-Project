@@ -84,7 +84,6 @@
 
   const MENU_ID = 'trp-install-menu';
   const SITE_ROOT = new URL('../', document.currentScript?.src || location.href);
-  const WORKER_IDENTIFIER_KEY = 'trp-rp-worker-identifier';
   const assetLoads = new Map();
 
   function currentLanguage() {
@@ -131,41 +130,11 @@
     return new URL(path, SITE_ROOT).href;
   }
 
-  function bindWorkerIdentifierStorage(root = document) {
-    const selector = 'input#worker-identifier, input[name="workerIdentifier"]';
-    const inputs = [
-      ...(root.matches?.(selector) ? [root] : []),
-      ...(root.querySelectorAll?.(selector) || [])
-    ];
-    for (const input of inputs) {
-      let saved = '';
-      try { saved = localStorage.getItem(WORKER_IDENTIFIER_KEY) || ''; } catch (error) { saved = ''; }
-      const normalizedSaved = String(saved).trim().toUpperCase();
-      if (!input.value && /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalizedSaved)) {
-        input.value = normalizedSaved;
-      }
-      if (input.dataset.workerIdentifierStorage === 'true') continue;
-      input.dataset.workerIdentifierStorage = 'true';
-      const persist = () => {
-        const value = String(input.value || '').trim().toUpperCase();
-        if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(value)) return;
-        try { localStorage.setItem(WORKER_IDENTIFIER_KEY, value); } catch (error) { /* Storage is optional. */ }
-        document.querySelectorAll('input#worker-identifier, input[name="workerIdentifier"]').forEach((other) => {
-          if (other !== input) other.value = value;
-        });
-      };
-      input.addEventListener('input', persist);
-      input.addEventListener('change', persist);
-      input.addEventListener('blur', persist);
-    }
-  }
-
-  function restoreWorkerIdentifier(value) {
-    const normalized = String(value || '').trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalized)) return;
-    document.querySelectorAll('input#worker-identifier, input[name="workerIdentifier"]').forEach((input) => {
-      if (input.value !== normalized) input.value = normalized;
-    });
+  // Each form keeps its own eligibility check. The account supplies the signed-in identity.
+  function bindAccount(button, check) {
+    const connect = () => window.TrpAccount.bind(button, check);
+    if (window.TrpAccount) connect();
+    else document.addEventListener('trp-account-ready', connect, { once: true });
   }
 
   function installAdministrationLink() {
@@ -173,6 +142,7 @@
       link.href = siteUrl('admin/');
       link.removeAttribute('target');
       link.dataset.trpAdminLink = 'true';
+      (link.closest('li') || link).hidden = !document.documentElement.hasAttribute('data-trp-admin');
       link.classList.toggle('active', /\/admin\/(?:index\.html)?$/i.test(location.pathname));
     }
   }
@@ -237,8 +207,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=20260811a') });
-    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=20260811a') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=account1') });
   }
 
   async function loadFirstClassExamPage() {
@@ -251,8 +221,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=20260811a') });
-    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=20260811a') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=account1') });
   }
 
   async function loadShiftCalendarPage() {
@@ -261,7 +231,7 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/shift-calendar.js?v=20260808c') });
+    await loadAsset('script', { src: siteUrl('scripts/shift-calendar.js?v=account2') });
   }
 
   async function loadServerStatusIndicator() {
@@ -282,7 +252,6 @@
 
   function boot() {
     createMenu();
-    bindWorkerIdentifierStorage();
     installAdministrationLink();
     injectCurrentWebsiteUpdate();
     loadPersonnelApplicationPage().catch(error => console.error('Personnel application page failed:', error));
@@ -299,30 +268,17 @@
     boot();
   }
 
-  window.addEventListener('storage', (event) => {
-    syncLabels();
-    if (event.key === WORKER_IDENTIFIER_KEY) restoreWorkerIdentifier(event.newValue);
-  });
+  window.addEventListener('storage', syncLabels);
   window.addEventListener('trp-site-settings-change', syncLabels);
   document.addEventListener('click', (event) => {
     if (!event.target.closest('#lang-btn')) return;
     window.setTimeout(syncLabels, 0);
     window.setTimeout(syncLabels, 500);
-    [0, 100, 500, 1000].forEach((delay) => {
-      window.setTimeout(() => bindWorkerIdentifierStorage(), delay);
-    });
   });
-  window.addEventListener('pageshow', () => bindWorkerIdentifierStorage());
-  window.TrpInstallNavigation = { sync: syncLabels, boot, bindWorkerIdentifierStorage };
-  if (document.body) {
-    new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node.nodeType === Node.ELEMENT_NODE) bindWorkerIdentifierStorage(node);
-        }
-      }
-    }).observe(document.body, { childList: true, subtree: true });
-  }
+  window.TrpInstallNavigation = { sync: syncLabels, boot, bindAccount };
+  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=2') });
+  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=2') })
+    .catch(() => console.error('Site account unavailable'));
 }());;
 (function () {
   'use strict';

@@ -202,9 +202,9 @@ Object.assign(translations.ru, {
   "Экзамен и обучение": "Экзамен и обучение",
   "Учебный центр TRP RP": "Учебный центр TRP RP",
   "Проверка до 3 дней": "Проверка до 3 дней",
-  "Решение только в Discord": "Решение только в Discord",
+  "Решение в профиле и Discord": "Решение в профиле и Discord",
   "Учебный центр": "Учебный центр",
-  "Discord и Roblox": "Идентификатор и Roblox",
+  "Discord и Roblox": "Профиль и Roblox",
   "Экзамен или обучение": "Экзамен или обучение",
   "Рассмотрение": "Рассмотрение",
   "Решение Учебного центра": "Решение Учебного центра",
@@ -229,9 +229,9 @@ Object.assign(translations.en, {
   "Экзамен и обучение": "Exam and Training",
   "Учебный центр TRP RP": "TRP RP Training Center",
   "Проверка до 3 дней": "Review within 3 days",
-  "Решение только в Discord": "Decision only in Discord",
+  "Решение в профиле и Discord": "Decision in your profile and Discord",
   "Учебный центр": "Training Center",
-  "Discord и Roblox": "Identifier and Roblox",
+  "Discord и Roblox": "Profile and Roblox",
   "Экзамен или обучение": "Exam or training",
   "Рассмотрение": "Review",
   "Решение Учебного центра": "Training Center decision",
@@ -709,7 +709,7 @@ const applicationPageCopy = {
   ru: {
     apiMissing: "Форма ещё не подключена к API заявлений.",
     invalidIdentifier: "Укажите корректный идентификатор работника.",
-    loading: "Проверяем идентификатор, верификацию и участие в Roblox-группе...",
+    loading: "Проверяем аккаунт, верификацию и участие в Roblox-группе...",
     profileReady: "Данные подтверждены. Заполните параметры заявления.",
     loadFailed: "Не удалось проверить данные. Повторите попытку позднее.",
     discord: "Аккаунт Discord",
@@ -731,7 +731,7 @@ const applicationPageCopy = {
   en: {
     apiMissing: "The form is not connected to the application API.",
     invalidIdentifier: "Enter a valid employee identifier.",
-    loading: "Checking the identifier, verification and Roblox group membership...",
+    loading: "Checking the account, verification and Roblox group membership...",
     profileReady: "Account details confirmed. Complete the application.",
     loadFailed: "Account details could not be checked. Try again later.",
     discord: "Discord account",
@@ -1093,8 +1093,8 @@ function initTrainingApplicationForm() {
   }
 
   async function lookupProfile() {
-    const workerIdentifier = byId("worker-identifier").value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(workerIdentifier)) {
+    const workerIdentifier = window.TrpAccount.credential();
+    if (!workerIdentifier) {
       showStatus(copy("invalidIdentifier"), "error");
       return;
     }
@@ -1111,10 +1111,7 @@ function initTrainingApplicationForm() {
           endpoint({ action: "config", language: lang(), _: Date.now() }),
           { cache: "no-store" }
         ).then(readResponse),
-        fetch(
-          endpoint({ action: "profile", workerIdentifier, language: lang(), _: Date.now() }),
-          { cache: "no-store" }
-        ).then(readResponse)
+        window.TrpAccount.fetchProfile('profile', lang()).then(readResponse)
       ]);
       state.config = configResult.config;
       state.profile = profileResult.profile;
@@ -1126,6 +1123,7 @@ function initTrainingApplicationForm() {
       byId("submit-application").disabled = true;
       showStatus(copy("profileReady"), "success");
       updateProgress("details");
+      return true;
     } catch (error) {
       state.profile = null;
       byId("profile-summary").hidden = true;
@@ -1145,7 +1143,7 @@ function initTrainingApplicationForm() {
       return;
     }
     const payload = {
-      workerIdentifier: byId("worker-identifier").value.trim().toUpperCase(),
+      workerIdentifier: window.TrpAccount.credential(),
       language: lang(),
       applicationType: state.applicationType
     };
@@ -1186,34 +1184,7 @@ function initTrainingApplicationForm() {
     }
   }
 
-  byId("lookup-profile").addEventListener("click", lookupProfile);
-  const identifierInput = byId("worker-identifier");
-  window.TrpInstallNavigation?.bindWorkerIdentifierStorage(identifierInput);
-  const identifierToggle = byId("toggle-worker-identifier");
-  const updateIdentifierVisibility = (visible) => {
-    identifierInput.type = visible ? "text" : "password";
-    identifierToggle.setAttribute("aria-pressed", String(visible));
-    const label = lang() === "en"
-      ? (visible ? "Hide identifier" : "Show identifier")
-      : (visible ? "Скрыть идентификатор" : "Показать идентификатор");
-    identifierToggle.setAttribute("aria-label", label);
-    identifierToggle.title = label;
-  };
-  identifierToggle.addEventListener("click", () => {
-    updateIdentifierVisibility(identifierInput.type === "password");
-    identifierInput.focus();
-  });
-  updateIdentifierVisibility(false);
-  byId("worker-identifier").addEventListener("input", (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/\s+/g, "");
-    state.profile = null;
-    state.applicationType = null;
-    byId("profile-summary").hidden = true;
-    byId("application-details").hidden = true;
-    byId("submit-application").disabled = true;
-    clearStatus();
-    updateProgress("account");
-  });
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

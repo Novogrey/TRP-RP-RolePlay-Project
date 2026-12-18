@@ -1,0 +1,638 @@
+(function () {
+  'use strict';
+  if (window.TrpAccount) return;
+  const root = new URL('../', document.currentScript.src);
+  const api = window.TRP_APPLICATIONS_API_URL || window.TRP_TRAINING_APPLICATIONS_API_URL ||
+    'https://script.google.com/macros/s/AKfycbxvVIH5tTUNYTlDWHVNv26FQggpRNm-ac4GBmwhrqn_8KcqD2_AGOUt3W6c4v2zPbk9/exec';
+  const sessionKey = 'trp-employee-session-v1';
+  const previewKey = 'trp-employee-avatar-v1';
+  const legacyKey = 'trp-rp-worker-identifier';
+  const secretFormat = /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  const tokenFormat = /^TRPS-[A-F0-9]{64}$/;
+  const bindings = new Map();
+  const storage = {
+    read(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } },
+    write(key, value) {
+      try {
+        if (value) localStorage.setItem(key, value);
+        else localStorage.removeItem(key);
+        return true;
+      } catch { return false; }
+    }
+  };
+  const language = () => storage.read('language') === 'en' ? 'en' : 'ru';
+  const t = (ru, en) => language() === 'en' ? en : ru;
+  const buttonTitle = () => t('Войти по идентификатору', 'Sign in with employee ID');
+  const loading = () => t('Проверяем профиль…', 'Checking profile…');
+  const retry = () => t('Повторить', 'Try again');
+  const unavailable = () => t('Не удалось связаться с сервером. Попробуйте ещё раз.', 'Could not reach the server. Please try again.');
+  const expired = () => t('Сессия истекла или идентификатор изменился. Войдите снова.', 'Session expired or employee ID changed. Please sign in again.');
+  const deniedCodes = ['INVALID_WORKER_IDENTIFIER', 'NOT_MEMBER', 'NOT_VERIFIED'];
+  let token = storage.read(sessionKey);
+  let legacy = storage.read(legacyKey).trim().toUpperCase();
+  if (!tokenFormat.test(token)) token = '';
+  if (!secretFormat.test(legacy)) legacy = '';
+  let profile = null;
+  let busy = false;
+  let message = '';
+  let tab = 'profile';
+  let filter = 'all';
+  let applications = null;
+  let historyBusy = false;
+  let historyError = false;
+  let shiftsBusy = false;
+  let shiftsError = false;
+  let shiftsUpdated = 0;
+  let shiftsRevision = 0;
+  let persistent = true;
+  let sessionVersion = 0;
+  let returnToForm = false;
+  let preview = null;
+  if (token) {
+    try { preview = JSON.parse(sessionStorage.getItem(previewKey)); } catch { /* Optional. */ }
+  }
+  function rememberAvatar(value) {
+    preview = value ? { name: value.name, avatar: value.avatar } : null;
+    try {
+      if (preview) sessionStorage.setItem(previewKey, JSON.stringify(preview));
+      else sessionStorage.removeItem(previewKey);
+    } catch { /* The full profile is always loaded from the server. */ }
+  }
+
+  function post(payload) {
+    return fetch(api, {
+      method: 'POST', cache: 'no-store', credentials: 'omit',
+      body: new URLSearchParams({ payload: JSON.stringify(payload) }),
+      signal: AbortSignal.timeout(35000)
+    });
+  }
+  async function request(action, fields) {
+    const response = await post({ system: 'site-account', language: language(), action, ...fields });
+    const data = await response.json();
+    if (!data.ok) throw Object.assign(new Error('Account request failed'), { code: data.code });
+    return data;
+  }
+  function clearSession() {
+    sessionVersion++;
+    profile = applications = null;
+    rememberAvatar(null);
+    tab = 'profile';
+    token = legacy = '';
+    storage.write(sessionKey, '');
+    storage.write(legacyKey, '');
+    document.documentElement.removeAttribute('data-trp-admin');
+  }
+  async function logout() {
+    const old = token;
+    clearSession();
+    busy = true;
+    update();
+    try {
+      if (old) await request('logout', { token: old });
+    } catch {
+      try { sessionStorage.setItem('trp-signout-warning', '1'); } catch { /* Optional. */ }
+    } finally {
+      // Clear any in-memory personal data in the independent forms and admin tools.
+      location.reload();
+    }
+  }
+  function invalidate() {
+    clearSession();
+    try { sessionStorage.setItem('trp-session-expired', '1'); } catch { /* Optional. */ }
+    location.reload();
+  }
+  async function authenticate(code = legacy) {
+    if (busy || profile) return;
+    busy = true;
+    message = '';
+    update();
+    const login = !token;
+    try {
+      const result = login ? await request('login', { workerIdentifier: code }) : await request('profile', { token });
+      if (!result.profile || !Array.isArray(result.profile.sections) || (login && !tokenFormat.test(result.token))) {
+        throw new Error('Invalid profile');
+      }
+      if (login) token = result.token;
+      profile = result.profile;
+      setShifts(profile.shifts);
+      rememberAvatar(profile);
+      persistent = storage.write(sessionKey, token);
+      legacy = '';
+      storage.write(legacyKey, '');
+      document.documentElement.toggleAttribute('data-trp-admin', profile.sections.length > 0);
+      for (const link of document.querySelectorAll('a[data-trp-admin-link]')) {
+        (link.closest('li') || link).hidden = !profile.sections.length;
+      }
+      if (returnToForm && dialog.open) dialog.close();
+    } catch (error) {
+      if (deniedCodes.includes(error.code)) {
+        clearSession();
+        message = error.code === 'NOT_MEMBER' ? t('Аккаунт не найден на сервере проекта.', 'Account not found on the project server.')
+          : login ? t('Проверьте идентификатор работника. Код недействителен.', 'Check your employee ID. This code is invalid.') : expired();
+      } else message = unavailable();
+    } finally {
+      busy = false;
+      update();
+    }
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function action(text, handler, cls = '') {
+    const button = el('button', cls, text);
+    button.type = 'button';
+    button.addEventListener('click', handler);
+    return button;
+  }
+  function link(label, path, cls = '') {
+    const a = el('a', cls, label);
+    a.href = new URL(path, root).href;
+    return a;
+  }
+  function date(value, time = false) {
+    const d = new Date(value);
+    if (!value || !Number.isFinite(d.getTime())) return '—';
+    return d.toLocaleString(t('ru-RU', 'en-GB'), { dateStyle: 'medium', ...(time ? { timeStyle: 'short' } : {}) });
+  }
+  function avatar(identity = profile) {
+    const node = el('span', 'ac-avatar');
+    if (!identity) {
+      node.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.7"/><path d="M4.6 20c.7-4.1 3.2-6 7.4-6s6.7 1.9 7.4 6"/></svg>';
+    } else {
+      node.textContent = Array.from(identity.name || '?')[0].toUpperCase();
+      if (/^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\//.test(identity.avatar)) {
+        const img = el('img');
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => img.remove();
+        img.src = identity.avatar;
+        node.append(img);
+      }
+    }
+    return node;
+  }
+  const launcher = action('', () => open());
+  launcher.id = 'trp-account-toggle';
+  launcher.setAttribute('aria-haspopup', 'dialog');
+  launcher.setAttribute('aria-controls', 'trp-account');
+  const dialog = el('dialog');
+  dialog.id = 'trp-account';
+  dialog.setAttribute('aria-labelledby', 'ac-title');
+  const main = el('div', 'ac-main');
+  const header = el('header', 'ac-header');
+  const title = el('h2');
+  title.id = 'ac-title';
+  const close = action('×', () => dialog.close(), 'ac-close');
+  header.append(title, close);
+  dialog.append(header, main);
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+  });
+  function mount() {
+    if (!dialog.isConnected) document.body.append(dialog);
+    const parent = document.querySelector('.navbar-container .trp-nav-tools, .memory-topbar__actions') ||
+      document.querySelector('.navbar-container');
+    if (parent && launcher.parentNode !== parent) {
+      parent.insertBefore(launcher, parent.querySelector(':scope > .menu-toggle'));
+    }
+  }
+  function open(fromForm = false, shiftCode = '') {
+    mount();
+    returnToForm = fromForm;
+    tab = profile && shiftCode ? 'shifts' : 'profile';
+    render();
+    if (!dialog.open) dialog.showModal();
+    main.scrollTop = 0;
+    if (shiftCode) {
+      const card = [...main.querySelectorAll('[data-shift-code]')].find(item => item.dataset.shiftCode === shiftCode);
+      card?.scrollIntoView({ block: 'nearest' });
+    }
+    if (profile && Date.now() - shiftsUpdated > 60000) loadShifts();
+    main.querySelector('input')?.focus();
+  }
+  function loginPanel() {
+    if (busy) {
+      main.append(el('p', 'ac-muted', loading()));
+      return;
+    }
+    if (message) {
+      const warning = el('p', 'ac-warning', message);
+      warning.setAttribute('role', 'alert');
+      main.append(warning);
+    }
+    if (token || legacy) {
+      main.append(action(retry(), () => authenticate(), 'ac-primary'),
+        action(t('Выйти на этом устройстве', 'Sign out on this device'), logout, 'ac-text'));
+      return;
+    }
+    const form = el('form', 'ac-form');
+    const label = el('label', '', t('Идентификатор работника', 'Employee ID'));
+    const input = el('input');
+    input.type = 'password';
+    input.id = 'ac-worker-code';
+    input.required = true;
+    input.autocomplete = 'off';
+    input.placeholder = 'TRP-RP-XXXX-XXXX-XXXX';
+    input.spellcheck = false;
+    label.htmlFor = input.id;
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    const submit = el('button', 'ac-primary', t('Войти', 'Sign in'));
+    submit.type = 'submit';
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const code = input.value.toUpperCase().replace(/\s+/g, '');
+      if (!secretFormat.test(code)) {
+        input.setCustomValidity(t('Введите код в формате TRP-RP-XXXX-XXXX-XXXX.', 'Use the format TRP-RP-XXXX-XXXX-XXXX.'));
+        input.reportValidity();
+        return;
+      }
+      input.value = '';
+      authenticate(code);
+    });
+    form.append(label, input, el('p', 'ac-muted', t('Вход сохранится на этом устройстве на 30 дней. На общем компьютере выйдите из профиля после работы.', 'You will stay signed in on this device for 30 days. Sign out after using a shared computer.')), submit);
+    main.append(form, link(t('Получить идентификатор', 'Get an employee ID'), 'other/employee_number/', 'ac-text'));
+  }
+  function info(label, value) {
+    const row = el('div', 'ac-row');
+    const dd = el('dd');
+    if (value instanceof Node) dd.append(value);
+    else dd.textContent = value ?? '—';
+    row.append(el('dt', '', label), dd);
+    return row;
+  }
+  function details() {
+    const p = profile;
+    const next = currentShifts()[0];
+    if (next) main.append(nextShiftButton(next));
+    if (!persistent) main.append(el('p', 'ac-warning', t('Браузер заблокировал сохранение входа.', 'Your browser blocked session storage.')));
+    if (p.sections.length) main.append(link(t('Администрация', 'Administration') + '  ↗', 'admin/', 'ac-admin'));
+    const rows = el('dl', 'ac-list');
+    const roblox = link(p.roblox || p.robloxId, 'https://www.roblox.com/users/' + encodeURIComponent(p.robloxId) + '/profile');
+    roblox.target = '_blank';
+    roblox.rel = 'noopener noreferrer';
+    rows.append(info('Roblox', roblox), info('Roblox ID', p.robloxId), info('Discord', '@' + p.discord),
+      info('Discord ID', p.id), info(t('На сервере с', 'Joined'), date(p.joined)),
+      info(t('Верификация', 'Verified'), date(p.verifiedAt)));
+    main.append(rows);
+    if (p.balance) {
+      const balance = el('div', 'ac-balance');
+      for (const [label, value] of [[t('Поинты','Points'), p.balance.points], [t('В резерве','Reserved'), p.balance.reserved], [t('Штрафы','Fines'), p.balance.fine]]) {
+        const item = el('div');
+        item.append(el('span', 'ac-muted', label), el('strong','', Number(value).toLocaleString(t('ru-RU','en-GB'))));
+        balance.append(item);
+      }
+      main.append(balance);
+    }
+    if (p.roles.length) {
+      const group = el('div','ac-roles');
+      main.append(el('h3','', t('Роли на сервере','Server roles') + ' · ' + p.roles.length), group);
+      for (const role of p.roles) group.append(el('span', '', role));
+    }
+    main.append(action(t('Выйти из аккаунта', 'Sign out'), logout, 'ac-text ac-signout'));
+  }
+
+  async function loadHistory() {
+    if (historyBusy || !profile) return;
+    const version = sessionVersion;
+    historyBusy = true;
+    historyError = false;
+    render();
+    try {
+      const result = await request('history', { token });
+      if (version !== sessionVersion) return;
+      if (!Array.isArray(result.applications)) throw new Error('Invalid application history');
+      applications = result.applications;
+    } catch (error) {
+      if (version !== sessionVersion) return;
+      if (deniedCodes.includes(error.code)) return invalidate();
+      historyError = true;
+    } finally {
+      historyBusy = false;
+      if (dialog.open && tab === 'history' && version === sessionVersion) render();
+    }
+  }
+  function historyPanel() {
+    const types = {
+      all: t('Все','All'), active: t('На проверке','In review'),
+      accepted: t('Приняты','Approved'), rejected: t('Отклонены','Declined')
+    };
+    const state = r => ['accepted','rejected'].includes(r.status) ? r.status : 'active';
+    const tools = el('div', 'ac-tools');
+    const select = el('select');
+    select.setAttribute('aria-label', t('Статус заявки', 'Application status'));
+    for (const [key,label] of Object.entries(types)) {
+      const count = applications?.filter(r => key === 'all' || state(r) === key).length;
+      select.add(new Option(label + (count == null ? '' : ' · ' + count), key));
+    }
+    select.value = filter;
+    select.onchange = () => { filter = select.value; render(); };
+    const refresh = action(t('Обновить','Refresh'), loadHistory, 'ac-refresh');
+    refresh.disabled = select.disabled = historyBusy;
+    tools.append(select, refresh);
+    main.append(tools, el('p','ac-muted', t('Решения доступны 30 дней с даты проверки.','Decisions are available for 30 days after review.')));
+    if (historyBusy) return main.append(el('p','ac-muted', t('Загружаем заявки…','Loading applications…')));
+    if (historyError) return main.append(el('p','ac-warning',unavailable()));
+    const items = (applications || []).filter(r => filter === 'all' || state(r) === filter);
+    if (!items.length) main.append(el('p','ac-empty', t('Заявок пока нет','No applications yet')));
+    for (const r of items) {
+      const card = el('article','ac-application');
+      const status = state(r);
+      const label = status === 'accepted' ? t('Принята','Approved') : status === 'rejected' ? t('Отклонена','Declined') :
+        r.status === 'stage1_review' ? t('Проверка · этап 1','Review · stage 1') :
+        r.status === 'stage2_review' ? t('Проверка · этап 2','Review · stage 2') : types.active;
+      const meta = el('div','ac-meta');
+      meta.append(el('span','ac-status ac-' + status, label),el('span','ac-muted',r.code));
+      card.append(meta,el('h3','',r.title),el('p','ac-muted', [date(r.submittedAt,true), r.source === 'website' ? t('Сайт','Website') : 'Discord'].join(' · ')));
+      if (r.reviewedAt) card.append(el('p','ac-muted', t('Решение','Reviewed') + ' · ' + date(r.reviewedAt,true)));
+      if (r.score != null) card.append(el('p','', t('Баллы','Score') + ' · ' + r.score));
+      if (r.note) card.append(el('p','ac-note',r.note));
+      main.append(card);
+    }
+  }
+
+  function currentShifts() {
+    return (profile?.shifts || []).filter(shift => Date.parse(shift.endAt) > Date.now());
+  }
+  function setShifts(items) {
+    shiftsRevision++;
+    shiftsUpdated = Date.now();
+    shiftsError = !Array.isArray(items);
+    profile.shifts = shiftsError ? null : items.slice().sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+    document.dispatchEvent(new Event('trp-my-shifts-change'));
+  }
+  async function loadShifts() {
+    if (shiftsBusy || !profile) return;
+    const version = sessionVersion;
+    const revision = shiftsRevision;
+    shiftsBusy = true;
+    if (dialog.open && tab === 'shifts') render();
+    try {
+      const result = await request('shifts', { token });
+      if (version === sessionVersion && revision === shiftsRevision) setShifts(result.shifts);
+    } catch (error) {
+      if (version !== sessionVersion || revision !== shiftsRevision) return;
+      if (deniedCodes.includes(error.code)) return invalidate();
+      shiftsError = true;
+    } finally {
+      shiftsBusy = false;
+      if (version === sessionVersion && dialog.open && tab !== 'history') render();
+    }
+  }
+  const formatLocal = (value, options) => new Date(value).toLocaleString(t('ru-RU','en-GB'), options);
+  const localClock = value => formatLocal(value, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const shiftDay = value => formatLocal(value, { weekday: 'short', day: 'numeric', month: 'long' });
+  const shiftTime = (shift, value) => new Date(value).toDateString() === new Date(shift.startAt).toDateString()
+    ? localClock(value) : formatLocal(value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const shiftRange = shift => localClock(shift.startAt) + ' – ' + shiftTime(shift, shift.endAt);
+  function shiftStage(shift, upcoming) {
+    const now = Date.now();
+    if (shift.status === 'ongoing' || Date.parse(shift.startAt) <= now) return t('Смена идёт','In progress');
+    if (shift.gatheringAt && Date.parse(shift.gatheringAt) <= now) return t('Идёт сбор','Gathering now');
+    return upcoming;
+  }
+  function nextShiftButton(shift) {
+    const button = action('', () => open(false, shift.code), 'ac-next');
+    const badge = el('span','ac-day');
+    badge.append(el('strong','',new Date(shift.startAt).getDate()),el('span','',formatLocal(shift.startAt,{month:'short'})));
+    const copy = el('span','ac-next-copy');
+    copy.append(el('strong','', shiftStage(shift,t('Ближайшая смена','Next shift')) + ' · ' + shift.code),
+      el('span','', shiftRange(shift) + (shift.removalPending ? t(' · Запрошено снятие',' · Removal requested')
+        : shift.gatheringAt && Date.parse(shift.startAt) > Date.now() ? t(' · Сбор ',' · Gather ') + shiftTime(shift,shift.gatheringAt) : '')));
+    const arrow = el('span','ac-chevron','›');
+    arrow.setAttribute('aria-hidden','true');
+    button.append(badge, copy, arrow);
+    return button;
+  }
+  function shiftDetails(shift) {
+    const role = [shift.position?.[language()], shift.station?.[language()]].filter(Boolean).join(' · ');
+    const vehicle = [shift.vehicleModel, shift.vehicleNumber ? '№' + shift.vehicleNumber : ''].filter(Boolean).join(' ');
+    const times = [];
+    if (shift.gatheringAt) times.push([t('Сбор','Gathering'), shiftTime(shift,shift.gatheringAt)]);
+    if (shift.breakStartAt && shift.breakEndAt) times.push([t('Перерыв','Break'),
+      shiftTime(shift,shift.breakStartAt) + '–' + shiftTime(shift,shift.breakEndAt)]);
+    if (shift.departureAt) times.push([t('В парк','To depot'),shiftTime(shift,shift.departureAt)]);
+    return { role, vehicle, times };
+  }
+
+  // iCalendar content lines may contain at most 75 octets, including a continuation space.
+  function calendarLine(value) {
+    const encoder = new TextEncoder();
+    let line = '', length = 0;
+    for (const char of value) {
+      const bytes = encoder.encode(char).length;
+      if (length + bytes > 75) { line += '\r\n '; length = 1; }
+      line += char;
+      length += bytes;
+    }
+    return line;
+  }
+  function calendarFile(shift) {
+    const utc = value => new Date(value).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+    const escape = value => value.replace(/([\\;,])/g, '\\$1').replace(/\r\n?|\n/g, '\\n');
+    const { role, vehicle, times } = shiftDetails(shift);
+    const title = 'TRP RP · ' + t('Смена ','Shift ') + shift.code;
+    const description = [shiftDay(shift.startAt) + ' · ' + shiftRange(shift), role, vehicle,
+      ...times.map(pair => pair.join(' · ')), shift.organizerName && t('Организатор · ','Organizer · ') + shift.organizerName,
+      shift.publicationUrl].filter(Boolean).join('\n');
+    return [
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TRP RP//My shifts//EN','BEGIN:VEVENT',
+      'UID:' + escape(shift.code) + '@trp-rp', 'DTSTAMP:' + utc(Date.now()),
+      'DTSTART:' + utc(shift.gatheringAt || shift.startAt), 'DTEND:' + utc(shift.endAt),
+      'SUMMARY:' + escape(title), 'DESCRIPTION:' + escape(description),
+      'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:' + escape(title),
+      'END:VALARM','END:VEVENT','END:VCALENDAR',''
+    ].map(calendarLine).join('\r\n');
+  }
+  function downloadShift(shift) {
+    const url = URL.createObjectURL(new Blob([calendarFile(shift)], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = el('a');
+    anchor.href = url;
+    anchor.download = 'TRP-' + shift.code.replace(/[^a-z0-9_-]/gi,'-') + '.ics';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  function shiftCard(shift) {
+    const { role, vehicle, times } = shiftDetails(shift);
+    const card = el('article','ac-shift');
+    card.dataset.shiftCode = shift.code;
+    const meta = el('div','ac-meta');
+    const label = shift.removalPending ? t('Запрошено снятие','Removal requested')
+      : shiftStage(shift,t('Вы записаны','Registered'));
+    meta.append(el('span','ac-status ' + (shift.removalPending ? 'ac-pending' : 'ac-accepted'),label),
+      el('strong','ac-code',shift.code));
+    card.append(meta,el('h3','',shiftDay(shift.startAt)),el('strong','ac-hours',shiftRange(shift)));
+    if (times.length) {
+      const schedule = el('dl','ac-times');
+      for (const [label, value] of times) schedule.append(info(label,value));
+      card.append(schedule);
+    }
+    if (role) card.append(el('p','ac-duty',role));
+    if (vehicle) card.append(el('p','ac-vehicle',vehicle));
+    if (shift.organizerName) card.append(el('p','ac-muted',t('Организатор · ','Organizer · ') + shift.organizerName));
+    const actions = el('div','ac-actions');
+    if (shift.publicationUrl?.startsWith('https://discord.com/channels/')) {
+      const thread = link('Discord ↗',shift.publicationUrl);
+      thread.target = '_blank';
+      thread.rel = 'noopener noreferrer';
+      actions.append(thread);
+    }
+    if (Date.parse(shift.startAt) > Date.now()) {
+      actions.append(action(t('В календарь','Add to calendar'), () => downloadShift(shift), 'ac-export'));
+    }
+    if (actions.childElementCount) card.append(actions);
+    return card;
+  }
+  function shiftsPanel() {
+    const shifts = currentShifts();
+    const tools = el('div','ac-tools');
+    const refresh = action(shiftsBusy ? t('Загрузка…','Loading…') : t('Обновить','Refresh'),loadShifts,'ac-refresh');
+    refresh.disabled = shiftsBusy;
+    tools.append(el('span','ac-muted',t('Местное время','Local time') + ' · ' + Intl.DateTimeFormat().resolvedOptions().timeZone),refresh);
+    main.append(tools);
+    if (shiftsError && !shiftsBusy) main.append(el('p','ac-warning',shifts.length
+      ? t('Не удалось обновить список. Показаны последние полученные данные.','Could not refresh. Showing the last available schedule.')
+      : t('Не удалось загрузить смены. Попробуйте ещё раз.','Could not load your shifts. Please try again.')));
+    if (!shifts.length && !shiftsError && !shiftsBusy) main.append(el('p','ac-empty',
+      t('У вас нет записей на текущие и предстоящие смены.','You have no current or upcoming shift registrations.')));
+    for (const shift of shifts) main.append(shiftCard(shift));
+    if (main.querySelector('.ac-export')) main.append(el('p','ac-muted',
+      t('Файл .ics содержит напоминание за 15 минут до сбора. При изменении расписания скачайте его заново.',
+        'The .ics file includes a reminder 15 minutes before gathering. Download it again if the schedule changes.')));
+    const calendar = link(t('Все смены и РП-сессии','All shifts and RP sessions'),'events/#calendar','ac-admin');
+    calendar.addEventListener('click', () => dialog.close());
+    main.append(calendar);
+  }
+
+  function render() {
+    main.replaceChildren();
+    close.setAttribute('aria-label', t('Закрыть','Close'));
+    title.textContent = profile ? t('Личный кабинет','My account') : t('Вход на сайт','Sign in');
+    if (!profile) return loginPanel();
+    const identity = el('div','ac-identity');
+    const bio = el('div');
+    bio.append(el('strong','',profile.name),el('p','ac-muted', profile.position || profile.roblox));
+    identity.append(avatar(), bio);
+    const tabs = el('div','ac-tabs');
+    for (const [key, label] of [['profile',t('Профиль','Profile')],['shifts',t('Мои смены','My shifts')],['history',t('Мои заявки','My applications')]]) {
+      const b = action(label, () => {
+        if (tab === key) return;
+        tab = key;
+        if (key === 'history') { filter = 'all'; loadHistory(); }
+        if (key === 'shifts' && Date.now() - shiftsUpdated > 60000) loadShifts();
+        render();
+        main.scrollTop = 0;
+      });
+      b.setAttribute('aria-pressed', String(tab === key));
+      tabs.append(b);
+    }
+    main.append(identity, tabs);
+    if (tab === 'history') historyPanel();
+    else if (tab === 'shifts') shiftsPanel();
+    else details();
+  }
+
+  // The token never becomes a DOM value, a URL parameter or a form field.
+  function syncButton(button, binding) {
+    if (!button.isConnected) { bindings.delete(button); return; }
+    if (binding.started) return;
+    button.classList.add('ac-entry');
+    if (button.dataset.accessClosed) {
+      button.hidden = true;
+      return;
+    }
+    if (!profile) {
+      button.disabled = busy;
+      button.textContent = busy ? loading() : buttonTitle();
+      return;
+    }
+    if (button.id === 'admin-login' && !profile.sections.length) {
+      button.disabled = false;
+      button.textContent = t('Нет доступа к администрации · Профиль', 'No administration access · Profile');
+      return;
+    }
+    binding.started = true;
+    button.disabled = false;
+    button.textContent = retry();
+    button.hidden = true;
+    Promise.resolve().then(binding.check).then(ready => {
+      button.hidden = Boolean(ready || button.dataset.accessClosed);
+    }).catch(() => { button.hidden = false; });
+  }
+  function bind(button, check) {
+    if (!button || bindings.has(button)) return;
+    const binding = { check, started: false };
+    bindings.set(button, binding);
+    button.addEventListener('click', () => {
+      if (!binding.started) return open(true);
+      binding.started = false;
+      syncButton(button, binding);
+    });
+    syncButton(button, binding);
+  }
+  function update() {
+    mount();
+    launcher.replaceChildren(avatar(profile || (busy && preview)));
+    launcher.title = profile?.name || (busy ? loading() : buttonTitle());
+    launcher.setAttribute('aria-label', launcher.title);
+    launcher.classList.toggle('ac-loading', busy);
+    if (dialog.open) render();
+    for (const [button, binding] of bindings) syncButton(button, binding);
+  }
+  function start() {
+    update();
+    if (legacy || token) authenticate();
+    try {
+      if (sessionStorage.getItem('trp-session-expired')) { message = expired(); open(); }
+      if (sessionStorage.getItem('trp-signout-warning')) {
+        message = t('Вы вышли на этом устройстве. Сервер не подтвердил завершение сессии.', 'Signed out locally. The server could not confirm sign-out.');
+        open();
+      }
+      sessionStorage.removeItem('trp-session-expired');
+      sessionStorage.removeItem('trp-signout-warning');
+    } catch { /* Storage is optional. */ }
+  }
+  window.TrpAccount = {
+    bind, open, profile: () => profile, credential: () => profile ? token : '',
+    myShifts: currentShifts,
+    openShift: code => open(false, code),
+    shiftRegistered(shift) {
+      if (!profile) return;
+      if (!shift || !Array.isArray(profile.shifts)) return loadShifts();
+      setShifts([...profile.shifts.filter(item => item.code !== shift.code), shift]);
+    },
+    async fetchProfile(action, lang) {
+      const response = await post({ system: 'worker-profile', action, language: lang, workerIdentifier: token });
+      const result = await response.clone().json().catch(() => null);
+      if (result?.code === 'INVALID_WORKER_IDENTIFIER') invalidate();
+      return response;
+    }
+  };
+  document.dispatchEvent(new Event('trp-account-ready'));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !profile || Date.now() - shiftsUpdated < 60000) return;
+    if (document.getElementById('trp-shift-calendar') || (dialog.open && tab !== 'history')) loadShifts();
+  });
+  window.addEventListener('storage', e => {
+    if ((e.key === sessionKey || !e.key) && storage.read(sessionKey) !== token) {
+      rememberAvatar(null);
+      location.reload();
+    }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && (profile || storage.read(sessionKey) !== token)) location.reload();
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('#lang-btn')) setTimeout(update, 100);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+  window.addEventListener('load', mount, { once: true });
+}());

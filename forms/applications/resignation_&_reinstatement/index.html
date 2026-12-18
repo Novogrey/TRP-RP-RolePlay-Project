@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="../../../css/form-administrative-styles.css?v=20260729a" />
     <link rel="stylesheet" href="../../../css/site-core.css?v=20261209c" />
     
-    <script src="../../../scripts/site-core.js?v=20261217c" defer></script>
+    <script src="../../../scripts/site-core.js?v=20261218a" defer></script>
 <script src="../../../scripts/site-search.js?v=9" defer></script>
 <script src="../../../scripts/project-assistant-actions.js?v=4" defer></script>
 <script src="../../../scripts/project-assistant.js?v=9" defer></script>
@@ -476,7 +476,7 @@
         <h1>Увольнение и восстановление</h1>
         <div class="application-hero-meta" aria-label="Сведения о заявлении">
           <span>Рассмотрение занимает до 3 дней</span>
-          <span class="application-discord-decision"><strong>Решение только в Discord</strong></span>
+          <span class="application-discord-decision"><strong>Решение в профиле и Discord</strong></span>
         </div>
       </div>
     </header>
@@ -524,41 +524,9 @@
                   <span class="step-number">01</span>
                   <div>
                     <h2 id="account-step-title">Проверка аккаунта</h2>
-                    <p>Укажите личный идентификатор работника, полученный через бота TRP RP Systems.</p>
                   </div>
                 </div>
-                <div class="account-lookup">
-                  <div class="field-group">
-                    <label for="worker-identifier">Идентификатор работника</label>
-                    <div class="identifier-input-wrap">
-                      <input
-                        id="worker-identifier"
-                        name="workerIdentifier"
-                        type="password"
-                        maxlength="32"
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder="TRP-RP-XXXX-XXXX-XXXX"
-                        required
-                      />
-                      <button
-                        type="button"
-                        id="toggle-worker-identifier"
-                        class="identifier-visibility-button"
-                        aria-label="Показать идентификатор"
-                        aria-pressed="false"
-                        title="Показать идентификатор"
-                      ><span aria-hidden="true">👁</span></button>
-                    </div>
-                  </div>
-                  <button type="button" id="lookup-profile" class="primary-action">
-                    Проверить данные
-                  </button>
-                  <p class="identifier-guide">
-                    Введите свой Discord ID на странице получения, подтвердите запрос в личных сообщениях бота и используйте выданный код здесь.
-                    <a href="../../../other/employee_number/">Получить идентификатор работника</a>
-                  </p>
-                </div>
+                <button type="button" class="primary-action" id="lookup-profile">…</button>
                 <div id="profile-summary" class="profile-summary" hidden></div>
               </section>
 
@@ -703,8 +671,8 @@
     
     <script src="../../../scripts/res-rei-script.js?v=20261204k" defer></script>
     <script src="../../../scripts/training-applications-config.js?v=20260815d" defer></script>
-    <script src="../../../scripts/form-employment-script.js?v=20260809c" defer></script>
-    <script src="../../../scripts/form-application-access.js?v=20260811a" defer></script>
+    <script src="../../../scripts/form-employment-script.js?v=account1" defer></script>
+    <script src="../../../scripts/form-application-access.js?v=account1" defer></script>
     
     
   </body>

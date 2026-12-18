@@ -3,10 +3,10 @@ const administrativeFormTranslations = {
     "Административный отдел TRP RP": "Административный отдел TRP RP",
     "Отпуск и досрочный выход": "Отпуск и досрочный выход",
     "Данные проверяются автоматически": "Данные проверяются автоматически",
-    "Решение только в Discord": "Решение только в Discord",
+    "Решение в профиле и Discord": "Решение в профиле и Discord",
     "Административный отдел": "Административный отдел",
     "Проверка аккаунта": "Проверка аккаунта",
-    "Discord и Roblox": "Идентификатор и Roblox",
+    "Discord и Roblox": "Профиль и Roblox",
     "Параметры заявления": "Параметры заявления",
     "Отпуск или досрочный выход": "Отпуск или досрочный выход",
     "Рассмотрение": "Рассмотрение",
@@ -32,10 +32,10 @@ const administrativeFormTranslations = {
     "Административный отдел TRP RP": "TRP RP Administrative Department",
     "Отпуск и досрочный выход": "Vacation and Early Return",
     "Данные проверяются автоматически": "Account details are checked automatically",
-    "Решение только в Discord": "Decision only in Discord",
+    "Решение в профиле и Discord": "Decision in your profile and Discord",
     "Административный отдел": "Administrative Department",
     "Проверка аккаунта": "Account verification",
-    "Discord и Roblox": "Identifier and Roblox",
+    "Discord и Roblox": "Profile and Roblox",
     "Параметры заявления": "Application details",
     "Отпуск или досрочный выход": "Vacation or early return",
     "Рассмотрение": "Review",
@@ -68,7 +68,7 @@ const administrativePageCopy = {
   ru: {
     apiMissing: "Форма ещё не подключена к API заявлений.",
     invalidIdentifier: "Укажите корректный идентификатор работника.",
-    loading: "Проверяем идентификатор, верификацию и участие в Roblox-группе...",
+    loading: "Проверяем аккаунт, верификацию и участие в Roblox-группе...",
     profileReady: "Данные подтверждены. Заполните параметры заявления.",
     loadFailed: "Не удалось проверить данные. Повторите попытку позднее.",
     discord: "Аккаунт Discord",
@@ -85,7 +85,7 @@ const administrativePageCopy = {
   en: {
     apiMissing: "The form is not connected to the application API.",
     invalidIdentifier: "Enter a valid employee identifier.",
-    loading: "Checking the identifier, verification and Roblox group membership...",
+    loading: "Checking the account, verification and Roblox group membership...",
     profileReady: "Account details confirmed. Complete the application.",
     loadFailed: "Account details could not be checked. Try again later.",
     discord: "Discord account",
@@ -299,8 +299,8 @@ function initAdministrativeApplicationForm() {
   }
 
   async function lookupProfile() {
-    const workerIdentifier = byId("worker-identifier").value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(workerIdentifier)) {
+    const workerIdentifier = window.TrpAccount.credential();
+    if (!workerIdentifier) {
       showStatus(copy("invalidIdentifier"), "error");
       return;
     }
@@ -322,15 +322,7 @@ function initAdministrativeApplicationForm() {
           }),
           { cache: "no-store" }
         ).then(readResponse),
-        fetch(
-          endpoint({
-            action: "administrative-profile",
-            workerIdentifier,
-            language: lang(),
-            _: Date.now()
-          }),
-          { cache: "no-store" }
-        ).then(readResponse)
+        window.TrpAccount.fetchProfile('administrative-profile', lang()).then(readResponse)
       ]);
       state.config = configResult.config;
       state.profile = profileResult.profile;
@@ -346,6 +338,7 @@ function initAdministrativeApplicationForm() {
       byId("submit-application").disabled = true;
       showStatus(copy("profileReady"), "success");
       updateProgress("details");
+      return true;
     } catch (error) {
       state.profile = null;
       state.config = null;
@@ -369,7 +362,7 @@ function initAdministrativeApplicationForm() {
     const payload = {
       system: "administrative",
       formType: "vacation",
-      workerIdentifier: byId("worker-identifier").value.trim().toUpperCase(),
+      workerIdentifier: window.TrpAccount.credential(),
       language: lang(),
       applicationType: state.applicationType
     };
@@ -418,35 +411,7 @@ function initAdministrativeApplicationForm() {
   byId("early-return-reason").placeholder = copy("reasonPlaceholder");
   setConditionalFieldState(byId("vacation-fields"), false);
   setConditionalFieldState(byId("early-return-fields"), false);
-  byId("lookup-profile").addEventListener("click", lookupProfile);
-  const identifierInput = byId("worker-identifier");
-  window.TrpInstallNavigation?.bindWorkerIdentifierStorage(identifierInput);
-  const identifierToggle = byId("toggle-worker-identifier");
-  const updateIdentifierVisibility = (visible) => {
-    identifierInput.type = visible ? "text" : "password";
-    identifierToggle.setAttribute("aria-pressed", String(visible));
-    const label = lang() === "en"
-      ? (visible ? "Hide identifier" : "Show identifier")
-      : (visible ? "Скрыть идентификатор" : "Показать идентификатор");
-    identifierToggle.setAttribute("aria-label", label);
-    identifierToggle.title = label;
-  };
-  identifierToggle.addEventListener("click", () => {
-    updateIdentifierVisibility(identifierInput.type === "password");
-    identifierInput.focus();
-  });
-  updateIdentifierVisibility(false);
-  byId("worker-identifier").addEventListener("input", (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/\s+/g, "");
-    state.profile = null;
-    state.config = null;
-    state.applicationType = null;
-    byId("profile-summary").hidden = true;
-    byId("application-details").hidden = true;
-    byId("submit-application").disabled = true;
-    clearStatus();
-    updateProgress("account");
-  });
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

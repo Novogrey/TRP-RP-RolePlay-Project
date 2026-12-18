@@ -2,7 +2,6 @@
   'use strict';
 
   const API = String(window.TRP_APPLICATIONS_API_URL || '').trim();
-  const STORAGE_KEY = 'trp-rp-worker-identifier';
   const state = {
     language: localStorage.getItem('language') === 'en' ? 'en' : 'ru',
     identifier: '',
@@ -207,12 +206,6 @@
     'Передан в другой город': 'Transferred to another city',
     'Местонахождение и судьба неизвестны': 'Location and fate unknown'
   });
-
-  function maskIdentifier(identifier) {
-    return /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)
-      ? 'TRP-RP-••••-••••-••••'
-      : '';
-  }
 
   function setNotice(id, message, type) {
     const element = byId(id);
@@ -1700,12 +1693,11 @@
 
   async function login() {
     if (byId('admin-login').disabled) return;
-    const identifier = byId('worker-identifier').value.trim().toUpperCase();
+    const identifier = window.TrpAccount.credential();
     const workspace = byId('admin-workspace');
     const tabs = [...document.querySelectorAll('.admin-tab')];
     const requested = location.hash.slice(1);
     workspace.hidden = true;
-    byId('admin-account').hidden = true;
     byId('admin-auth').hidden = false;
     tabs.forEach(tab => { tab.hidden = true; });
     document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = true; });
@@ -1715,13 +1707,12 @@
     state.vehicleSectionFilter = '';
     state.selectedVehicleIds.clear();
     state.shiftReservation = null;
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)) {
+    if (!identifier) {
       return setNotice('admin-notice', t('invalidId'), 'error');
     }
     state.identifier = identifier;
     setNotice('admin-notice', t('checking'), '');
     byId('admin-login').disabled = true;
-    byId('worker-identifier').readOnly = true;
     const checks = {
       applications: refreshApplications,
       news: () => window.TrpNewsEditor.authorize(identifier),
@@ -1734,6 +1725,7 @@
     try {
       await Promise.all(tabs.map(async tab => {
         const section = tab.dataset.tab;
+        if (!window.TrpAccount.profile().sections.includes(section)) return;
         try {
           await checks[section]();
           tab.hidden = false;
@@ -1744,7 +1736,6 @@
       }));
     } finally {
       byId('admin-login').disabled = false;
-      byId('worker-identifier').readOnly = false;
     }
     const permitted = tabs.filter(tab => !tab.hidden);
     const denied = new Set(['INVALID_WORKER_IDENTIFIER','NO_ACCESS','REVIEW_DENIED','NOT_MEMBER','NOT_VERIFIED']);
@@ -1756,41 +1747,18 @@
       const failed = errors.some(error => !denied.has(error?.code) && error?.code !== 'INVALID_REQUEST');
       return setNotice('admin-notice', invalid?.message || t(failedNews ? 'failedNews' : failed ? 'failedSection' : 'denied'), 'error');
     }
-    localStorage.setItem(STORAGE_KEY, identifier);
     workspace.hidden = false;
     const initial = permitted.find(tab => tab.dataset.tab === requested) || permitted[0];
     initial.click();
-    byId('admin-account').hidden = false;
-    byId('admin-account-name').textContent = maskIdentifier(identifier);
-    const collapse = document.documentElement.dataset.trpInterface !== 'classic';
-    byId('admin-auth').hidden = collapse;
-    byId('admin-account').setAttribute('aria-expanded', String(!collapse));
-    byId('worker-identifier').type = 'password';
-    byId('identifier-visibility').title = t('show');
+    byId('admin-auth').hidden = true;
     if (failedNews) setNotice('admin-notice', t('failedNews'), 'error');
     else if (requested === 'news' && failures.has('news')) setNotice('admin-notice', failures.get('news').message, 'error');
-    else setNotice('admin-notice', collapse ? '' : t('ready'), 'success');
+    else setNotice('admin-notice', '', 'success');
+    return true;
   }
 
   function bind() {
     document.body.classList.toggle('dark-mode', (localStorage.getItem('theme') || 'dark') === 'dark');
-    const saved = localStorage.getItem(STORAGE_KEY) || '';
-    byId('worker-identifier').value = saved;
-    byId('admin-account').addEventListener('click', () => {
-      const auth = byId('admin-auth');
-      auth.hidden = !auth.hidden;
-      byId('admin-account').setAttribute('aria-expanded', String(!auth.hidden));
-      if (!auth.hidden) byId('worker-identifier').focus();
-    });
-    byId('worker-identifier').addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.isComposing) byId('admin-login').click();
-    });
-    byId('admin-login').addEventListener('click', () => login().catch(error => setNotice('admin-notice', error.message, 'error')));
-    byId('identifier-visibility').addEventListener('click', () => {
-      const input = byId('worker-identifier');
-      input.type = input.type === 'password' ? 'text' : 'password';
-      byId('identifier-visibility').title = input.type === 'password' ? t('show') : t('hide');
-    });
     document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
       if (tab.hidden || byId('admin-workspace').hidden) return;
       document.querySelectorAll('.admin-tab').forEach(item => {
@@ -1870,9 +1838,7 @@
     bindShellControls();
     applyCopy();
     syncSiteShell();
-    if (window.self === window.top && /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(saved)) {
-      byId('admin-login').click();
-    }
+    window.TrpInstallNavigation.bindAccount(byId('admin-login'), () => login().catch(error => setNotice('admin-notice', error.message, 'error')));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });

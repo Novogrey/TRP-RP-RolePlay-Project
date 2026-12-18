@@ -210,8 +210,8 @@
   }
 
   async function lookupProfile() {
-    const identifier = document.getElementById('worker-identifier').value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)) {
+    const identifier = window.TrpAccount.credential();
+    if (!identifier) {
       showStatus(t('invalidIdentifier'), 'error');
       return;
     }
@@ -219,18 +219,19 @@
     try {
       const [configResult, profileResult] = await Promise.all([
         fetch(endpoint({ action: 'personnel-config', scope, language: language() })).then(readResponse),
-        fetch(endpoint({ action: 'personnel-profile', workerIdentifier: identifier, language: language() })).then(readResponse)
+        window.TrpAccount.fetchProfile('personnel-profile', language()).then(readResponse)
       ]);
       state.form = configResult.config.forms[0];
       state.profile = profileResult.profile;
       const access = state.profile.applicationAccess?.[scope]
         || configResult.config.applicationAccess?.[scope];
       if (access?.allowed === false) throw new Error(access.reason || t('failed'));
-      localStorage.setItem('trp-rp-worker-identifier', identifier);
+
       document.getElementById('personnel-title').textContent = state.form.label;
       renderProfile();
       renderDetails();
       showStatus(t('ready'), 'success');
+      return true;
     } catch (error) {
       state.profile = null;
       document.getElementById('personnel-profile').hidden = true;
@@ -243,6 +244,7 @@
 
   async function submit(event) {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!state.form || !state.profile) {
       showStatus(t('required'), 'error');
       return;
@@ -263,7 +265,7 @@
       const payload = {
         system: 'personnel',
         scope,
-        workerIdentifier: document.getElementById('worker-identifier').value.trim().toUpperCase(),
+        workerIdentifier: window.TrpAccount.credential(),
         language: language(),
         targetRole: document.getElementById('personnel-target-role')?.value || state.form.fixedPosition?.id || '',
         answers
@@ -271,7 +273,7 @@
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: 'POST', body }).then(readResponse);
       showStatus(result.message || t('submitted'), 'success');
-      [...event.currentTarget.elements].forEach(element => { element.disabled = true; });
+      [...form.elements].forEach(element => { element.disabled = true; });
       setProgress('review');
     } catch (error) {
       button.disabled = false;
@@ -300,14 +302,8 @@
           </aside>
           <main class="application-main">
             <section class="application-step">
-              <div class="section-heading"><span>01</span><div><h2>${t('account')}</h2><p>${t('accountDescription')}</p></div></div>
-              <label for="worker-identifier">${t('identifier')}</label>
-              <div class="identifier-row">
-                <input id="worker-identifier" name="workerIdentifier" type="password" autocomplete="off" placeholder="TRP-RP-XXXX-XXXX-XXXX" />
-                <button id="toggle-worker-identifier" class="icon-button" type="button" aria-label="${t('showIdentifier')}">◉</button>
-                <button id="personnel-lookup" class="primary-button" type="button">${t('check')}</button>
-              </div>
-              <p class="identifier-guide">${t('identifierGuide')} <a href="${new URL('other/employee_number/', window.location.origin + '/TRP-RP-RolePlay-Project/').href}">${t('getIdentifier')}</a></p>
+              <div class="section-heading"><span>01</span><div><h2>${t('account')}</h2></div></div>
+              <button id="personnel-lookup" class="primary-button" type="button">…</button>
               <div id="personnel-profile" class="profile-grid" hidden></div>
             </section>
             <section id="personnel-details" class="application-step" hidden>
@@ -322,24 +318,7 @@
       </div>`;
     const form = document.getElementById('personnel-application-form');
     form.addEventListener('submit', submit);
-    document.getElementById('personnel-lookup').addEventListener('click', lookupProfile);
-    const identifier = document.getElementById('worker-identifier');
-    identifier.value = localStorage.getItem('trp-rp-worker-identifier') || '';
-    identifier.addEventListener('input', () => {
-      identifier.value = identifier.value.toUpperCase().replace(/\s+/g, '');
-      state.profile = null;
-      document.getElementById('personnel-profile').hidden = true;
-      document.getElementById('personnel-details').hidden = true;
-      document.getElementById('personnel-submit').disabled = true;
-      showStatus('');
-      setProgress('account');
-    });
-    document.getElementById('toggle-worker-identifier').addEventListener('click', event => {
-      const visible = identifier.type === 'password';
-      identifier.type = visible ? 'text' : 'password';
-      event.currentTarget.setAttribute('aria-label', visible ? t('hideIdentifier') : t('showIdentifier'));
-      identifier.focus();
-    });
+    window.TrpInstallNavigation.bindAccount(document.getElementById('personnel-lookup'), lookupProfile);
   }
 
   if (!apiBase) return;

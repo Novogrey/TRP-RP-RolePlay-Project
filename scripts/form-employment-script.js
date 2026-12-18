@@ -3,10 +3,10 @@ const employmentFormTranslations = {
     "Административный отдел TRP RP": "Административный отдел TRP RP",
     "Увольнение и восстановление": "Увольнение и восстановление",
     "Рассмотрение занимает до 3 дней": "Рассмотрение занимает до 3 дней",
-    "Решение только в Discord": "Решение только в Discord",
+    "Решение в профиле и Discord": "Решение в профиле и Discord",
     "Административный отдел": "Административный отдел",
     "Проверка аккаунта": "Проверка аккаунта",
-    "Discord и Roblox": "Идентификатор и Roblox",
+    "Discord и Roblox": "Профиль и Roblox",
     "Параметры заявления": "Параметры заявления",
     "Увольнение или восстановление": "Увольнение или восстановление",
     "Рассмотрение": "Рассмотрение",
@@ -32,10 +32,10 @@ const employmentFormTranslations = {
     "Административный отдел TRP RP": "TRP RP Administrative Department",
     "Увольнение и восстановление": "Resignation and Reinstatement",
     "Рассмотрение занимает до 3 дней": "Review takes up to 3 days",
-    "Решение только в Discord": "Decision only in Discord",
+    "Решение в профиле и Discord": "Decision in your profile and Discord",
     "Административный отдел": "Administrative Department",
     "Проверка аккаунта": "Account verification",
-    "Discord и Roblox": "Identifier and Roblox",
+    "Discord и Roblox": "Profile and Roblox",
     "Параметры заявления": "Application details",
     "Увольнение или восстановление": "Resignation or reinstatement",
     "Рассмотрение": "Review",
@@ -68,7 +68,7 @@ const employmentPageCopy = {
   ru: {
     apiMissing: "Форма ещё не подключена к API заявлений.",
     invalidIdentifier: "Укажите корректный идентификатор работника.",
-    loading: "Проверяем идентификатор, верификацию и участие в Roblox-группе...",
+    loading: "Проверяем аккаунт, верификацию и участие в Roblox-группе...",
     profileReady: "Данные подтверждены. Заполните параметры заявления.",
     loadFailed: "Не удалось проверить данные. Повторите попытку позднее.",
     incompatibleConfig: "Сервер вернул конфигурацию другой формы. Обновите бота и GAS-прокси, затем повторите попытку.",
@@ -87,7 +87,7 @@ const employmentPageCopy = {
   en: {
     apiMissing: "The form is not connected to the application API.",
     invalidIdentifier: "Enter a valid employee identifier.",
-    loading: "Checking the identifier, verification and Roblox group membership...",
+    loading: "Checking the account, verification and Roblox group membership...",
     profileReady: "Account details confirmed. Complete the application.",
     loadFailed: "Account details could not be checked. Try again later.",
     incompatibleConfig: "The server returned configuration for another form. Update the bot and GAS proxy, then try again.",
@@ -321,8 +321,8 @@ function initEmploymentApplicationForm() {
   }
 
   async function lookupProfile() {
-    const workerIdentifier = byId("worker-identifier").value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(workerIdentifier)) {
+    const workerIdentifier = window.TrpAccount.credential();
+    if (!workerIdentifier) {
       showStatus(copy("invalidIdentifier"), "error");
       return;
     }
@@ -344,15 +344,7 @@ function initEmploymentApplicationForm() {
           }),
           { cache: "no-store" }
         ).then(readResponse),
-        fetch(
-          endpoint({
-            action: "administrative-profile",
-            workerIdentifier,
-            language: lang(),
-            _: Date.now()
-          }),
-          { cache: "no-store" }
-        ).then(readResponse)
+        window.TrpAccount.fetchProfile('administrative-profile', lang()).then(readResponse)
       ]);
       state.config = selectEmploymentConfig(configResult.config);
       state.profile = profileResult.profile;
@@ -368,6 +360,7 @@ function initEmploymentApplicationForm() {
       byId("submit-application").disabled = true;
       showStatus(copy("profileReady"), "success");
       updateProgress("details");
+      return true;
     } catch (error) {
       state.profile = null;
       state.config = null;
@@ -391,7 +384,7 @@ function initEmploymentApplicationForm() {
     const payload = {
       system: "administrative",
       formType: "employment",
-      workerIdentifier: byId("worker-identifier").value.trim().toUpperCase(),
+      workerIdentifier: window.TrpAccount.credential(),
       language: lang(),
       applicationType: state.applicationType
     };
@@ -440,35 +433,7 @@ function initEmploymentApplicationForm() {
   byId("reinstatement-reason").placeholder = copy("reasonPlaceholder");
   setConditionalFieldState(byId("resignation-fields"), false);
   setConditionalFieldState(byId("reinstatement-fields"), false);
-  byId("lookup-profile").addEventListener("click", lookupProfile);
-  const identifierInput = byId("worker-identifier");
-  window.TrpInstallNavigation?.bindWorkerIdentifierStorage(identifierInput);
-  const identifierToggle = byId("toggle-worker-identifier");
-  const updateIdentifierVisibility = (visible) => {
-    identifierInput.type = visible ? "text" : "password";
-    identifierToggle.setAttribute("aria-pressed", String(visible));
-    const label = lang() === "en"
-      ? (visible ? "Hide identifier" : "Show identifier")
-      : (visible ? "Скрыть идентификатор" : "Показать идентификатор");
-    identifierToggle.setAttribute("aria-label", label);
-    identifierToggle.title = label;
-  };
-  identifierToggle.addEventListener("click", () => {
-    updateIdentifierVisibility(identifierInput.type === "password");
-    identifierInput.focus();
-  });
-  updateIdentifierVisibility(false);
-  byId("worker-identifier").addEventListener("input", (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/\s+/g, "");
-    state.profile = null;
-    state.config = null;
-    state.applicationType = null;
-    byId("profile-summary").hidden = true;
-    byId("application-details").hidden = true;
-    byId("submit-application").disabled = true;
-    clearStatus();
-    updateProgress("account");
-  });
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

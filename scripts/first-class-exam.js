@@ -167,18 +167,19 @@
   }
 
   async function lookup() {
-    const identifier = document.getElementById('worker-identifier').value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(identifier)) return status(c('invalid'), 'error');
+    const identifier = window.TrpAccount.credential();
+    if (!identifier) return status(c('invalid'), 'error');
     status(c('loading'));
     try {
       const [config, profile] = await Promise.all([
         fetch(endpoint({ action: 'first-class-exam-config', language: language() })).then(read),
-        fetch(endpoint({ action: 'first-class-exam-profile', workerIdentifier: identifier, language: language() })).then(read)
+        window.TrpAccount.fetchProfile('first-class-exam-profile', language()).then(read)
       ]);
       state.config = config.config;
       state.profile = profile.profile;
-      localStorage.setItem('trp-rp-worker-identifier', identifier);
+
       renderProfile(); renderExam(); status(c('ready'), 'success');
+      return true;
     } catch (error) {
       state.config = null; state.profile = null;
       document.getElementById('first-class-profile').hidden = true;
@@ -190,6 +191,7 @@
 
   async function submit(event) {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!state.config || !state.profile) return status(c('required'), 'error');
     const paidVehicles = [...document.querySelectorAll('input[name="paidVehicle"]:checked')].map(input => input.value);
     if (!paidVehicles.length || (paidVehicles.includes('none') && paidVehicles.length > 1)) return status(c('noneRule'), 'error');
@@ -204,12 +206,12 @@
     try {
       const body = new URLSearchParams({ payload: JSON.stringify({
         system: 'first-class-exam', language: language(),
-        workerIdentifier: document.getElementById('worker-identifier').value.trim().toUpperCase(),
+        workerIdentifier: window.TrpAccount.credential(),
         paidVehicles, answers
       }) });
       const result = await fetch(apiBase, { method: 'POST', body }).then(read);
       status(result.message || c('submitted'), 'success');
-      [...event.currentTarget.elements].forEach(element => { element.disabled = true; });
+      [...form.elements].forEach(element => { element.disabled = true; });
       progress('review');
     } catch (error) {
       button.disabled = false; status(error.message || c('failed'), 'error');
@@ -229,12 +231,8 @@
           <li data-exam-step="review"><b>03</b><span>${c('review')}</span></li>
         </ol></aside>
         <main class="application-main"><section class="application-step">
-          <div class="section-heading"><span>01</span><div><h2>${c('account')}</h2><p>${c('accountText')}</p></div></div>
-          <label for="worker-identifier">${c('identifier')}</label><div class="identifier-row">
-            <input id="worker-identifier" type="password" name="workerIdentifier" autocomplete="off" placeholder="TRP-RP-XXXX-XXXX-XXXX">
-            <button id="toggle-worker-identifier" class="icon-button" type="button" aria-label="${c('show')}">◉</button>
-            <button id="first-class-lookup" class="primary-button" type="button">${c('check')}</button>
-          </div><div id="first-class-profile" class="profile-grid" hidden></div>
+          <div class="section-heading"><span>01</span><div><h2>${c('account')}</h2></div></div>
+          <button id="first-class-lookup" class="primary-button" type="button">…</button><div id="first-class-profile" class="profile-grid" hidden></div>
         </section><section id="first-class-details" class="application-step" hidden>
           <div class="section-heading"><span>02</span><div><h2>${c('details')}</h2><p>${c('intro')}</p></div></div>
           <fieldset><legend>${c('paid')}</legend><div id="first-class-paid" class="exam-check-grid"></div><small class="field-help">${c('noneRule')}</small></fieldset>
@@ -242,21 +240,7 @@
         </section><div id="first-class-status" class="application-status" hidden></div>
         <button id="first-class-submit" class="submit-button" type="submit" disabled>${c('submit')}</button>
       </main></form></div>`;
-    const identifier = document.getElementById('worker-identifier');
-    identifier.value = localStorage.getItem('trp-rp-worker-identifier') || '';
-    identifier.addEventListener('input', () => {
-      identifier.value = identifier.value.toUpperCase().replace(/\s+/g, '');
-      state.profile = null; state.config = null;
-      document.getElementById('first-class-profile').hidden = true;
-      document.getElementById('first-class-details').hidden = true;
-      document.getElementById('first-class-submit').disabled = true;
-      status(''); progress('account');
-    });
-    document.getElementById('toggle-worker-identifier').addEventListener('click', event => {
-      const visible = identifier.type === 'password'; identifier.type = visible ? 'text' : 'password';
-      event.currentTarget.setAttribute('aria-label', visible ? c('hide') : c('show'));
-    });
-    document.getElementById('first-class-lookup').addEventListener('click', lookup);
+    window.TrpInstallNavigation.bindAccount(document.getElementById('first-class-lookup'), lookup);
     document.getElementById('first-class-form').addEventListener('submit', submit);
   }
 

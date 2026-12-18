@@ -5,7 +5,7 @@ const vehicleAssignmentCopy = {
     title: "Закрепление транспорта",
     subtitle: "Автоматическое закрепление",
     accountStep: "Проверка аккаунта",
-    accountStepSmall: "Идентификатор и Roblox",
+    accountStepSmall: "Профиль и Roblox",
     detailsStep: "Параметры операции",
     detailsStepSmall: "Закрепление, открепление или замена",
     resultStep: "Результат",
@@ -38,7 +38,7 @@ const vehicleAssignmentCopy = {
     currentBindings: "Текущие закрепления",
     noBindings: "Закреплённый транспорт не найден",
     invalidIdentifier: "Укажите корректный идентификатор работника.",
-    loading: "Проверяем идентификатор, участие в группе и данные таблиц...",
+    loading: "Проверяем аккаунт, участие в группе и данные таблиц...",
     profileReady: "Данные подтверждены. Выберите операцию.",
     loadFailed: "Не удалось проверить данные.",
     choose: "Выберите вариант",
@@ -54,7 +54,7 @@ const vehicleAssignmentCopy = {
     title: "Vehicle assignment",
     subtitle: "Automatic vehicle assignment",
     accountStep: "Account verification",
-    accountStepSmall: "Identifier and Roblox",
+    accountStepSmall: "Profile and Roblox",
     detailsStep: "Operation details",
     detailsStepSmall: "Assignment, detachment or replacement",
     resultStep: "Result",
@@ -88,7 +88,7 @@ const vehicleAssignmentCopy = {
     noBindings: "No assigned vehicle was found",
     invalidIdentifier: "Enter a valid employee identifier.",
     loading:
-      "Checking the identifier, group membership and spreadsheet data...",
+      "Checking the account, group membership and spreadsheet data...",
     profileReady: "Details confirmed. Choose an operation.",
     loadFailed: "The details could not be checked.",
     choose: "Choose an option",
@@ -258,11 +258,9 @@ function initVehicleAssignmentForm() {
   }
 
   async function lookupProfile() {
-    const workerIdentifier = byId("worker-identifier")
-      .value.trim()
-      .toUpperCase();
+    const workerIdentifier = window.TrpAccount.credential();
     if (
-      !/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(workerIdentifier)
+      !workerIdentifier
     ) {
       showStatus(copy("invalidIdentifier"), "error");
       return;
@@ -283,15 +281,7 @@ function initVehicleAssignmentForm() {
           }),
           { cache: "no-store" },
         ).then(readResponse),
-        fetch(
-          endpoint({
-            action: "vehicle-assignment-profile",
-            workerIdentifier,
-            language: lang(),
-            _: Date.now(),
-          }),
-          { cache: "no-store" },
-        ).then(readResponse),
+        window.TrpAccount.fetchProfile('vehicle-assignment-profile', lang()).then(readResponse),
       ]);
       state.config = configResult.config;
       state.profile = profileResult.profile;
@@ -307,6 +297,7 @@ function initVehicleAssignmentForm() {
       }
       showStatus(copy("profileReady"), "success");
       updateProgress("details");
+      return true;
     } catch (error) {
       state.config = null;
       state.profile = null;
@@ -347,7 +338,7 @@ function initVehicleAssignmentForm() {
     }
     const payload = {
       system: "vehicle-assignment",
-      workerIdentifier: byId("worker-identifier").value.trim().toUpperCase(),
+      workerIdentifier: window.TrpAccount.credential(),
       language: lang(),
       operation: state.operation.id,
       currentVehicleId: byId("current-vehicle-id").disabled
@@ -387,36 +378,10 @@ function initVehicleAssignmentForm() {
     }
   }
 
-  const identifier = byId("worker-identifier");
-  window.TrpInstallNavigation?.bindWorkerIdentifierStorage(identifier);
-  const toggle = byId("toggle-worker-identifier");
-  const updateIdentifierVisibility = (visible) => {
-    identifier.type = visible ? "text" : "password";
-    toggle.setAttribute("aria-pressed", String(visible));
-    const label = copy(visible ? "hideIdentifier" : "showIdentifier");
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  };
-  toggle.addEventListener("click", () => {
-    updateIdentifierVisibility(identifier.type === "password");
-    identifier.focus();
-  });
-  identifier.addEventListener("input", (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/\s+/g, "");
-    state.config = null;
-    state.profile = null;
-    state.operation = null;
-    byId("vehicle-profile-summary").hidden = true;
-    byId("vehicle-assignment-details").hidden = true;
-    byId("vehicle-assignment-result").hidden = true;
-    clearStatus();
-    updateProgress("account");
-  });
-  byId("lookup-vehicle-profile").addEventListener("click", lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-vehicle-profile"), lookupProfile);
   form.addEventListener("submit", submitOperation);
   setFieldState(byId("current-vehicle-field"), false);
   setFieldState(byId("new-vehicle-field"), false);
-  updateIdentifierVisibility(false);
   updateProgress("account");
 }
 

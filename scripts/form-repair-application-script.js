@@ -33,7 +33,7 @@ const repairApplicationCopy = {
     vehicles: "Закреплённые троллейбусы",
     noVehicles: "Закреплённые троллейбусы не найдены",
     invalidIdentifier: "Введите корректный идентификатор работника.",
-    loading: "Проверяем идентификатор, аккаунт и закреплённый транспорт...",
+    loading: "Проверяем аккаунт, аккаунт и закреплённый транспорт...",
     profileReady: "Данные подтверждены. Заполните заявление.",
     loadFailed: "Не удалось проверить данные.",
     required: "Заполните все обязательные поля.",
@@ -83,7 +83,7 @@ const repairApplicationCopy = {
     vehicles: "Assigned trolleybuses",
     noVehicles: "No assigned trolleybus was found",
     invalidIdentifier: "Enter a valid employee identifier.",
-    loading: "Checking the identifier, account, and assigned vehicles...",
+    loading: "Checking the account, account, and assigned vehicles...",
     profileReady: "Details confirmed. Complete the application.",
     loadFailed: "The details could not be checked.",
     required: "Complete all required fields.",
@@ -320,8 +320,8 @@ function initRepairApplicationForm() {
   }
 
   async function lookupProfile() {
-    const workerIdentifier = byId("worker-identifier").value.trim().toUpperCase();
-    if (!/^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(workerIdentifier)) {
+    const workerIdentifier = window.TrpAccount.credential();
+    if (!workerIdentifier) {
       showStatus(copy("invalidIdentifier"), "error");
       return;
     }
@@ -331,12 +331,7 @@ function initRepairApplicationForm() {
     try {
       const configAvailable = await loadConfig();
       if (!configAvailable) return;
-      const profileResult = await fetch(endpoint({
-        action: "repair-profile",
-        workerIdentifier,
-        language: language(),
-        _: Date.now()
-      }), { cache: "no-store" }).then(readResponse);
+      const profileResult = await window.TrpAccount.fetchProfile('repair-profile', language()).then(readResponse);
       state.profile = profileResult.profile;
       state.service = null;
       state.repairType = null;
@@ -351,6 +346,7 @@ function initRepairApplicationForm() {
       byId("submit-repair-application").disabled = true;
       showStatus(copy("profileReady"), "success");
       updateProgress("details");
+      return true;
     } catch (error) {
       state.profile = null;
       byId("repair-profile-summary").hidden = true;
@@ -385,7 +381,7 @@ function initRepairApplicationForm() {
     const vehicle = selectedVehicle();
     const payload = {
       system: "repair-service",
-      workerIdentifier: byId("worker-identifier").value.trim().toUpperCase(),
+      workerIdentifier: window.TrpAccount.credential(),
       language: language(),
       serviceType: state.service,
       vehicleId: vehicle?.id || "",
@@ -420,40 +416,14 @@ function initRepairApplicationForm() {
     }
   }
 
-  const identifier = byId("worker-identifier");
-  window.TrpInstallNavigation?.bindWorkerIdentifierStorage(identifier);
-  const toggle = byId("toggle-worker-identifier");
-  function setIdentifierVisible(visible) {
-    identifier.type = visible ? "text" : "password";
-    toggle.setAttribute("aria-pressed", String(visible));
-    const label = copy(visible ? "hideIdentifier" : "showIdentifier");
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  }
-
-  toggle.addEventListener("click", () => {
-    setIdentifierVisible(identifier.type === "password");
-    identifier.focus();
-  });
-  identifier.addEventListener("input", (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/\s+/g, "");
-    state.profile = null;
-    state.service = null;
-    byId("repair-profile-summary").hidden = true;
-    byId("repair-application-details").hidden = true;
-    byId("repair-application-result").hidden = true;
-    clearStatus();
-    updateProgress("account");
-  });
   byId("repair-vehicle-id").addEventListener("change", () => {
     if (state.service === "repainting") renderLiveries();
     clearStatus();
   });
-  byId("lookup-repair-profile").addEventListener("click", lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-repair-profile"), lookupProfile);
   form.addEventListener("submit", submitApplication);
   setConditionalSection("repair-fields", false);
   setConditionalSection("repainting-fields", false);
-  setIdentifierVisible(false);
   updateProgress("account");
   loadConfig().catch((error) => showStatus(error.message || copy("loadFailed"), "error"));
 }

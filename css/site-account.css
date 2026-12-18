@@ -1,0 +1,224 @@
+html:not([data-trp-admin]) [data-trp-admin-link],
+html:not([data-trp-admin]) li:has(> [data-trp-admin-link]),
+button.ac-entry[hidden] { display: none !important; }
+#trp-account-toggle, #trp-account, .ac-entry {
+  --ac-bg: var(--trp-scheme-surface, #fff);
+  --ac-fg: var(--trp-scheme-text, #182031);
+  --ac-muted: var(--trp-scheme-muted, #57657b);
+  --ac-ink: var(--trp-scheme-accent-ink, #1960b2);
+  --ac-tint: color-mix(in srgb, var(--ac-ink) 11%, var(--ac-bg));
+  --ac-soft: color-mix(in srgb, var(--ac-fg) 6%, var(--ac-bg));
+  --ac-line: color-mix(in srgb, var(--ac-fg) 14%, transparent);
+}
+:is(.trp-theme-dark,.dark-mode) :is(#trp-account-toggle, #trp-account, .ac-entry) {
+  --ac-bg: var(--trp-scheme-surface, #171a20);
+  --ac-fg: var(--trp-scheme-text, #f3f5fa);
+  --ac-muted: var(--trp-scheme-muted, #b0b9ca);
+  --ac-ink: var(--trp-scheme-accent-ink, #85baff);
+}
+#trp-account-toggle, #trp-account button, #trp-account a, #trp-account select, button.ac-entry { cursor: pointer; }
+#trp-account-toggle, #trp-account button, #trp-account input, #trp-account select, #trp-account a, button.ac-entry {
+  touch-action: manipulation;
+  transition: background-color .15s, box-shadow .15s;
+}
+#trp-account-toggle {
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ac-soft);
+  color: var(--ac-fg);
+  border: 1px solid var(--ac-line);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  overflow: hidden;
+  order: 4;
+}
+#trp-account-toggle:is(:focus-visible,:hover), #trp-account-toggle.ac-loading {
+  box-shadow: 0 0 0 2px var(--ac-bg), 0 0 0 4px var(--ac-ink);
+}
+#trp-account-toggle .ac-avatar, #trp-account .ac-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  font: 650 16px/1 system-ui,sans-serif;
+}
+:is(#trp-account-toggle,#trp-account) .ac-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#trp-account {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(426px, calc(100vw - 24px));
+  height: fit-content;
+  padding: 0;
+  max-height: min(88dvh, 830px);
+  border: 1px solid var(--ac-line);
+  background: var(--ac-bg);
+  color: var(--ac-fg);
+  border-radius: 23px;
+  box-shadow: 0 22px 84px #0004;
+  font: 15px/1.45 var(--trp-interface-font,system-ui,sans-serif);
+  text-align: left;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#trp-account:not([open]) { display: none !important; }
+#trp-account[open] { display: flex; flex-direction: column; }
+#trp-account::backdrop { background: rgb(7 13 25 / .54); }
+html:has(#trp-account[open]) { overflow: hidden; }
+#trp-account *, #trp-account *::before { box-sizing: border-box; }
+#trp-account :is(h2,h3,p,dl,dd,dt) { color: inherit; margin: 0; padding: 0; text-align: left; letter-spacing: normal; }
+#trp-account .ac-header, #trp-account .ac-meta, #trp-account .ac-tools, #trp-account .ac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#trp-account .ac-header { position: static; background: none; padding: 15px 20px; border-bottom: 1px solid var(--ac-line); box-shadow: none; }
+#trp-account h2 { font: 700 20px/1.25 var(--trp-interface-font,system-ui,sans-serif); }
+#trp-account h3 { font: 650 15px/1.4 var(--trp-interface-font,system-ui,sans-serif); }
+#trp-account :is(button,input,select), button.ac-entry {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  background: var(--ac-soft);
+  color: var(--ac-fg);
+}
+#trp-account button, button.ac-entry { font-weight: 600; }
+#trp-account :is(button,a,select,input):focus-visible, button.ac-entry:focus-visible { outline: 2px solid var(--ac-ink); outline-offset: 1px; }
+#trp-account button:disabled, button.ac-entry:disabled { opacity: .7; cursor: wait; }
+#trp-account :is(button,a):hover, button.ac-entry:hover { box-shadow: inset 0 0 0 1px var(--ac-ink); }
+#trp-account .ac-close { width: 34px; height: 34px; line-height: 1; padding: 0; border-radius: 50%; font-size: 21px; font-weight: 400; }
+#trp-account .ac-main, #trp-account .ac-form { display: flex; flex-direction: column; gap: 14px; }
+#trp-account .ac-main { overflow: auto; overscroll-behavior: contain; padding: 18px 20px; }
+#trp-account .ac-form { gap: 10px; }
+#trp-account label { font-size: 14px; font-weight: 600; }
+#trp-account input { width: 100%; font-size: 16px; border-color: var(--ac-line); }
+#trp-account a { color: var(--ac-ink); text-decoration: none; }
+#trp-account .ac-primary { background: var(--ac-fg); color: var(--ac-bg); }
+#trp-account .ac-text { width: 100%; padding: 9px; font-weight: 600; border-radius: 12px; background: transparent; text-align: center; color: var(--ac-ink); }
+#trp-account .ac-admin, button.ac-entry { background: var(--ac-tint); color: var(--ac-ink); padding: 11px 14px; font-weight: 600; text-align: center; border-radius: 12px; }
+#trp-account .ac-warning, #trp-account .ac-signout, #trp-account .ac-rejected { color: color-mix(in srgb, #f14151 65%, var(--ac-fg)); }
+#trp-account .ac-identity { display: flex; align-items: center; gap: 14px; }
+#trp-account .ac-identity strong { font-size: 19px; }
+#trp-account .ac-avatar { flex: none; width: 58px; height: 58px; background: var(--ac-tint); color: var(--ac-ink); font-size: 24px; }
+#trp-account .ac-muted, #trp-account dt { font: inherit; color: var(--ac-muted); font-size: 13px; }
+#trp-account .ac-tabs, #trp-account .ac-balance { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); padding: 4px; background: var(--ac-soft); border-radius: 14px; }
+#trp-account .ac-tabs button { font-size: 14px; padding: 8px 3px; background: none; }
+#trp-account .ac-tabs [aria-pressed="true"] { background: var(--ac-bg); box-shadow: 0 1px 5px #0002; }
+#trp-account .ac-row { padding: 8px 0; font-size: 14px; }
+#trp-account .ac-row + .ac-row { border-top: 1px solid var(--ac-line); }
+#trp-account dt { flex-shrink: 0; }
+#trp-account dd { text-align: right; font-weight: 550; }
+#trp-account .ac-balance { padding: 12px 0; text-align: center; }
+#trp-account .ac-balance strong { display: block; font-size: 17px; }
+#trp-account .ac-balance div + div { border-left: 1px solid var(--ac-line); }
+#trp-account .ac-roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+#trp-account .ac-roles span, #trp-account .ac-status { font-size: 12px; font-weight: 600; background: var(--ac-soft); padding: 5px 9px; border-radius: 12px; }
+#trp-account .ac-tools select { flex: 1; min-width: 0; background-color: var(--ac-bg); border-color: var(--ac-line); }
+#trp-account .ac-refresh { flex: none; white-space: nowrap; }
+#trp-account .ac-application { display: grid; gap: 6px; padding: 13px 15px; border: 1px solid var(--ac-line); border-radius: 16px; background: none; }
+#trp-account .ac-status { background: color-mix(in srgb,currentColor 11%,transparent); }
+#trp-account .ac-accepted { color: color-mix(in srgb,#08ac68 60%,var(--ac-fg)); }
+#trp-account .ac-active { color: var(--ac-ink); }
+#trp-account .ac-note { white-space: pre-line; font-size: 14px; }
+#trp-account .ac-empty { text-align: center; padding: 32px 0; }
+#trp-account .ac-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--ac-tint);
+  color: var(--ac-ink);
+  font-size: 14px;
+}
+#trp-account .ac-day {
+  display: grid;
+  place-items: center;
+  flex: 0 0 45px;
+  background: var(--ac-bg);
+  border-radius: 11px;
+  font-size: 12px;
+  line-height: 1.15;
+  padding: 5px;
+}
+#trp-account .ac-day strong { font-size: 19px; }
+#trp-account .ac-next-copy { display: grid; gap: 2px; }
+#trp-account .ac-next-copy span { color: var(--ac-fg); font-weight: 500; font-size: 13px; }
+#trp-account .ac-chevron { margin-inline-start: auto; font-size: 22px; }
+#trp-account .ac-shift {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--ac-line);
+  border-radius: 17px;
+  padding: 15px;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 12px;
+}
+#trp-account .ac-shift .ac-meta { margin-bottom: 6px; }
+#trp-account .ac-code { color: var(--ac-muted); font-size: 13px; }
+#trp-account .ac-pending { color: color-mix(in srgb,#ed980c 65%,var(--ac-fg)); }
+#trp-account .ac-shift h3::first-letter { text-transform: uppercase; }
+#trp-account .ac-hours { line-height: 1.15; font-size: 23px; }
+#trp-account .ac-times { display: flex; flex-wrap: wrap; margin-block: 9px; gap: 6px; }
+#trp-account .ac-times .ac-row {
+  flex: 1 1 auto;
+  align-items: start;
+  flex-direction: column;
+  gap: 1px;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--ac-soft);
+}
+#trp-account .ac-times dd { text-align: left; }
+#trp-account .ac-duty { font-size: 15px; font-weight: 600; }
+#trp-account .ac-vehicle { font-size: 14px; }
+#trp-account .ac-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#trp-account .ac-actions > * {
+  flex: 1 1 auto;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ac-ink);
+  background: var(--ac-tint);
+}
+#trp-account .ac-actions > .ac-export { color: var(--ac-fg); background: var(--ac-soft); }
+@media (max-width: 480px) {
+  #trp-account { width: calc(100vw - 16px); max-height: 94dvh; }
+  #trp-account .ac-main { padding: 16px; }
+  #trp-account .ac-tabs button { font-size: 13px; }
+  #trp-account .ac-times .ac-row { padding-inline: 7px; }
+  #trp-account-toggle { width: 33px; height: 33px; }
+  .navbar-container .trp-nav-tools:has(#trp-account-toggle) { gap: 4px !important; }
+}
+@media (max-width: 355px) {
+  #trp-account .ac-tabs button, #trp-account .ac-times dt { font-size: 12px; }
+  #trp-account .ac-times dd { font-size: 13px; }
+  .navbar-container:has(#trp-account-toggle) .trp-nav-tools > :is(#trp-news-toggle, #trp-site-search-toggle, #trp-assistant-toggle) {
+    min-width: 31px !important;
+    width: 31px !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.trp-motion-disabled) #trp-account[open] { animation: ac-show .16s ease-out; }
+  @keyframes ac-show { from { opacity: .15; transform: translateY(8px); } }
+}

@@ -2,7 +2,6 @@
   'use strict';
 
   const apiUrl = window.TRP_APPLICATIONS_API_URL;
-  const identifierKey = 'trp-rp-worker-identifier';
   const state = { events: [], month: new Date(), selectedKey: '', profile: null, selectedShift: '' };
 
   function language() {
@@ -54,6 +53,10 @@
 
   function eventCard(event) {
     const text = copy();
+    const registration = window.TrpAccount?.myShifts?.().find(shift => shift.code === event.code);
+    const status = registration?.removalPending
+      ? (language() === 'ru' ? 'Запрошено снятие' : 'Removal requested')
+      : (language() === 'ru' ? 'Вы записаны' : 'Registered');
     const locale = language() === 'en' ? 'en-GB' : 'ru-RU';
     const timeOptions = { hour: '2-digit', minute: '2-digit' };
     const start = new Date(event.startAt);
@@ -67,7 +70,7 @@
         ${event.eventType === 'shift' && event.departureAt ? `<div><dt>${text.departure}</dt><dd>${new Date(event.departureAt).toLocaleTimeString(locale, timeOptions)}</dd></div>` : ''}
       </dl><div class="trp-calendar-actions">
         ${event.publicationUrl ? `<a class="trp-calendar-link" href="${escapeHtml(event.publicationUrl)}" target="_blank" rel="noopener noreferrer">${text.open}</a>` : ''}
-        ${event.eventType === 'shift' && event.registrationOpen ? `<button type="button" class="trp-calendar-register" data-register="${escapeHtml(event.code)}">${text.register}</button>` : ''}
+        ${registration ? `<button type="button" class="trp-calendar-register" data-my-shift="${escapeHtml(event.code)}">${status} →</button>` : event.eventType === 'shift' && event.registrationOpen ? `<button type="button" class="trp-calendar-register" data-register="${escapeHtml(event.code)}">${text.register}</button>` : ''}
       </div>${event.eventType === 'rp_session' ? `<p class="trp-calendar-caption">${text.noRegistration}</p>` : ''}
     </article>`;
   }
@@ -122,9 +125,8 @@
       </header>
       <div class="trp-registration-body">
         <section class="trp-registration-section" aria-labelledby="trp-account-step-title">
-          <div class="trp-registration-section-head"><span>01</span><div><h3 id="trp-account-step-title">${text.accountStep}</h3><p>${text.accountStepText}</p></div></div>
-          <label class="trp-registration-field" for="shift-worker-identifier"><span>${text.identifier}</span></label>
-          <div class="trp-registration-identifier"><input id="shift-worker-identifier" name="workerIdentifier" type="password" autocomplete="off" placeholder="TRP-RP-XXXX-XXXX-XXXX"><button type="button" data-toggle aria-label="${text.show}">&#9673;</button><button type="button" data-profile>${text.check}</button></div>
+          <div class="trp-registration-section-head"><span>01</span><div><h3 id="trp-account-step-title">${text.accountStep}</h3></div></div>
+          <button type="button" data-profile>…</button>
           <div id="trp-shift-profile" class="trp-shift-profile" hidden></div>
         </section>
         <section class="trp-registration-section" aria-labelledby="trp-registration-step-title">
@@ -138,14 +140,8 @@
       </div>
       <footer class="trp-registration-footer"><div id="trp-shift-registration-status" class="trp-registration-status" hidden></div><button id="shift-register-submit" class="trp-registration-submit" type="submit" disabled>${text.submit}</button></footer>
     </form>`;
-    const identifier = dialog.querySelector('#shift-worker-identifier');
-    identifier.value = localStorage.getItem(identifierKey) || '';
     dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-    dialog.querySelector('[data-toggle]').addEventListener('click', event => {
-      identifier.type = identifier.type === 'password' ? 'text' : 'password';
-      event.currentTarget.setAttribute('aria-label', identifier.type === 'password' ? text.show : text.hide);
-    });
-    dialog.querySelector('[data-profile]').addEventListener('click', loadRegistrationProfile);
+    window.TrpInstallNavigation.bindAccount(dialog.querySelector('[data-profile]'), loadRegistrationProfile);
     dialog.querySelector('#shift-position').addEventListener('change', syncVehicleRequirement);
     dialog.querySelector('form').addEventListener('submit', submitRegistration);
     dialog.showModal();
@@ -160,21 +156,23 @@
 
   async function loadRegistrationProfile() {
     const text = copy();
-    const identifier = document.getElementById('shift-worker-identifier');
-    const value = identifier.value.trim().toUpperCase();
+    if (window.TrpAccount.myShifts?.().some(shift => shift.code === state.selectedShift)) {
+      document.getElementById('trp-shift-registration').close();
+      window.TrpAccount.openShift(state.selectedShift);
+      return true;
+    }
     registrationStatus(text.loading);
     try {
-      const url = new URL(apiUrl);
-      url.searchParams.set('action', 'shift-registration-profile'); url.searchParams.set('workerIdentifier', value); url.searchParams.set('language', language());
-      const payload = await fetch(url, { cache: 'no-store' }).then(read);
+      const payload = await window.TrpAccount.fetchProfile('shift-registration-profile', language()).then(read);
       if (!payload.shifts.some(shift => shift.code === state.selectedShift)) throw new Error(language() === 'ru' ? 'Регистрация на выбранную смену закрыта.' : 'Registration for the selected shift is closed.');
-      state.profile = payload; localStorage.setItem(identifierKey, value);
+      state.profile = payload;
       document.getElementById('trp-shift-profile').hidden = false;
       document.getElementById('trp-shift-profile').innerHTML = `<div><small>${text.account}</small><strong>${escapeHtml(payload.user.discordName)}</strong></div><div><small>${text.roblox}</small><strong>${escapeHtml(payload.user.robloxName)}</strong></div><div><small>${text.primaryPosition}</small><strong>${escapeHtml(payload.user.position)}</strong></div>`;
       const select = document.getElementById('shift-position');
       select.innerHTML = `<option value="">${text.choose}</option>${payload.positions.map(item => `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`).join('')}`;
       select.disabled = false; document.getElementById('shift-vehicle').disabled = false; document.getElementById('shift-additional').disabled = false; document.getElementById('shift-register-submit').disabled = false;
       registrationStatus(text.ready, 'success');
+      return true;
     } catch (error) {
       state.profile = null; registrationStatus(error.message || text.failed, 'error');
     }
@@ -188,9 +186,10 @@
     const button = document.getElementById('shift-register-submit'); button.disabled = true; registrationStatus(text.loading);
     try {
       const payload = Object.fromEntries(new FormData(form).entries());
-      Object.assign(payload, { system: 'shift-registration', language: language(), shiftCode: state.selectedShift });
+      Object.assign(payload, { system: 'shift-registration', workerIdentifier: window.TrpAccount.credential(), language: language(), shiftCode: state.selectedShift });
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiUrl, { method: 'POST', body }).then(read);
+      window.TrpAccount.shiftRegistered?.(result.registration);
       registrationStatus(result.message || text.success, 'success');
     } catch (error) {
       button.disabled = false; registrationStatus(error.message || text.failed, 'error');
@@ -222,6 +221,8 @@
       render();
       return;
     }
+    const mine = event.target.closest('[data-my-shift]');
+    if (mine) return window.TrpAccount.openShift(mine.dataset.myShift);
     const register = event.target.closest('[data-register]');
     if (register) renderRegistration(register.dataset.register);
   }
@@ -247,6 +248,7 @@
   if (!window.__trpShiftCalendarClickBound) {
     window.__trpShiftCalendarClickBound = true;
     document.addEventListener('click', handleCalendarClick);
+    document.addEventListener('trp-my-shifts-change', () => { if (state.events.length) render(); });
   }
   mount();
 }());

@@ -76,7 +76,10 @@ function renderApplicationAccessNotice(access, options = {}) {
   }
   if (options.lockLookup && unavailable.length === page.scopes.length) {
     const lookup = document.getElementById(page.lookupId);
-    if (lookup) lookup.disabled = true;
+    if (lookup) {
+      lookup.dataset.accessClosed = "true";
+      lookup.disabled = true;
+    }
   }
   return unavailable;
 }
