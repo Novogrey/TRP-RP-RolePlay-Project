@@ -50,7 +50,7 @@ html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar::before 
 html[data-trp-liquid-glass]:not([data-trp-interface="classic"]) .navbar-container {
   position: relative;
   isolation: isolate;
-  max-width: 1540px;
+  max-width: 1620px;
   min-height: 60px;
   padding: 3px clamp(8px, 1.1vw, 18px);
   border: 1px solid var(--glass-edge);

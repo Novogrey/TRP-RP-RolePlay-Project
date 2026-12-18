@@ -6,7 +6,8 @@
   const base = new URL('.', document.currentScript.src);
   const roles = {
     everyone: 'everyone', '1086300688692289737': 'Новости', '1086300823501406268': 'Объявления',
-    '1125856654416695458': 'Статус сервера', '1292575573159182367': 'Приказы', '1086300770510569512': 'Опросы'
+    '1125856654416695458': 'Статус сервера', '1292575573159182367': 'Приказы', '1086300770510569512': 'Опросы',
+    '1358518728060305501': 'Сливы'
   };
   let identity, author, rows = [], more = false, quill, loading, draft, dirty, saving, selected;
   const dialog = el('dialog', 'news-editor news-scope');
@@ -95,6 +96,7 @@
         actions.append(share(row));
         ['discord', 'telegram'].forEach((channel, i) => {
           const state = row.delivery?.[i];
+          if (state === 'skipped' || (channel === 'telegram' && row.category === 'sneak-peeks')) return;
           const name = i ? 'Telegram' : 'Discord';
           if (channel === 'telegram' && ['failed', 'waiting'].includes(state)) {
             text.append(el('div', 'ne-row-info', 'Telegram · ' + telegramStatus(row)));
@@ -346,6 +348,7 @@
       }
     };
     $('timing').onchange = refreshButtons;
+    $('category').onchange = refreshDestinations;
     $('edit').oninput = () => { dirty = true; };
     $('close').onclick = close;
     dialog.oncancel = event => { event.preventDefault(); close(); };
@@ -452,6 +455,17 @@
     $('save').textContent = visible(draft) ? t('Снять с публикации', 'Unpublish') : t('Сохранить черновик','Save draft');
     $('publish').textContent = scheduled ? t('Запланировать','Schedule') : visible(draft) ? t('Сохранить','Save') : t('Опубликовать','Publish');
   }
+  function refreshDestinations() {
+    const sneakPeek = $('category').value === 'sneak-peeks';
+    dialog.querySelector('[data-view="4"]').hidden = sneakPeek;
+    $('hint').textContent = visible(draft)
+      ? t('Изменения на сайте не отправляются повторно в каналы.', 'Editing does not resend a post to channels.')
+      : sneakPeek
+        ? t('Бот отправит карточку только в канал сникпиков в Discord. Для пинга отметьте нужные роли.',
+            'The bot will post only in the Discord sneak peeks channel. Select roles to mention them.')
+        : t('При выходе бот отправит карточку со ссылкой в Discord и Telegram. Без галочек — без упоминаний.',
+            'The bot posts a linked card to Discord and Telegram. Uncheck all to skip mentions.');
+  }
   async function edit(row) {
     status('');
     const [, result] = await Promise.all([assets(), row ? request('list', { id: row.id }) : null]);
@@ -468,9 +482,7 @@
     $('pin').checked = !!draft.pinned;
     for (const box of $('mentions').querySelectorAll('input')) box.checked = draft.mentions?.includes(box.value) || false;
     $('mentions').disabled = !!visible(draft);
-    $('hint').textContent = visible(draft)
-      ? t('Изменения на сайте не отправляются повторно в каналы.', 'Editing does not resend a post to channels.')
-      : t('При выходе бот отправит карточку со ссылкой в Discord и Telegram. Без галочек — без упоминаний.', 'The bot posts a linked card to Discord and Telegram. Uncheck all to skip mentions.');
+    refreshDestinations();
     thumbnail($('thumb'), draft.cover);
     $('edit').hidden = false;
     $('view').hidden = true;
@@ -540,8 +552,11 @@
       } else data.publishedAt = visible(draft) ? draft.publishedAt : 'now';
       if (!visible(draft)) {
         const pings = data.mentions.map(id => '@' + roles[id]).join(' ');
+        const destination = data.category === 'sneak-peeks'
+          ? t(' на сайте и в канале сникпиков в Discord?', ' on the website and in the Discord sneak peeks channel?')
+          : t(' на сайте, в Discord и Telegram?', ' on the website, Discord and Telegram?');
         if (!confirm((scheduled ? t('Запланировать на ', 'Schedule for ') + date(data.publishedAt) : t('Опубликовать сейчас', 'Publish now')) +
-            t(' на сайте, в Discord и Telegram?', ' on the website, Discord and Telegram?') + (pings ? '\nDiscord — ' + pings : ''))) return;
+            destination + (pings ? '\nDiscord — ' + pings : ''))) return;
       }
     } else if (draft.publishedAt && !confirm(t('Перевести в черновик? Уже отправленные сообщения останутся в каналах.', 'Move to drafts? Sent messages will stay in their channels.'))) return;
     saving = true;

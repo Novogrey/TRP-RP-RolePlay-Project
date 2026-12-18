@@ -21,6 +21,7 @@ button.ac-entry[hidden] { display: none !important; }
   touch-action: manipulation;
   transition: background-color .15s, box-shadow .15s;
 }
+.navbar-container .trp-nav-tools { gap: 10px !important; }
 #trp-account-toggle {
   flex: none;
   padding: 0;

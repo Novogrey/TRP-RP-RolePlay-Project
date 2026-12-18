@@ -1,3 +1,6 @@
+:root[data-trp-pointer] { caret-color: transparent; }
+:where([data-trp-pointer] :read-write) { caret-color: auto; }
+
 :root.trp-palette-switch,
 :root.trp-palette-switch *,
 :root.trp-palette-switch *::before,

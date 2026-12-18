@@ -537,6 +537,14 @@
   window.TrpColorSchemes = { storageKey, fields, presets, normalizeCustom, normalizeId, resolve, contrast, mode, paint, apply };
   const scriptUrl = document.currentScript?.src;
   if (scriptUrl) {
+    // Hide the browsing caret after a pointer click, but keep keyboard navigation visible.
+    const root = document.documentElement;
+    document.addEventListener('pointerdown', () => root.toggleAttribute('data-trp-pointer', true), true);
+    document.addEventListener('keydown', event => {
+      if (event.key.startsWith('Arrow') || ['Tab', 'Home', 'End', 'PageUp', 'PageDown', 'F7'].includes(event.key)) {
+        root.removeAttribute('data-trp-pointer');
+      }
+    }, true);
     watchSeasons(scriptUrl);
     applyLiquidGlass(scriptUrl);
     window.addEventListener('pageshow', event => {

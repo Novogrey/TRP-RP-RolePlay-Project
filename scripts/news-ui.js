@@ -63,7 +63,8 @@
     events: ['События', 'Events', 'background-events'],
     transport: ['Транспорт', 'Transport', 'background-light'],
     updates: ['Обновления', 'Updates', 'background-updates'],
-    community: ['Сообщество', 'Community', 'background-launches']
+    community: ['Сообщество', 'Community', 'background-launches'],
+    'sneak-peeks': ['Сникпики', 'Sneak peeks', 'background']
   };
   const category = name => t(...(categories[name] || categories.project));
   const date = value => new Date(value).toLocaleString(t('ru-RU', 'en-GB'), {
