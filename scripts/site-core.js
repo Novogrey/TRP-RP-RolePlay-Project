@@ -3,6 +3,7 @@
 
   const FALLBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxvVIH5tTUNYTlDWHVNv26FQggpRNm-ac4GBmwhrqn_8KcqD2_AGOUt3W6c4v2zPbk9/exec';
   const REFRESH_INTERVAL_MS = 60 * 1000;
+  const cacheKey = 'trp-public-announcements-v1';
   let loading = false;
 
   window.TRP_SITE_ANNOUNCEMENTS = [];
@@ -26,6 +27,11 @@
         throw new Error(result?.error || 'Announcement API returned an invalid response.');
       }
       window.TRP_SITE_ANNOUNCEMENTS = result.announcements;
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({
+          endpoint: endpoint(), time: Date.now(), announcements: result.announcements
+        }));
+      } catch { /* Optional, including when storage is disabled. */ }
       if (Array.isArray(result.news)) {
         window.dispatchEvent(new CustomEvent('trp-news-index', { detail: result.news }));
       }
@@ -38,8 +44,24 @@
   }
 
   function start() {
-    refresh();
-    window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    // Keep the original poll deadline across navigation. The news page itself
+    // needs a fresh index, and manual refreshes after edits always bypass this.
+    const poll = () => {
+      refresh();
+      window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(cacheKey));
+      const age = Date.now() - saved?.time;
+      if (saved?.endpoint === endpoint() && age >= 0 && age < REFRESH_INTERVAL_MS &&
+          Array.isArray(saved.announcements) && !location.pathname.includes('/news/')) {
+        window.TRP_SITE_ANNOUNCEMENTS = saved.announcements;
+        window.dispatchEvent(new CustomEvent('trp-site-announcements-updated'));
+        window.setTimeout(poll, REFRESH_INTERVAL_MS - age);
+        return;
+      }
+    } catch { /* Fetch normally if the cache cannot be read. */ }
+    poll();
   }
 
   if (document.readyState === 'loading') {
@@ -131,8 +153,8 @@
   }
 
   // Each form keeps its own eligibility check. The account supplies the signed-in identity.
-  function bindAccount(button, check) {
-    const connect = () => window.TrpAccount.bind(button, check);
+  function bindAccount(button, check, form) {
+    const connect = () => window.TrpAccount.bind(button, check, form);
     if (window.TrpAccount) connect();
     else document.addEventListener('trp-account-ready', connect, { once: true });
   }
@@ -207,8 +229,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
-    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account2') });
+    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=account2') });
   }
 
   async function loadFirstClassExamPage() {
@@ -221,8 +243,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
-    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account2') });
+    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=account2') });
   }
 
   async function loadShiftCalendarPage() {
@@ -276,8 +298,8 @@
     window.setTimeout(syncLabels, 500);
   });
   window.TrpInstallNavigation = { sync: syncLabels, boot, bindAccount };
-  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=2') });
-  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=3') })
+  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=3') });
+  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=4') })
     .catch(() => console.error('Site account unavailable'));
 }());;
 (function () {

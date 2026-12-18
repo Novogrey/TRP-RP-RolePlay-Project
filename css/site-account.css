@@ -128,6 +128,15 @@ html:has(#trp-account[open]) { overflow: hidden; }
 #trp-account dd { text-align: right; font-weight: 550; }
 #trp-account .ac-balance { padding: 12px 0; text-align: center; }
 #trp-account .ac-balance strong { display: block; font-size: 17px; }
+#trp-account .ac-theory {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  background: var(--ac-soft);
+  border-radius: 14px;
+}
+#trp-account .ac-score { color: var(--ac-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#trp-account .ac-theory a { justify-self: start; font-weight: 600; margin-top: 3px; }
 #trp-account .ac-balance div + div { border-left: 1px solid var(--ac-line); }
 #trp-account .ac-roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
 #trp-account .ac-roles span, #trp-account .ac-status { font-size: 12px; font-weight: 600; background: var(--ac-soft); padding: 5px 9px; border-radius: 12px; }

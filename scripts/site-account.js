@@ -63,6 +63,7 @@
   let tab = 'profile';
   let filter = 'all';
   let applications = null;
+  let historyUpdated = 0;
   let historyBusy = false;
   let historyError = false;
   let shiftsBusy = false;
@@ -97,7 +98,8 @@
         signal: controller.signal
       });
       if (response.status >= 500) throw accountError('ACCOUNT_PROXY_UNAVAILABLE');
-      const data = await response.clone().json().catch(() => null);
+      const body = payload.system === 'worker-profile' ? response.clone() : response;
+      const data = await body.json().catch(() => null);
       if (!data || typeof data.ok !== 'boolean') throw accountError('INVALID_RESPONSE');
       // The old application submission handler includes expiresAt on errors.
       // A failure from that handler cannot tell us whether this session is valid.
@@ -141,6 +143,7 @@
   function clearSession() {
     sessionVersion++;
     profile = applications = null;
+    for (const binding of bindings.values()) binding.pending = null;
     rememberAvatar(null);
     tab = 'profile';
     token = legacy = '';
@@ -191,6 +194,7 @@
       }
       if (returnToForm && dialog.open) dialog.close();
     } catch (error) {
+      for (const binding of bindings.values()) binding.pending = null;
       if (deniedCodes.includes(error.code)) {
         clearSession();
         message = error.code === 'NOT_MEMBER' ? t('Аккаунт не найден на сервере проекта.', 'Account not found on the project server.')
@@ -332,12 +336,38 @@
     row.append(el('dt', '', label), dd);
     return row;
   }
+  function theoryCard(result) {
+    const card = el('div', 'ac-theory');
+    const head = el('div', 'ac-meta');
+    head.append(el('h3', '', t('Теория на 1-й класс', 'First-class theory')));
+    card.append(head);
+    if (!result) {
+      card.append(el('span', 'ac-muted', t('Не удалось получить результат.', 'Result unavailable.')));
+      return card;
+    }
+    const { status, score, maximumScore, passingScore } = result;
+    const passed = status === 'passed';
+    const pending = status === 'pending';
+    if (score != null && !pending) head.append(el('strong', 'ac-score', score + ' / ' + maximumScore));
+    const label = passed ? t('Зачтено', 'Passed') : pending ? t('На проверке', 'Under review')
+      : status === 'failed' ? t('Не зачтено', 'Not passed') : t('Тест не пройден', 'Not taken yet');
+    const threshold = t('Проходной балл — ', 'Pass mark — ') + passingScore + t(' из ', ' of ') + maximumScore;
+    const note = [label, result.date && date(result.date), threshold].filter(Boolean).join(' · ');
+    card.append(el('span', 'ac-muted', note));
+    if (!pending) {
+      card.append(passed
+        ? link(t('Подать заявку на практику', 'Apply for the practical exam'), 'forms/applications/exam/')
+        : link(t('Перейти к тесту', 'Open test'), 'forms/tests/'));
+    }
+    return card;
+  }
   function details() {
     const p = profile;
     const next = currentShifts()[0];
     if (next) main.append(nextShiftButton(next));
     if (!persistent) main.append(el('p', 'ac-warning', t('Браузер заблокировал сохранение входа.', 'Your browser blocked session storage.')));
     if (p.sections.length) main.append(link(t('Администрация', 'Administration') + '  ↗', 'admin/', 'ac-admin'));
+    if (p.firstClassTheory !== undefined) main.append(theoryCard(p.firstClassTheory));
     const rows = el('dl', 'ac-list');
     const roblox = link(p.roblox || p.robloxId, 'https://www.roblox.com/users/' + encodeURIComponent(p.robloxId) + '/profile');
     roblox.target = '_blank';
@@ -374,6 +404,7 @@
       if (version !== sessionVersion) return;
       if (!Array.isArray(result.applications)) throw new Error('Invalid application history');
       applications = result.applications;
+      historyUpdated = Date.now();
     } catch (error) {
       if (version !== sessionVersion) return;
       if (deniedCodes.includes(error.code)) return invalidate();
@@ -591,7 +622,10 @@
       const b = action(label, () => {
         if (tab === key) return;
         tab = key;
-        if (key === 'history') { filter = 'all'; loadHistory(); }
+        if (key === 'history') {
+          filter = 'all';
+          if (!applications || historyError || Date.now() - historyUpdated > 20000) loadHistory();
+        }
         if (key === 'shifts' && Date.now() - shiftsUpdated > 60000) loadShifts();
         render();
         main.scrollTop = 0;
@@ -605,16 +639,33 @@
     else details();
   }
 
+  function readWorkerProfile(action, lang) {
+    return readAccount({ system: 'worker-profile', action, language: lang, workerIdentifier: token });
+  }
+  // Both endpoints validate the session. Overlap the two reads on a returning
+  // visit, but only hand the form its result after account verification.
+  function prepareForm(binding) {
+    if (!token || !binding.form || binding.pending) return;
+    const lang = language();
+    const { action, configUrl } = binding.form;
+    if (configUrl) Promise.resolve().then(() => window.TrpApplicationAccess.fetchConfig(configUrl())).catch(() => {});
+    const request = readWorkerProfile(action, lang);
+    request.catch(() => {}); // The form may never open if authentication fails.
+    binding.pending = { action, lang, request };
+  }
+
   // The token never becomes a DOM value, a URL parameter or a form field.
   function syncButton(button, binding) {
     if (!button.isConnected) { bindings.delete(button); return; }
     if (binding.started) return;
     button.classList.add('ac-entry');
     if (button.dataset.accessClosed) {
+      binding.pending = null;
       button.hidden = true;
       return;
     }
     if (!profile) {
+      if (busy) prepareForm(binding);
       button.disabled = busy;
       button.textContent = busy ? loading() : buttonTitle();
       return;
@@ -630,11 +681,11 @@
     button.hidden = true;
     Promise.resolve().then(binding.check).then(ready => {
       button.hidden = Boolean(ready || button.dataset.accessClosed);
-    }).catch(() => { button.hidden = false; });
+    }).catch(() => { button.hidden = false; }).finally(() => { binding.pending = null; });
   }
-  function bind(button, check) {
+  function bind(button, check, form) {
     if (!button || bindings.has(button)) return;
-    const binding = { check, started: false };
+    const binding = { check, form, started: false };
     bindings.set(button, binding);
     button.addEventListener('click', () => {
       if (!binding.started) return open(true);
@@ -668,6 +719,14 @@
   window.TrpAccount = {
     bind, open, profile: () => profile, credential: () => profile ? token : '',
     myShifts: currentShifts,
+    applicationSubmitted(type) {
+      historyUpdated = 0;
+      if (type !== 'first-class-exam') return;
+      const result = profile?.firstClassTheory;
+      if (!result || result.status === 'passed') return;
+      profile.firstClassTheory = { ...result, status: 'pending', score: null, number: null, date: new Date() };
+      if (dialog.open && tab === 'profile') render();
+    },
     openShift: code => open(false, code),
     shiftRegistered(shift) {
       if (!profile) return;
@@ -675,7 +734,17 @@
       setShifts([...profile.shifts.filter(item => item.code !== shift.code), shift]);
     },
     async fetchProfile(action, lang) {
-      const { response, data } = await readAccount({ system: 'worker-profile', action, language: lang, workerIdentifier: token });
+      if (!profile || !token) throw accountError('INVALID_WORKER_IDENTIFIER');
+      let prepared;
+      for (const binding of bindings.values()) {
+        if (binding.pending?.action !== action || binding.pending.lang !== lang) continue;
+        prepared = binding.pending.request;
+        binding.pending = null;
+        break;
+      }
+      const version = sessionVersion;
+      const { response, data } = await (prepared || readWorkerProfile(action, lang));
+      if (version !== sessionVersion) throw accountError('INVALID_WORKER_IDENTIFIER');
       if (data.code === 'INVALID_WORKER_IDENTIFIER') invalidate();
       return response;
     }

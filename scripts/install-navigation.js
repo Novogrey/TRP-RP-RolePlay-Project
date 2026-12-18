@@ -50,8 +50,8 @@
   }
 
   // Each form keeps its own eligibility check. The account supplies the signed-in identity.
-  function bindAccount(button, check) {
-    const connect = () => window.TrpAccount.bind(button, check);
+  function bindAccount(button, check, form) {
+    const connect = () => window.TrpAccount.bind(button, check, form);
     if (window.TrpAccount) connect();
     else document.addEventListener('trp-account-ready', connect, { once: true });
   }
@@ -126,8 +126,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
-    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account2') });
+    await loadAsset('script', { src: siteUrl('scripts/personnel-applications.js?v=account2') });
   }
 
   async function loadFirstClassExamPage() {
@@ -140,8 +140,8 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account1') });
-    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=account1') });
+    await loadAsset('script', { src: siteUrl('scripts/form-application-access.js?v=account2') });
+    await loadAsset('script', { src: siteUrl('scripts/first-class-exam.js?v=account2') });
   }
 
   async function loadShiftCalendarPage() {
@@ -195,7 +195,7 @@
     window.setTimeout(syncLabels, 500);
   });
   window.TrpInstallNavigation = { sync: syncLabels, boot, bindAccount };
-  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=2') });
-  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=3') })
+  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=3') });
+  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=4') })
     .catch(() => console.error('Site account unavailable'));
 }());

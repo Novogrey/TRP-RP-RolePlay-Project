@@ -313,15 +313,12 @@ function initAdministrativeApplicationForm() {
     updateProgress("account");
     try {
       const [configResult, profileResult] = await Promise.all([
-        fetch(
-          endpoint({
+        window.TrpApplicationAccess.fetchConfig(endpoint({
             action: "administrative-config",
             formType: "vacation",
             language: lang(),
             _: Date.now()
-          }),
-          { cache: "no-store" }
-        ).then(readResponse),
+          })).then(readResponse),
         window.TrpAccount.fetchProfile('administrative-profile', lang()).then(readResponse)
       ]);
       state.config = configResult.config;
@@ -395,6 +392,7 @@ function initAdministrativeApplicationForm() {
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      window.TrpAccount.applicationSubmitted?.();
       showStatus(result.message || copy("submitted"), "success");
       [...form.elements].forEach((element) => {
         element.disabled = true;
@@ -411,7 +409,7 @@ function initAdministrativeApplicationForm() {
   byId("early-return-reason").placeholder = copy("reasonPlaceholder");
   setConditionalFieldState(byId("vacation-fields"), false);
   setConditionalFieldState(byId("early-return-fields"), false);
-  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile, { action: 'administrative-profile' });
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

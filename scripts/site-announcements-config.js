@@ -3,6 +3,7 @@
 
   const FALLBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxvVIH5tTUNYTlDWHVNv26FQggpRNm-ac4GBmwhrqn_8KcqD2_AGOUt3W6c4v2zPbk9/exec';
   const REFRESH_INTERVAL_MS = 60 * 1000;
+  const cacheKey = 'trp-public-announcements-v1';
   let loading = false;
 
   window.TRP_SITE_ANNOUNCEMENTS = [];
@@ -26,6 +27,11 @@
         throw new Error(result?.error || 'Announcement API returned an invalid response.');
       }
       window.TRP_SITE_ANNOUNCEMENTS = result.announcements;
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({
+          endpoint: endpoint(), time: Date.now(), announcements: result.announcements
+        }));
+      } catch { /* Optional, including when storage is disabled. */ }
       if (Array.isArray(result.news)) {
         window.dispatchEvent(new CustomEvent('trp-news-index', { detail: result.news }));
       }
@@ -38,8 +44,24 @@
   }
 
   function start() {
-    refresh();
-    window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    // Keep the original poll deadline across navigation. The news page itself
+    // needs a fresh index, and manual refreshes after edits always bypass this.
+    const poll = () => {
+      refresh();
+      window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(cacheKey));
+      const age = Date.now() - saved?.time;
+      if (saved?.endpoint === endpoint() && age >= 0 && age < REFRESH_INTERVAL_MS &&
+          Array.isArray(saved.announcements) && !location.pathname.includes('/news/')) {
+        window.TRP_SITE_ANNOUNCEMENTS = saved.announcements;
+        window.dispatchEvent(new CustomEvent('trp-site-announcements-updated'));
+        window.setTimeout(poll, REFRESH_INTERVAL_MS - age);
+        return;
+      }
+    } catch { /* Fetch normally if the cache cannot be read. */ }
+    poll();
   }
 
   if (document.readyState === 'loading') {

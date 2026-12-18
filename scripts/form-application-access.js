@@ -28,7 +28,32 @@ function formatApplicationAccessMessage(message) {
     .replaceAll("**", "");
 }
 
+// The availability notice and the form use the same public settings.
+const applicationConfigs = new Map();
+async function fetchApplicationConfig(input) {
+  const url = new URL(input);
+  url.searchParams.delete("_");
+  url.searchParams.sort();
+  const key = url.href;
+  let entry = applicationConfigs.get(key);
+  if (!entry || entry.expires <= Date.now()) {
+    entry = { expires: Infinity };
+    entry.promise = fetch(input, { cache: "no-store" }).then(async response => {
+      const data = await response.clone().json().catch(() => null);
+      if (response.ok && data?.ok && data.config) entry.expires = Date.now() + 15000;
+      else applicationConfigs.delete(key);
+      return response;
+    }).catch(error => {
+      applicationConfigs.delete(key);
+      throw error;
+    });
+    applicationConfigs.set(key, entry);
+  }
+  return (await entry.promise).clone();
+}
+
 window.TrpApplicationAccess = Object.freeze({
+  fetchConfig: fetchApplicationConfig,
   formatMessage: formatApplicationAccessMessage,
   render: renderApplicationAccessNotice
 });
@@ -100,7 +125,7 @@ function initApplicationAccessNotice() {
   if (page.formType) url.searchParams.set("formType", page.formType);
   url.searchParams.set("_", Date.now());
 
-  fetch(url.toString(), { cache: "no-store" })
+  fetchApplicationConfig(url.toString())
     .then((response) => response.json())
     .then((result) => {
       if (!result?.ok) return;

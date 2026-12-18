@@ -304,11 +304,11 @@ function initRepairApplicationForm() {
 
   async function loadConfig() {
     if (!apiBase || apiBase.startsWith("PASTE_")) throw new Error(copy("loadFailed"));
-    const result = await fetch(endpoint({
+    const result = await window.TrpApplicationAccess.fetchConfig(endpoint({
       action: "repair-config",
       language: language(),
       _: Date.now()
-    }), { cache: "no-store" }).then(readResponse);
+    })).then(readResponse);
     state.config = result.config;
     const access = result.config.applicationAccess?.repair_service;
     if (access && !access.allowed) {
@@ -329,9 +329,11 @@ function initRepairApplicationForm() {
     button.disabled = true;
     showStatus(copy("loading"));
     try {
-      const configAvailable = await loadConfig();
+      const [configAvailable, profileResult] = await Promise.all([
+        loadConfig(),
+        window.TrpAccount.fetchProfile('repair-profile', language()).then(readResponse)
+      ]);
       if (!configAvailable) return;
-      const profileResult = await window.TrpAccount.fetchProfile('repair-profile', language()).then(readResponse);
       state.profile = profileResult.profile;
       state.service = null;
       state.repairType = null;
@@ -407,6 +409,7 @@ function initRepairApplicationForm() {
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      window.TrpAccount.applicationSubmitted?.();
       [...form.elements].forEach((element) => { element.disabled = true; });
       showStatus(result.message, "success");
       renderResult(result);
@@ -420,12 +423,11 @@ function initRepairApplicationForm() {
     if (state.service === "repainting") renderLiveries();
     clearStatus();
   });
-  window.TrpInstallNavigation.bindAccount(byId("lookup-repair-profile"), lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-repair-profile"), lookupProfile, { action: 'repair-profile' });
   form.addEventListener("submit", submitApplication);
   setConditionalSection("repair-fields", false);
   setConditionalSection("repainting-fields", false);
   updateProgress("account");
-  loadConfig().catch((error) => showStatus(error.message || copy("loadFailed"), "error"));
 }
 
 if (typeof reinitializeEventListeners === "function") {

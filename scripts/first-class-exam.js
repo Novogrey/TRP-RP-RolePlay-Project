@@ -27,6 +27,8 @@
   const apiBase = String(window.TRP_APPLICATIONS_API_URL || '').trim();
   const state = { config: null, profile: null };
 
+  const configUrl = () => endpoint({ action: 'first-class-exam-config', language: language() });
+
   function endpoint(parameters) {
     const url = new URL(apiBase);
     Object.entries(parameters).forEach(([key, value]) => url.searchParams.set(key, value));
@@ -172,7 +174,7 @@
     status(c('loading'));
     try {
       const [config, profile] = await Promise.all([
-        fetch(endpoint({ action: 'first-class-exam-config', language: language() })).then(read),
+        window.TrpApplicationAccess.fetchConfig(configUrl()).then(read),
         window.TrpAccount.fetchProfile('first-class-exam-profile', language()).then(read)
       ]);
       state.config = config.config;
@@ -210,6 +212,7 @@
         paidVehicles, answers
       }) });
       const result = await fetch(apiBase, { method: 'POST', body }).then(read);
+      window.TrpAccount.applicationSubmitted?.('first-class-exam');
       status(result.message || c('submitted'), 'success');
       [...form.elements].forEach(element => { element.disabled = true; });
       progress('review');
@@ -240,7 +243,7 @@
         </section><div id="first-class-status" class="application-status" hidden></div>
         <button id="first-class-submit" class="submit-button" type="submit" disabled>${c('submit')}</button>
       </main></form></div>`;
-    window.TrpInstallNavigation.bindAccount(document.getElementById('first-class-lookup'), lookup);
+    window.TrpInstallNavigation.bindAccount(document.getElementById('first-class-lookup'), lookup, { action: 'first-class-exam-profile', configUrl });
     document.getElementById('first-class-form').addEventListener('submit', submit);
   }
 

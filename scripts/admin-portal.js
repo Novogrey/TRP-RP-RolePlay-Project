@@ -25,8 +25,8 @@
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
       accessText: 'Введите личный идентификатор работника. Доступ к каждому разделу определяется отдельно.',
       denied: 'Для этого идентификатора нет доступных разделов администрации.',
-      failedSection: 'Не удалось проверить доступ. Попробуйте войти снова.',
-      failedNews: 'Не удалось загрузить редактор новостей. Повторите вход или проверьте версию бота.',
+      failedSection: 'Не удалось загрузить раздел. Нажмите на вкладку ещё раз.',
+      failedNews: 'Не удалось загрузить редактор новостей. Нажмите на вкладку «Новости» ещё раз.',
       checking: 'Проверяем права доступа…',
       identifier: 'Идентификатор работника', login: 'Войти', applications: 'Заявления', shifts: 'Смены и РП-сессии', serverStatus: 'Статус сервера',
       vehicles: 'Автотранспорт', openApplications: 'Открытые заявления',
@@ -103,8 +103,8 @@
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
       accessText: 'Enter your personal employee identifier. Access is checked separately for each section.',
       denied: 'No administration sections are available for this identifier.',
-      failedSection: 'Could not verify access. Try signing in again.',
-      failedNews: 'Could not load the news editor. Try signing in again or check the bot version.',
+      failedSection: 'Could not load this section. Select the tab again to retry.',
+      failedNews: 'Could not load the news editor. Select News again to retry.',
       checking: 'Checking your permissions…',
       identifier: 'Employee identifier', login: 'Sign in', applications: 'Applications', shifts: 'Shifts and RP sessions', serverStatus: 'Server status',
       vehicles: 'Vehicles', openApplications: 'Open applications', openApplicationsText: 'Only applications available for your review are shown.',
@@ -1721,57 +1721,69 @@
       announcements: () => window.TrpAdminAnnouncements.authorize(identifier, state.language),
       vehicles: () => loadVehicles(true)
     };
-    const failures = new Map();
-    try {
-      await Promise.all(tabs.map(async tab => {
-        const section = tab.dataset.tab;
-        if (!window.TrpAccount.profile().sections.includes(section)) return;
-        try {
-          await checks[section]();
-          tab.hidden = false;
-        } catch (error) {
-          tab.hidden = true;
-          failures.set(section, error);
+    // The verified account supplies the navigation. Each panel still has its own
+    // server-side check, but opening one panel need not fetch the other five.
+    const loads = new Map();
+    let selected;
+    async function selectTab(tab) {
+      if (tab.hidden || workspace.hidden || (selected === tab && loads.has(tab.dataset.tab))) return;
+      const section = tab.dataset.tab;
+      selected = tab;
+      for (const item of tabs) {
+        item.classList.toggle('is-active', item === tab);
+        item.setAttribute('aria-selected', String(item === tab));
+      }
+      document.querySelectorAll('.admin-panel').forEach(panel => {
+        panel.hidden = true;
+        panel.classList.remove('is-active');
+      });
+      history.replaceState(null, '', '#' + section);
+      if (!loads.has(section)) {
+        tab.setAttribute('aria-busy', 'true');
+        loads.set(section, Promise.resolve().then(checks[section]));
+      }
+      setNotice('admin-notice', t('checking'), '');
+      try {
+        await loads.get(section);
+        if (selected !== tab) return;
+        const panel = byId(section);
+        panel.hidden = false;
+        panel.classList.add('is-active');
+        setNotice('admin-notice', '', 'success');
+      } catch (error) {
+        loads.delete(section);
+        const denied = ['INVALID_WORKER_IDENTIFIER','NO_ACCESS','REVIEW_DENIED','NOT_MEMBER','NOT_VERIFIED'].includes(error?.code);
+        if (denied) tab.hidden = true;
+        if (selected !== tab) return;
+        if (denied) {
+          const next = tabs.find(item => !item.hidden);
+          if (next) return selectTab(next);
         }
-      }));
-    } finally {
-      byId('admin-login').disabled = false;
+        setNotice('admin-notice', denied ? t('denied') : t(section === 'news' ? 'failedNews' : 'failedSection'), 'error');
+      } finally {
+        tab.removeAttribute('aria-busy');
+      }
     }
-    const permitted = tabs.filter(tab => !tab.hidden);
-    const denied = new Set(['INVALID_WORKER_IDENTIFIER','NO_ACCESS','REVIEW_DENIED','NOT_MEMBER','NOT_VERIFIED']);
-    const failedNews = failures.has('news') && !denied.has(failures.get('news')?.code);
-    if (!permitted.length) {
-      state.identifier = '';
-      const errors = [...failures.values()];
-      const invalid = errors.find(error => error?.code === 'INVALID_WORKER_IDENTIFIER');
-      const failed = errors.some(error => !denied.has(error?.code) && error?.code !== 'INVALID_REQUEST');
-      return setNotice('admin-notice', invalid?.message || t(failedNews ? 'failedNews' : failed ? 'failedSection' : 'denied'), 'error');
+    for (const tab of tabs) {
+      const section = tab.dataset.tab;
+      tab.hidden = !window.TrpAccount.profile().sections.includes(section);
+      tab.onclick = () => selectTab(tab);
     }
+    const initial = tabs.find(tab => !tab.hidden && tab.dataset.tab === requested) || tabs.find(tab => !tab.hidden);
+    byId('admin-login').disabled = false;
+    if (!initial) return setNotice('admin-notice', t('denied'), 'error');
     workspace.hidden = false;
-    const initial = permitted.find(tab => tab.dataset.tab === requested) || permitted[0];
-    initial.click();
     byId('admin-auth').hidden = true;
-    if (failedNews) setNotice('admin-notice', t('failedNews'), 'error');
-    else if (requested === 'news' && failures.has('news')) setNotice('admin-notice', failures.get('news').message, 'error');
-    else setNotice('admin-notice', '', 'success');
-    return true;
+    await selectTab(initial);
+    if (tabs.some(tab => !tab.hidden)) return true;
+    workspace.hidden = true;
+    byId('admin-auth').hidden = false;
+    state.identifier = '';
+    return false;
   }
 
   function bind() {
     document.body.classList.toggle('dark-mode', (localStorage.getItem('theme') || 'dark') === 'dark');
-    document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
-      if (tab.hidden || byId('admin-workspace').hidden) return;
-      document.querySelectorAll('.admin-tab').forEach(item => {
-        item.classList.toggle('is-active', item === tab);
-        item.setAttribute('aria-selected', String(item === tab));
-      });
-      document.querySelectorAll('.admin-panel').forEach(panel => {
-        const active = panel.id === tab.dataset.tab;
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
-      });
-      history.replaceState(null, '', `#${tab.dataset.tab}`);
-    }));
     byId('refresh-applications').addEventListener('click', () => refreshApplications().catch(error => setNotice('admin-notice', error.message, 'error')));
     byId('refresh-shifts').addEventListener('click', () => loadShifts().catch(error => setNotice('shift-notice', error.message, 'error')));
     byId('shift-page-previous').addEventListener('click', () => loadShifts(Math.max(0, state.shiftPage - 1)));

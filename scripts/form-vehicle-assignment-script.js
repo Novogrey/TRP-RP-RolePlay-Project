@@ -273,14 +273,11 @@ function initVehicleAssignmentForm() {
     showStatus(copy("loading"));
     try {
       const [configResult, profileResult] = await Promise.all([
-        fetch(
-          endpoint({
+        window.TrpApplicationAccess.fetchConfig(endpoint({
             action: "vehicle-assignment-config",
             language: lang(),
             _: Date.now(),
-          }),
-          { cache: "no-store" },
-        ).then(readResponse),
+          })).then(readResponse),
         window.TrpAccount.fetchProfile('vehicle-assignment-profile', lang()).then(readResponse),
       ]);
       state.config = configResult.config;
@@ -378,7 +375,7 @@ function initVehicleAssignmentForm() {
     }
   }
 
-  window.TrpInstallNavigation.bindAccount(byId("lookup-vehicle-profile"), lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-vehicle-profile"), lookupProfile, { action: 'vehicle-assignment-profile' });
   form.addEventListener("submit", submitOperation);
   setFieldState(byId("current-vehicle-field"), false);
   setFieldState(byId("new-vehicle-field"), false);

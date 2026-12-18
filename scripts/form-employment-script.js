@@ -335,15 +335,12 @@ function initEmploymentApplicationForm() {
     updateProgress("account");
     try {
       const [configResult, profileResult] = await Promise.all([
-        fetch(
-          endpoint({
+        window.TrpApplicationAccess.fetchConfig(endpoint({
             action: "administrative-config",
             formType: "employment",
             language: lang(),
             _: Date.now()
-          }),
-          { cache: "no-store" }
-        ).then(readResponse),
+          })).then(readResponse),
         window.TrpAccount.fetchProfile('administrative-profile', lang()).then(readResponse)
       ]);
       state.config = selectEmploymentConfig(configResult.config);
@@ -417,6 +414,7 @@ function initEmploymentApplicationForm() {
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      window.TrpAccount.applicationSubmitted?.();
       showStatus(`${result.message || copy("submitted")} ${copy("reviewDeadline")}`, "success");
       [...form.elements].forEach((element) => {
         element.disabled = true;
@@ -433,7 +431,7 @@ function initEmploymentApplicationForm() {
   byId("reinstatement-reason").placeholder = copy("reasonPlaceholder");
   setConditionalFieldState(byId("resignation-fields"), false);
   setConditionalFieldState(byId("reinstatement-fields"), false);
-  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile, { action: 'administrative-profile' });
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

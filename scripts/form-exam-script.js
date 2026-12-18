@@ -1107,10 +1107,7 @@ function initTrainingApplicationForm() {
     updateProgress("account");
     try {
       const [configResult, profileResult] = await Promise.all([
-        fetch(
-          endpoint({ action: "config", language: lang(), _: Date.now() }),
-          { cache: "no-store" }
-        ).then(readResponse),
+        window.TrpApplicationAccess.fetchConfig(endpoint({ action: "config", language: lang(), _: Date.now() })).then(readResponse),
         window.TrpAccount.fetchProfile('profile', lang()).then(readResponse)
       ]);
       state.config = configResult.config;
@@ -1174,6 +1171,7 @@ function initTrainingApplicationForm() {
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      window.TrpAccount.applicationSubmitted?.();
       showStatus(result.message || copy("submitted"), "success");
       [...form.elements].forEach((element) => { element.disabled = true; });
       updateProgress("review");
@@ -1184,7 +1182,7 @@ function initTrainingApplicationForm() {
     }
   }
 
-  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile);
+  window.TrpInstallNavigation.bindAccount(byId("lookup-profile"), lookupProfile, { action: 'profile' });
   form.addEventListener("submit", submitApplication);
   updateProgress("account");
 }

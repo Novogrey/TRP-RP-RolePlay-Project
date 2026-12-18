@@ -79,6 +79,8 @@
   const apiBase = String(window.TRP_APPLICATIONS_API_URL || '').trim();
   const state = { form: null, profile: null };
 
+  const configUrl = () => endpoint({ action: 'personnel-config', scope, language: language() });
+
   function endpoint(parameters) {
     const url = new URL(apiBase);
     Object.entries(parameters).forEach(([key, value]) => url.searchParams.set(key, value));
@@ -218,7 +220,7 @@
     showStatus(t('loading'));
     try {
       const [configResult, profileResult] = await Promise.all([
-        fetch(endpoint({ action: 'personnel-config', scope, language: language() })).then(readResponse),
+        window.TrpApplicationAccess.fetchConfig(configUrl()).then(readResponse),
         window.TrpAccount.fetchProfile('personnel-profile', language()).then(readResponse)
       ]);
       state.form = configResult.config.forms[0];
@@ -272,6 +274,7 @@
       };
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
       const result = await fetch(apiBase, { method: 'POST', body }).then(readResponse);
+      window.TrpAccount.applicationSubmitted?.();
       showStatus(result.message || t('submitted'), 'success');
       [...form.elements].forEach(element => { element.disabled = true; });
       setProgress('review');
@@ -318,7 +321,7 @@
       </div>`;
     const form = document.getElementById('personnel-application-form');
     form.addEventListener('submit', submit);
-    window.TrpInstallNavigation.bindAccount(document.getElementById('personnel-lookup'), lookupProfile);
+    window.TrpInstallNavigation.bindAccount(document.getElementById('personnel-lookup'), lookupProfile, { action: 'personnel-profile', configUrl });
   }
 
   if (!apiBase) return;
