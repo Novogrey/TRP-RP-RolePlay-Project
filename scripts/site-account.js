@@ -25,7 +25,32 @@
   const buttonTitle = () => t('Войти по идентификатору', 'Sign in with employee ID');
   const loading = () => t('Проверяем профиль…', 'Checking profile…');
   const retry = () => t('Повторить', 'Try again');
-  const unavailable = () => t('Не удалось связаться с сервером. Попробуйте ещё раз.', 'Could not reach the server. Please try again.');
+  function failureMessage(code) {
+    switch (code) {
+      case 'ACCOUNT_ROUTING':
+        return t('Сервис входа требует обновления. Передайте администрации код ACCOUNT_ROUTING.',
+          'The sign-in service needs an update. Report ACCOUNT_ROUTING to the administrators.');
+      case 'UNAUTHORIZED':
+        return t('Сервер отклонил запрос сайта. Сообщите администрации об ошибке связи с ботом.',
+          'The server rejected the website request. Please contact the administrators.');
+      case 'ACCOUNT_PROXY_UNAVAILABLE':
+        return t('Google Apps Script не смог подключиться к боту. Повторите попытку через минуту.',
+          'Google Apps Script could not reach the bot. Try again in a minute.');
+      case 'ACCOUNT_UNAVAILABLE':
+      case 'DATABASE_UNAVAILABLE':
+        return t('Бот временно не может загрузить данные аккаунта. Попробуйте позже.',
+          'The bot cannot load your account data right now. Please try again later.');
+      case 'INVALID_BOT_RESPONSE':
+      case 'INVALID_RESPONSE':
+        return t('Сервис аккаунтов вернул неожиданный ответ. Сообщите администрации об ошибке.',
+          'The account service returned an unexpected response. Please contact the administrators.');
+      case 'TIMEOUT':
+        return t('Сервер долго не отвечает. Попробуйте ещё раз.', 'The server took too long to respond. Please retry.');
+      default:
+        return t('Не удалось подключиться к сервису аккаунтов. Проверьте соединение и повторите попытку.',
+          'Could not reach the account service. Check your connection and try again.');
+    }
+  }
   const expired = () => t('Сессия истекла или идентификатор изменился. Войдите снова.', 'Session expired or employee ID changed. Please sign in again.');
   const deniedCodes = ['INVALID_WORKER_IDENTIFIER', 'NOT_MEMBER', 'NOT_VERIFIED'];
   let token = storage.read(sessionKey);
@@ -59,17 +84,58 @@
     } catch { /* The full profile is always loaded from the server. */ }
   }
 
-  function post(payload) {
-    return fetch(api, {
-      method: 'POST', cache: 'no-store', credentials: 'omit',
-      body: new URLSearchParams({ payload: JSON.stringify(payload) }),
-      signal: AbortSignal.timeout(35000)
-    });
+  function accountError(code) {
+    return Object.assign(new Error(failureMessage(code)), { code });
+  }
+  async function post(payload) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 35000);
+    try {
+      const response = await fetch(api, {
+        method: 'POST', cache: 'no-store', credentials: 'omit',
+        body: new URLSearchParams({ payload: JSON.stringify(payload) }),
+        signal: controller.signal
+      });
+      if (response.status >= 500) throw accountError('ACCOUNT_PROXY_UNAVAILABLE');
+      const data = await response.clone().json().catch(() => null);
+      if (!data || typeof data.ok !== 'boolean') throw accountError('INVALID_RESPONSE');
+      // The old application submission handler includes expiresAt on errors.
+      // A failure from that handler cannot tell us whether this session is valid.
+      if (data.code === 'INVALID_APPLICATION_TYPE' ||
+          (payload.system === 'site-account' && !data.ok && 'expiresAt' in data)) {
+        throw accountError('ACCOUNT_ROUTING');
+      }
+      if (data.code === 'INVALID_REQUEST' && /https?:\/\//i.test(data.error || '')) {
+        throw accountError('ACCOUNT_PROXY_UNAVAILABLE');
+      }
+      if (['ACCOUNT_PROXY_UNAVAILABLE', 'INVALID_BOT_RESPONSE', 'UNAUTHORIZED'].includes(data.code)) {
+        throw accountError(data.code);
+      }
+      return { data, response };
+    } catch (error) {
+      if (controller.signal.aborted) throw accountError('TIMEOUT');
+      if (error instanceof TypeError) throw accountError('NETWORK_ERROR');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  async function readAccount(payload) {
+    const version = sessionVersion;
+    try {
+      return await post(payload);
+    } catch (error) {
+      // Only retry reads, never create a second session or repeat a submission.
+      if (!['NETWORK_ERROR','ACCOUNT_PROXY_UNAVAILABLE'].includes(error.code)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 850));
+      if (version !== sessionVersion) throw error;
+      return post(payload);
+    }
   }
   async function request(action, fields) {
-    const response = await post({ system: 'site-account', language: language(), action, ...fields });
-    const data = await response.json();
-    if (!data.ok) throw Object.assign(new Error('Account request failed'), { code: data.code });
+    const send = ['profile','history','shifts'].includes(action) ? readAccount : post;
+    const { data } = await send({ system: 'site-account', language: language(), action, ...fields });
+    if (!data.ok) throw accountError(data.code);
     return data;
   }
   function clearSession() {
@@ -110,7 +176,7 @@
     try {
       const result = login ? await request('login', { workerIdentifier: code }) : await request('profile', { token });
       if (!result.profile || !Array.isArray(result.profile.sections) || (login && !tokenFormat.test(result.token))) {
-        throw new Error('Invalid profile');
+        throw accountError('INVALID_RESPONSE');
       }
       if (login) token = result.token;
       profile = result.profile;
@@ -129,7 +195,7 @@
         clearSession();
         message = error.code === 'NOT_MEMBER' ? t('Аккаунт не найден на сервере проекта.', 'Account not found on the project server.')
           : login ? t('Проверьте идентификатор работника. Код недействителен.', 'Check your employee ID. This code is invalid.') : expired();
-      } else message = unavailable();
+      } else message = failureMessage(error.code);
     } finally {
       busy = false;
       update();
@@ -311,7 +377,7 @@
     } catch (error) {
       if (version !== sessionVersion) return;
       if (deniedCodes.includes(error.code)) return invalidate();
-      historyError = true;
+      historyError = failureMessage(error.code);
     } finally {
       historyBusy = false;
       if (dialog.open && tab === 'history' && version === sessionVersion) render();
@@ -337,7 +403,7 @@
     tools.append(select, refresh);
     main.append(tools, el('p','ac-muted', t('Решения доступны 30 дней с даты проверки.','Decisions are available for 30 days after review.')));
     if (historyBusy) return main.append(el('p','ac-muted', t('Загружаем заявки…','Loading applications…')));
-    if (historyError) return main.append(el('p','ac-warning',unavailable()));
+    if (historyError) return main.append(el('p','ac-warning',historyError));
     const items = (applications || []).filter(r => filter === 'all' || state(r) === filter);
     if (!items.length) main.append(el('p','ac-empty', t('Заявок пока нет','No applications yet')));
     for (const r of items) {
@@ -609,9 +675,8 @@
       setShifts([...profile.shifts.filter(item => item.code !== shift.code), shift]);
     },
     async fetchProfile(action, lang) {
-      const response = await post({ system: 'worker-profile', action, language: lang, workerIdentifier: token });
-      const result = await response.clone().json().catch(() => null);
-      if (result?.code === 'INVALID_WORKER_IDENTIFIER') invalidate();
+      const { response, data } = await readAccount({ system: 'worker-profile', action, language: lang, workerIdentifier: token });
+      if (data.code === 'INVALID_WORKER_IDENTIFIER') invalidate();
       return response;
     }
   };
