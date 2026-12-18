@@ -299,7 +299,7 @@
   });
   window.TrpInstallNavigation = { sync: syncLabels, boot, bindAccount };
   loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=3') });
-  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=4') })
+  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=5') })
     .catch(() => console.error('Site account unavailable'));
 }());;
 (function () {

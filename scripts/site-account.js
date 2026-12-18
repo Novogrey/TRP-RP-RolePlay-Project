@@ -265,6 +265,11 @@
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
   });
   function mount() {
+    // Language changes can restore a snapshot of the whole body. The copies
+    // have the same IDs but lack the account's handlers and current state.
+    for (const node of document.querySelectorAll('#trp-account-toggle, #trp-account')) {
+      if (node !== launcher && node !== dialog) node.remove();
+    }
     if (!dialog.isConnected) document.body.append(dialog);
     const parent = document.querySelector('.navbar-container .trp-nav-tools, .memory-topbar__actions') ||
       document.querySelector('.navbar-container');
@@ -705,6 +710,9 @@
   }
   function start() {
     update();
+    new MutationObserver(() => {
+      if (!dialog.isConnected || !launcher.isConnected) mount();
+    }).observe(document.body, { childList: true });
     if (legacy || token) authenticate();
     try {
       if (sessionStorage.getItem('trp-session-expired')) { message = expired(); open(); }
