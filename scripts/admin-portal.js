@@ -26,7 +26,14 @@
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
       accessText: 'Введите личный идентификатор работника. Доступ к каждому разделу определяется отдельно.',
       denied: 'Для этого идентификатора нет доступных разделов администрации.',
-      failedSection: 'Не удалось загрузить раздел. Нажмите на вкладку ещё раз.',
+      failedSection: 'Не удалось получить данные раздела.',
+      botOffline: 'Сервер бота временно недоступен. Повторите попытку через несколько секунд.',
+      connectionLost: 'Сайт не получил ответ от Google Apps Script. Проверьте соединение и повторите попытку.',
+      unconfirmed: 'Действие не подтверждено. Проверьте результат перед повторной отправкой.',
+      fleetUnavailable: 'Не удалось загрузить список действующих машин. Проверьте доступ Apps Script к листу Vehicles.',
+      botUpdate: 'Сервер бота не поддерживает эту версию журнала ДТУ. Обновите файлы бота и перезапустите его.',
+      journalFailed: 'Ошибка журнала ДТУ. Проверьте запись [DTU] в консоли бота.',
+      retrySection: 'Повторить',
       failedNews: 'Не удалось загрузить редактор новостей. Нажмите на вкладку «Новости» ещё раз.',
       checking: 'Проверяем права доступа…',
       identifier: 'Идентификатор работника', login: 'Войти', applications: 'Заявления', shifts: 'Смены и РП-сессии', serverStatus: 'Статус сервера',
@@ -105,7 +112,14 @@
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
       accessText: 'Enter your personal employee identifier. Access is checked separately for each section.',
       denied: 'No administration sections are available for this identifier.',
-      failedSection: 'Could not load this section. Select the tab again to retry.',
+      failedSection: 'Could not load the section data.',
+      botOffline: 'The bot server is temporarily unavailable. Try again in a few seconds.',
+      connectionLost: 'No response from Google Apps Script. Check your connection and try again.',
+      unconfirmed: 'The action was not confirmed. Check the result before retrying.',
+      fleetUnavailable: 'Could not load active vehicles. Check Apps Script access to the Vehicles sheet.',
+      botUpdate: 'This log requires a newer bot version. Update the bot files and restart the bot.',
+      journalFailed: 'Shift log error. Check the [DTU] entry in the bot console.',
+      retrySection: 'Retry',
       failedNews: 'Could not load the news editor. Select News again to retry.',
       checking: 'Checking your permissions…',
       identifier: 'Employee identifier', login: 'Sign in', applications: 'Applications', shifts: 'Shifts and RP sessions', serverStatus: 'Server status',
@@ -217,20 +231,42 @@
     element.classList.toggle('is-success', type === 'success');
   }
 
+  function sectionError(code) {
+    return ({
+      ADMIN_PROXY_UNAVAILABLE: 'botOffline', BOT_UNAVAILABLE: 'botOffline',
+      INVALID_BOT_RESPONSE: 'botOffline', NETWORK_ERROR: 'connectionLost',
+      FLEET_UNAVAILABLE: 'fleetUnavailable', DTU_UPDATE_REQUIRED: 'botUpdate', DTU_FAILED: 'journalFailed'
+    })[code];
+  }
+
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
-    const response = await fetch(API, {
-      method: 'POST',
-      signal: /-(list|load|profile)$/.test(payload.system) ? AbortSignal.timeout(35000) : undefined,
-      body: new URLSearchParams({ payload: JSON.stringify(payload) })
-    });
-    const result = await response.json().catch(() => null);
-    if (!result || result.ok === false) {
-      const error = new Error(result?.error || t('requestFailed'));
-      error.code = result?.code;
-      throw error;
+    const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
+      || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
+    const body = new URLSearchParams({ payload: JSON.stringify(payload) });
+    const signal = read ? window.AbortSignal?.timeout?.(35000) : undefined;
+    for (let attempt = 0; ; attempt++) {
+      let response, result;
+      try {
+        response = await fetch(API, { method:'POST', signal, body });
+        result = await response.json();
+      } catch {
+        result = null;
+      }
+      if (result && result.ok !== false && response.ok) return result;
+      // Older deployments return a localized UrlFetchApp exception that contains
+      // the bot URL. Do not display it. New deployments retry that hop themselves.
+      const oldProxyError = result?.code === 'INVALID_REQUEST' && /https?:\/\//i.test(result.error || '');
+      const unavailable = !result || [408,502,503,504].includes(response?.status);
+      if (read && !attempt && !signal?.aborted && (oldProxyError || unavailable)) {
+        await new Promise(resolve => setTimeout(resolve, 850));
+        if (state.identifier === payload.workerIdentifier && !signal?.aborted) continue;
+      }
+      const code = oldProxyError ? 'ADMIN_PROXY_UNAVAILABLE' : unavailable ? 'NETWORK_ERROR' : result.code;
+      const message = sectionError(code);
+      const uncertain = !read && ['NETWORK_ERROR','ADMIN_PROXY_UNAVAILABLE','INVALID_BOT_RESPONSE'].includes(code);
+      throw Object.assign(new Error(uncertain ? t('unconfirmed') : message ? t(message) : result?.error || t('requestFailed')), { code });
     }
-    return result;
   }
 
   function payload(system, extra = {}) {
@@ -1763,7 +1799,16 @@
           const next = tabs.find(item => !item.hidden);
           if (next) return selectTab(next);
         }
-        setNotice('admin-notice', denied ? t('denied') : t(section === 'news' ? 'failedNews' : 'failedSection'), 'error');
+        const key = sectionError(error?.code) || (section === 'news' ? 'failedNews' : 'failedSection');
+        setNotice('admin-notice', denied ? t('denied') : t(key), 'error');
+        if (!denied) {
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'admin-secondary-button';
+          retry.textContent = t('retrySection');
+          retry.onclick = () => selectTab(tab);
+          byId('admin-notice').append(' ', retry);
+        }
       } finally {
         tab.removeAttribute('aria-busy');
       }

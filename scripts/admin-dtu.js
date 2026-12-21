@@ -491,6 +491,7 @@
     async function refresh(id, preload = true) {
       const result = await post({ action:'list' });
       if (!mine()) return;
+      if (!Array.isArray(result.shifts)) throw Object.assign(new Error(t('Сервер не вернул список смен.','Missing shift list.')), {code:'INVALID_BOT_RESPONSE'});
       shifts = result.shifts;
       get('[data-do=sandbox]').hidden = !result.canTest;
       const choices = shifts.map(s=>[s.id,`${date(s.date)} · ${s.start} · ${s.eventType === 'rp_session' ? t('РП','RP') : t('Смена','Shift')} · ${s.code} · ${s.dispatcher}${s.canEdit ? '' : s.station ? ' · '+s.station : t(' · Просмотр',' · Read only')}`]);
@@ -507,7 +508,7 @@
     async function load(id) {
       const result = await post(id === 'sandbox' ? {action:'sandbox'} : {action:'load',id});
       if (!mine()) return;
-      if (!result.rules?.menus) throw new Error(t('Обновите модуль журнала ДТУ на сервере бота.','Update the shift log on the bot server.'));
+      if (!result.rules?.menus) throw Object.assign(new Error(t('Обновите модуль журнала ДТУ на сервере бота.','Update the shift log on the bot server.')), {code:'DTU_UPDATE_REQUIRED'});
       picker.querySelector('option[value="sandbox"]')?.remove();
       if (result.sandbox) picker.insertAdjacentHTML('afterbegin',`<option value="sandbox" selected>${t('Тестовая таблица','Test journal')}</option>`);
       picker.value = id;
@@ -649,7 +650,17 @@
         el.dispatchEvent(new Event('input',{bubbles:true}));
       } else if (target.dataset.do) run(target.dataset.do,target);
     };
-    await refresh();
+    try {
+      await refresh();
+    } catch (error) {
+      if (!mine()) return;
+      // The list is already authorized. If one shift failed to load, leave the
+      // other dates accessible and retry only the selected journal.
+      if (!picker.value || !['ADMIN_PROXY_UNAVAILABLE','NETWORK_ERROR','BOT_UNAVAILABLE','INVALID_BOT_RESPONSE',
+        'FLEET_UNAVAILABLE','DTU_FAILED'].includes(error.code)) throw error;
+      notice(error.message,true);
+      panel.innerHTML = btn('select',t('Загрузить выбранную смену','Load selected shift'));
+    }
   }
   function reset() {
     if (!active) return;
