@@ -22,6 +22,7 @@
   };
   const copy = {
     ru: {
+      dtu: 'Журнал ДТУ',
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
       accessText: 'Введите личный идентификатор работника. Доступ к каждому разделу определяется отдельно.',
       denied: 'Для этого идентификатора нет доступных разделов администрации.',
@@ -100,6 +101,7 @@
       lockedUntil: 'до {time}', lockedDetails: '{reason}; {duration}'
     },
     en: {
+      dtu: 'DTC log',
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
       accessText: 'Enter your personal employee identifier. Access is checked separately for each section.',
       denied: 'No administration sections are available for this identifier.',
@@ -1702,6 +1704,7 @@
     tabs.forEach(tab => { tab.hidden = true; });
     document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = true; });
     window.TrpNewsEditor?.reset();
+    window.TrpDtu?.reset();
     state.applications = [];
     byId('application-list').replaceChildren();
     state.vehicleSectionFilter = '';
@@ -1717,6 +1720,7 @@
       applications: refreshApplications,
       news: () => window.TrpNewsEditor.authorize(identifier),
       shifts: () => loadShifts(0, true),
+      dtu: () => window.TrpDtu.open(byId('dtu'), data => post(payload('admin-dtu', data)), state.language),
       'server-status': () => loadStatusProfile(true),
       announcements: () => window.TrpAdminAnnouncements.authorize(identifier, state.language),
       vehicles: () => loadVehicles(true)
@@ -1765,7 +1769,7 @@
       }
     }
     for (const tab of tabs) {
-      const section = tab.dataset.tab;
+      const section = tab.dataset.section || tab.dataset.tab;
       tab.hidden = !window.TrpAccount.profile().sections.includes(section);
       tab.onclick = () => selectTab(tab);
     }
