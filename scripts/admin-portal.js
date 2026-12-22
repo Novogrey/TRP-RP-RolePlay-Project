@@ -11,7 +11,7 @@
     rpSessions: [],
     shiftPage: 0,
     shiftTotalPages: 1,
-    shiftReservation: null,
+    shiftReservation: null, shiftPublishing: false, shiftClaiming: false,
     statusProfile: null,
     vehicleDatabase: { sections: [], vehicles: [] },
     vehicleSectionFilter: '',
@@ -96,6 +96,15 @@
       passedAutocheck: 'Засчитано', failedAutocheck: 'Не засчитано', stage1Reviewer: 'Первый этап проверил',
       stage1ReviewedAt: 'Первый этап завершён', saveScores: 'Сохранить баллы', scoresSaved: 'Баллы и итоговый результат сохранены.',
       show: 'Показать', hide: 'Скрыть',
+      addShiftDate: 'Добавить дату', createShift: 'Опубликовать сразу', offerDay: 'Дата по Москве',
+      adminShiftHint: 'Добавьте свободную дату для диспетчеров или опубликуйте смену либо РП-сессию от своего имени.',
+      openDates: 'График диспетчеров', reservedDate: 'Дата временно забронирована', freeDate: 'Свободная дата по Москве',
+      offerHint: 'Дата появится в общем графике. Диспетчер сможет взять её и выбрать время. Бот уведомит диспетчеров в Discord.',
+      manualHint: 'Организатор — {name}. Бот сразу опубликует событие в Discord. Укажите дату и время по Москве.',
+      offerAdded: 'Дата {date} добавлена в график диспетчеров.', openShift: 'Открыть в Discord ↗',
+      shiftAlreadyPublished: 'Это событие уже опубликовано — {code}.', shiftSaving: 'Сохраняем…',
+      shiftTooShort: 'Окончание должно быть минимум через 15 минут после начала.',
+      invalidShiftBreak: 'Укажите начало и конец перерыва внутри смены в правильном порядке.',
       availableShifts: 'Доступные смены и РП-сессии', availableShiftsText: 'Здесь и в команде /график-смен используется один график. Выберите свободную дату, чтобы создать смену или РП-сессию.',
       availableOffers: 'Можно взять', upcomingRpSessions: 'Предстоящие РП-сессии', previous: 'Назад', next: 'Далее',
       takeShift: 'Взять', noShiftOffers: 'Свободных дат сейчас нет.', noRpSessions: 'Предстоящих РП-сессий нет.',
@@ -184,6 +193,15 @@
       passedAutocheck: 'Accepted', failedAutocheck: 'Not accepted', stage1Reviewer: 'First stage reviewed by',
       stage1ReviewedAt: 'First stage completed', saveScores: 'Save scores', scoresSaved: 'Scores and total result saved.',
       show: 'Show', hide: 'Hide',
+      addShiftDate: 'Add date', createShift: 'Publish directly', offerDay: 'Date in Moscow',
+      adminShiftHint: 'Offer a date to dispatchers or publish a shift or RP session as its organizer.',
+      openDates: 'Dispatcher schedule', reservedDate: 'Date temporarily reserved', freeDate: 'Available date in Moscow time',
+      offerHint: 'The date will appear on the shared schedule. A dispatcher can claim it and set the time. The bot will notify dispatchers on Discord.',
+      manualHint: 'Organizer — {name}. The bot will publish this event directly on Discord. Use Moscow time.',
+      offerAdded: 'Added {date} to the dispatcher schedule.', openShift: 'Open in Discord ↗',
+      shiftAlreadyPublished: 'This event is already published — {code}.', shiftSaving: 'Saving…',
+      shiftTooShort: 'The event must end at least 15 minutes after it starts.',
+      invalidShiftBreak: 'Enter a break that starts and ends during the shift.',
       availableShifts: 'Available shifts and RP sessions', availableShiftsText: 'This page uses the same schedule as /shift-schedule. Choose an available date to create a shift or RP session.',
       availableOffers: 'Available to claim', upcomingRpSessions: 'Upcoming RP sessions', previous: 'Previous', next: 'Next',
       takeShift: 'Claim', noShiftOffers: 'There are no available dates.', noRpSessions: 'There are no upcoming RP sessions.',
@@ -250,7 +268,7 @@
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
-      || (payload.system === 'admin-staff' && ['config','preview','dismiss-preview'].includes(payload.action))
+      || (payload.system === 'admin-staff' && ['config','preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
     const body = new URLSearchParams({ payload: JSON.stringify(payload) });
     const signal = read ? window.AbortSignal?.timeout?.(35000) : undefined;
@@ -862,6 +880,11 @@
     const offers = byId('available-shift-list');
     const sessions = byId('upcoming-rp-list');
     if (!offers || !sessions) return;
+    byId('shift-offer').hidden = byId('shift-create').hidden = !state.shiftProfile?.canCreate;
+    byId('shifts').querySelector('[data-copy="availableShiftsText"]').textContent =
+      t(state.shiftProfile?.canCreate ? 'adminShiftHint' : 'availableShiftsText');
+    byId('shifts').querySelector('[data-copy="availableOffers"]').textContent =
+      t(state.shiftProfile?.canClaim === false ? 'openDates' : 'availableOffers');
     offers.replaceChildren();
     sessions.replaceChildren();
 
@@ -876,8 +899,8 @@
         const eventType = offer.eventType === 'rp_session' ? t('rpSession') : t('regularShift');
         offers.append(shiftRow(
           `${eventType} · ${date}`,
-          t('shiftDate').replace('{date}', date),
-          button(t('takeShift'), 'admin-primary-button', () => claimShift(offer))
+          t(offer.reserved ? 'reservedDate' : 'freeDate'),
+          state.shiftProfile?.canClaim === false ? null : button(t('takeShift'), 'admin-primary-button', () => claimShift(offer))
         ));
       });
     }
@@ -935,45 +958,112 @@
     renderShifts();
   }
 
-  async function claimShift(offer) {
-    setNotice('shift-notice', '', '');
-    const result = await post(payload('admin-shifts-claim', { offerId: offer.id }));
-    state.shiftReservation = result.reservation;
-    byId('shift-selected-date').textContent = `${t('shiftDate').replace('{date}', formatMoscowDate(result.offer.windowStartAt))} ${t('reservationUntil').replace('{time}', formatMoscowDate(result.reservation.expiresAt, true))}`;
-    byId('shift-event-type').value = result.offer.eventType === 'rp_session' ? 'rp_session' : 'shift';
-    byId('shift-event-type').disabled = true;
+  const shiftTimes = {
+    startAt:'shift-start-time', endAt:'shift-end-time',
+    breakStartAt:'shift-break-start', breakEndAt:'shift-break-end'
+  };
+
+  function showShiftForm(mode, claimed) {
+    const offer = mode === 'offer', manual = mode === 'create';
+    const dialog = byId('shift-dialog');
+    const form = byId('shift-form');
+    if (dialog.open || state.shiftPublishing) return;
+    if (!claimed && !state.shiftProfile?.canCreate) return;
+    state.shiftReservation = claimed?.reservation || null;
+    form.dataset.mode = mode;
+    form.reset();
+    byId('shift-dialog-title').textContent = t(offer ? 'addShiftDate' : 'createScheduledEvent');
+    byId('shift-selected-date').textContent = claimed
+      ? t('shiftDate').replace('{date}',formatMoscowDate(claimed.offer.windowStartAt))+' '+t('reservationUntil').replace('{time}',formatMoscowDate(claimed.reservation.expiresAt,true))
+      : offer ? t('offerHint') : t('manualHint').replace('{name}',state.shiftProfile.displayName);
+    const type = byId('shift-event-type');
+    type.value = claimed?.offer.eventType === 'rp_session' ? 'rp_session' : 'shift';
+    type.disabled = Boolean(claimed);
+    const setField = (id,visible) => {
+      const field = byId(id);
+      field.disabled = !visible;
+      field.closest('label').hidden = !visible;
+    };
+    setField('shift-offer-date',offer);
+    byId('shift-offer-date').min = new Date(Date.now()+10800000).toISOString().slice(0,10);
+    setField('shift-language',!offer);
     byId('shift-language').value = state.language;
-    byId('shift-start-time').value = '';
-    byId('shift-end-time').value = '';
-    byId('shift-break-start').value = '';
-    byId('shift-break-end').value = '';
-    setNotice('shift-dialog-notice', '', '');
-    byId('shift-dialog').showModal();
+    for (const id of Object.values(shiftTimes)) {
+      setField(id,!offer);
+      const field = byId(id);
+      field.type = manual ? 'datetime-local' : 'time';
+      field.value = '';
+      field.setCustomValidity('');
+    }
+    form.querySelector('.admin-form-help').hidden = offer;
+    byId('publish-shift').textContent = t(offer ? 'addShiftDate' : 'publish');
+    setNotice('shift-dialog-notice','','');
+    dialog.showModal();
   }
 
-  async function publishClaimedShift() {
-    if (!state.shiftReservation) throw new Error(t('requestFailed'));
-    byId('publish-shift').disabled = true;
+  async function claimShift(offer) {
+    if (state.shiftClaiming || state.shiftPublishing || byId('shift-dialog').open) return;
+    state.shiftClaiming = true;
+    setNotice('shift-notice', '', '');
+    const actor = state.identifier;
     try {
-      const result = await post(payload('admin-shifts-publish', {
-        reservation: state.shiftReservation,
-        eventType: byId('shift-event-type').value,
-        publicationLanguage: byId('shift-language').value,
-        startTime: byId('shift-start-time').value,
-        endTime: byId('shift-end-time').value,
-        breakStartTime: byId('shift-break-start').value,
-        breakEndTime: byId('shift-break-end').value
-      }));
-      state.shiftReservation = null;
-      byId('shift-dialog').close();
-      await loadShifts(state.shiftPage);
-      setNotice('shift-notice', t('shiftPublished').replace('{code}', result.code), 'success');
+      const result = await post(payload('admin-shifts-claim', { offerId: offer.id }));
+      if (state.identifier === actor && !byId('shifts').hidden) showShiftForm('claim',result);
     } catch (error) {
-      state.shiftReservation = null;
-      setNotice('shift-dialog-notice', error.message, 'error');
-      await loadShifts(state.shiftPage);
+      setNotice('shift-notice',error.message,'error');
+    } finally { state.shiftClaiming = false; }
+  }
+
+  async function publishShiftForm() {
+    const form = byId('shift-form');
+    const mode = form.dataset.mode;
+    const offer = mode === 'offer', manual = mode === 'create';
+    if (state.shiftPublishing || !byId('shift-dialog').open) return;
+    if ((manual || offer) ? !state.shiftProfile?.canCreate : !state.shiftReservation) throw new Error(t('requestFailed'));
+    const request = { eventType:byId('shift-event-type').value };
+    if (offer) {
+      request.action = 'offer';
+      request.date = byId('shift-offer-date').value;
+    } else {
+      const schedule = Object.fromEntries(Object.entries(shiftTimes).map(([name,id])=>[name,byId(id).value]));
+      const stamp = time => time && Date.parse((manual ? time : state.shiftReservation.dateKey+'T'+time)+':00+03:00');
+      const [start,end,from,to] = [schedule.startAt,schedule.endAt,schedule.breakStartAt,schedule.breakEndAt].map(stamp);
+      if (!(end - start >= 15 * 60000)) throw new Error(t('shiftTooShort'));
+      if (end-start >= 4*3600000 && !(from && to)) throw new Error(t('breakHelp'));
+      if ((from || to) && !(start < from && from < to && to < end)) throw new Error(t('invalidShiftBreak'));
+      request.publicationLanguage=byId('shift-language').value;
+      if (manual) Object.assign(request,{ action:'create',schedule });
+      else Object.assign(request,{ reservation:state.shiftReservation, startTime:schedule.startAt,endTime:schedule.endAt,
+        breakStartTime:schedule.breakStartAt,breakEndTime:schedule.breakEndAt });
+    }
+    const actor=state.identifier;
+    const controls=[...form.elements].filter(el=>!el.disabled);
+    state.shiftPublishing=true;
+    controls.forEach(el=>{el.disabled=true;});
+    setNotice('shift-dialog-notice',t('shiftSaving'),'');
+    try {
+      const result = await post(payload('admin-shifts-publish',request));
+      if (actor !== state.identifier) return;
+      state.shiftReservation=null;
+      byId('shift-dialog').close();
+      await loadShifts(offer ? 0 : state.shiftPage);
+      if (actor !== state.identifier) return;
+      const text = offer ? t('offerAdded').replace('{date}',request.date.split('-').reverse().join('.'))
+        : t(result.existing ? 'shiftAlreadyPublished' : 'shiftPublished').replace('{code}',result.code);
+      setNotice('shift-notice',text,'success');
+      if (/^https:\/\/discord\.com\/channels\/\d+\/\d+$/.test(result.threadUrl || '')) {
+        const link=document.createElement('a');
+        link.href=result.threadUrl;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent=t('openShift');
+        byId('shift-notice').append(' ',link);
+      }
+    } catch (error) {
+      if (actor === state.identifier) setNotice('shift-dialog-notice',error.message,'error');
     } finally {
-      byId('publish-shift').disabled = false;
+      state.shiftPublishing=false;
+      controls.forEach(el=>{el.disabled=false;});
     }
   }
 
@@ -1762,6 +1852,9 @@
     state.vehicleSectionFilter = '';
     state.selectedVehicleIds.clear();
     state.shiftReservation = null;
+    state.shiftProfile = null;
+    state.shiftOffers = [];
+    state.rpSessions = [];
     if (!identifier) {
       return setNotice('admin-notice', t('invalidId'), 'error');
     }
@@ -1851,12 +1944,15 @@
   function bind() {
     document.body.classList.toggle('dark-mode', (localStorage.getItem('theme') || 'dark') === 'dark');
     byId('refresh-applications').addEventListener('click', () => refreshApplications().catch(error => setNotice('admin-notice', error.message, 'error')));
+    byId('shift-dialog').addEventListener('cancel',e=>{ if (state.shiftPublishing) e.preventDefault(); });
+    byId('shift-create').addEventListener('click',()=>{ if (!state.shiftClaiming) showShiftForm('create'); });
+    byId('shift-offer').addEventListener('click',()=>{ if (!state.shiftClaiming) showShiftForm('offer'); });
     byId('refresh-shifts').addEventListener('click', () => loadShifts().catch(error => setNotice('shift-notice', error.message, 'error')));
     byId('shift-page-previous').addEventListener('click', () => loadShifts(Math.max(0, state.shiftPage - 1)));
     byId('shift-page-next').addEventListener('click', () => loadShifts(Math.min(state.shiftTotalPages - 1, state.shiftPage + 1)));
     byId('shift-form').addEventListener('submit', event => {
       event.preventDefault();
-      publishClaimedShift().catch(error => setNotice('shift-dialog-notice', error.message, 'error'));
+      publishShiftForm().catch(error => setNotice('shift-dialog-notice', error.message, 'error'));
     });
     byId('save-server-status').addEventListener('click', () => saveStatus().catch(error => setNotice('server-status-notice', error.message, 'error')));
     byId('toggle-status-lock').addEventListener('click', () => toggleStatusLock().catch(error => setNotice('server-status-notice', error.message, 'error')));

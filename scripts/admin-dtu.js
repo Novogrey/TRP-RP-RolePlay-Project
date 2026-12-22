@@ -429,8 +429,14 @@
         <div><span class="dtu-badge">${status}</span> <b>${esc(s.start)}–${esc(s.end)} ${t('МСК','MSK')}</b>
           ${s.breakStart ? `<small>${t('Перерыв','Break')} ${esc(s.breakStart)}–${esc(s.breakEnd)}</small>` : ''}
           ${s.threadUrl ? `<a href="${esc(s.threadUrl)}" target="_blank" rel="noopener">${esc(s.code)} ↗</a>` : ''}</div>
-        <div class="dtu-actions">${s.status === 'assigned' ? btn('start',t('Начать','Start'),'primary') : ''}
-          ${btn('controls',t('Управление сменой','Manage shift'))}</div>
+        ${doc.canEdit ? `<div class="dtu-actions dtu-commands">
+          ${s.status === 'assigned' || doc.sandbox ? btn('start',t('Начать смену','Start shift'),'primary') : ''}
+          ${btn('edit-time',t('Время и перерыв','Time and break'))}
+          ${doc.participants?.length ? btn('participants',t('Снять с регистрации','Remove participants')) : ''}
+          ${doc.canTransfer ? btn('owner',t('Передать смену','Transfer shift')) : ''}
+          ${btn('cancel',t('Отменить смену','Cancel shift'),'danger')}
+          ${s.status === 'ongoing' ? btn('review',t('Завершить смену','End shift'),'primary') : ''}
+        </div>` : ''}
         </div>
         <div class="dtu-who"><span>${t('Диспетчер','Dispatcher')} <b>${esc(doc.dispatcher)}</b></span>
           <small>${doc.sandbox ? t('Учебный режим. Изменения не сохраняются, отправка и выплаты выключены.','Test mode. Saving, sending and payments are off.') :
@@ -439,13 +445,6 @@
           reg ? t('Данные из регистраций можно исправить вручную.','Registration details can be edited.') :
           t('РП-сессия · заполните журнал вручную.','RP session · fill in the log manually.')}</small></div>
         ${emptyFleet}<section id="dtu-drivers">${table('drivers')}</section>
-        <details class="dtu-rules"><summary>${t('Как считаются выплаты','How payments work')}</summary>
-          <p>${t('Водители и ДКС получают 10 поинтов за смену, если хотя бы в одной её части отработан час. Время до и после перерыва не складывается. Стажёры и неявки не оплачиваются.',
-          'Drivers and terminal dispatchers earn 10 points per shift for at least one hour in either part. Time on opposite sides of a break is not combined. Trainees and absences are excluded.')}</p>
-          <p>${t('Премия за норму кругов один раз за смену','One bonus per shift for reaching a lap target')} — ${doc.rules.bonus}.</p>
-          <p>${Object.entries(doc.rules.norms).map(([k,v]) => `№${k} — ${v}`).join(' · ')}</p>
-          <p>${t('Премия ДКС за ' + doc.rules.dksTarget + ' проверок за смену','DFS bonus for ' + doc.rules.dksTarget + ' inspections per shift')} — +${doc.rules.bonus}.</p>
-        </details>
         <section id="dtu-staff">${table('staff')}</section>
         <div class="dtu-bottom"><div><b>${t('Завершение смены','End shift')}</b>
           <small>${t('Сначала проверьте выплаты. После подтверждения бот отправит Excel в ветку смены.','Check payments before confirming. The bot will post the Excel file in the shift thread.')}</small></div>
@@ -465,20 +464,27 @@
       modal.innerHTML = `<div class="dtu-sub"><h3>${title}</h3>${btn('close',t('Назад','Back'))}</div>${body}`;
       if (!modal.open) modal.showModal();
     }
-    function controls() {
+    function controls(action) {
+      if (action === 'participants') {
+        return dialog(t('Снять с регистрации','Remove participants'),
+          `<p>${t('Отметьте до 25 участников. Бот уведомит их в Discord.','Select up to 25 participants. The bot will notify them on Discord.')}</p>
+          <div class="dtu-roster">${doc.participants.map(r=>`<label><input type="checkbox" name="participant" value="${esc(r.id)}">
+          <span>${esc(r.name || r.id)}</span><small>${r.vehicle ? '№' + esc(r.vehicle) : ''}</small></label>`).join('')}</div>
+          ${btn('remove', t('Снять выбранных','Remove selected'),'danger')}`);
+      }
+      if (action === 'owner') {
+        if (!doc.canTransfer) return;
+        return dialog(t('Передать смену','Transfer shift'), `<p>${t('Сейчас сменой управляет','Current organizer')} — ${esc(doc.dispatcher)}</p>
+          <div class="dtu-actions"><label>Discord ID <input name="owner" inputmode="numeric" maxlength="20" required pattern="[0-9]{16,20}"></label>
+          ${btn('transfer',t('Передать','Transfer'),'primary')}</div>`);
+      }
       const s = doc.shift;
       const fields = [['start',t('Начало','Start')], ['end',t('Окончание','End')],
         ['breakStart',t('Начало перерыва','Break start')],['breakEnd',t('Конец перерыва','Break end')]];
-      dialog(t('Управление сменой','Manage shift'), `<h4>${t('Расписание по Москве','Moscow time')}</h4>
+      dialog(t('Время и перерыв','Time and break'), `<p>${t('Московское время. Для смены от 4 часов нужен перерыв.','Moscow time. Shifts of 4 hours or more require a break.')}</p>
         <div class="dtu-schedule">${fields.map(([k,label]) => `<label>${label}<input type="datetime-local" name="${k}At"
-          value="${s[k] ? esc((s[k+'Date'] || s.date)+'T'+s[k]) : ''}"></label>`).join('')}</div>
-        ${btn('schedule',t('Сохранить расписание','Save schedule'),'primary')}
-        ${doc.participants.length ? `<h4>${t('Снять с регистрации','Remove registration')}</h4>
-          <div class="dtu-actions"><select name="participant">${options(doc.participants.map(r=>[r.id,r.name+(r.vehicle?' · '+r.vehicle:'')]),'')}</select>
-          ${btn('remove', t('Снять','Remove'),'danger')}</div>` : ''}
-        ${doc.canTransfer ? `<h4>${t('Смена организатора','Change organizer')}</h4>
-        <div class="dtu-actions"><input name="owner" inputmode="numeric" placeholder="Discord ID">${btn('transfer',t('Передать','Transfer'))}</div>` : ''}
-        <hr>${btn('cancel',t('Отменить смену без выплат','Cancel shift without payment'),'danger')}`);
+          ${k.startsWith('break') ? '' : 'required'} value="${s[k] ? esc((s[k+'Date'] || s.date)+'T'+s[k]) : ''}"></label>`).join('')}</div>
+        ${btn('schedule',t('Сохранить расписание','Save schedule'),'primary')}`);
     }
     function showReview(result) {
       review = result.review;
@@ -529,7 +535,7 @@
       const navigation = ['select','refresh','sandbox'].includes(action);
       if (!navigation && !doc?.canEdit && !(action==='save' && doc?.stationToken)) return;
       if (doc?.sandbox && !navigation && !['add-driver','add-staff','delete'].includes(action)) return;
-      if (action === 'controls') return controls();
+      if (['edit-time','participants','owner'].includes(action)) return controls(action);
       if (['add-driver','add-staff','delete'].includes(action)) {
         const tr = target.closest('tr');
         const type = tr?.dataset.type || (action === 'add-driver' ? 'drivers' : 'staff');
@@ -548,12 +554,21 @@
       }
       const extra = {};
       if (action === 'schedule') {
+        for (const field of modal.querySelectorAll('input')) if (!field.reportValidity()) return;
         extra.schedule = Object.fromEntries([...modal.querySelectorAll('input[type=datetime-local]')].map(el=>[el.name,el.value]));
       }
-      if (action === 'remove' || action === 'transfer') {
-        extra.userId = get(action === 'remove' ? '[name=participant]' : '[name=owner]').value.trim();
-        if (!extra.userId || !confirm(t('Применить изменение в Discord?','Apply change in Discord?'))) return;
+      if (action === 'remove') {
+        extra.userIds = [...modal.querySelectorAll('[name=participant]:checked')].map(el=>el.value);
+        if (!extra.userIds.length || extra.userIds.length > 25) return alert(t('Выберите от 1 до 25 участников.','Select 1–25 participants.'));
+        if (!confirm(t('Снять с регистрации выбранных участников?','Remove selected participants?')+' ('+extra.userIds.length+')')) return;
       }
+      if (action === 'transfer') {
+        const owner = get('[name=owner]');
+        if (!owner.reportValidity()) return;
+        extra.userId = owner.value;
+        if (!confirm(t('Передать смену участнику с ID ','Transfer shift to user ID ')+extra.userId+'?')) return;
+      }
+      if (action === 'start' && !confirm(t('Начать смену в Discord?','Start this shift in Discord?'))) return;
       if (action === 'cancel' && !confirm(t('Отменить смену без выплат и архивировать ветку?','Cancel without payment and archive the thread?'))) return;
       if (modal.open) modal.close();
       const selected = picker.value;
@@ -598,7 +613,7 @@
           else {
             doc = {...result, fleet:doc.fleet, fleetModels:doc.fleetModels};
             const option = picker.selectedOptions[0];
-            if (action === 'schedule' && option) option.textContent = date(doc.shift.date)+' · '+doc.shift.start+' · '+doc.shift.code+' · '+doc.dispatcher;
+            if (action === 'schedule' && option) option.textContent = date(doc.shift.date)+' · '+doc.shift.start+' · '+(doc.shift.eventType === 'rp_session' ? t('РП','RP') : t('Смена','Shift'))+' · '+doc.shift.code+' · '+doc.dispatcher;
             render();
           }
         }

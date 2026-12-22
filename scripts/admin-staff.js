@@ -12,10 +12,10 @@
     reset();
     const loading = active = { root };
     const config = await post({ action: 'config' });
-    if (active === loading) render(root, post, language, config, config.canHire === false);
+    if (active === loading) render(root, post, language, config);
   }
 
-  function render(root, post, language, config, dismiss) {
+  function render(root, post, language, config, selected) {
     reset();
     const session = active = { root };
     const en = language === 'en';
@@ -23,12 +23,23 @@
     const title = value => value?.split(' | ')[Number(en)] || value || '—';
     const level = index => config.levels[index][Number(en)];
     const get = id => root.querySelector('#staff-' + id);
-    const heading = dismiss ? t('Увольнение сотрудника', 'Staff dismissal') : t('Приём сотрудника', 'Staff appointment');
-    const publish = dismiss ? t('Уволить и опубликовать', 'Dismiss and publish') : t('Оформить и опубликовать', 'Appoint and publish');
+    const actions = [
+      ['hire', config.canHire, 'Приём', 'Appointment'],
+      ['promote', config.canPromote, 'Повышение', 'Promotion'],
+      ['demote', config.canDemote, 'Понижение', 'Demotion'],
+      ['dismiss', config.canDismiss, 'Увольнение', 'Dismissal']
+    ].filter(action => action[1]);
+    if (!actions.length) throw new Error(t('Нет доступа к управлению персоналом.', 'Staff access denied.'));
+    const kind = selected || actions[0][0];
+    const dismiss = kind === 'dismiss', up = kind === 'promote', transfer = up || kind === 'demote';
+    const action = actions.find(item => item[0] === kind);
+    const heading = t(action[2] + ' сотрудника', 'Staff ' + action[3].toLowerCase());
+    const publish = transfer ? (up ? t('Повысить и опубликовать', 'Promote and publish') : t('Понизить и опубликовать', 'Demote and publish'))
+      : dismiss ? t('Уволить и опубликовать', 'Dismiss and publish') : t('Оформить и опубликовать', 'Appoint and publish');
     const refresh = t('Проверить заново', 'Check again');
-    const modes = config.canHire && config.canDismiss ? '<div class="staff-modes" role="group" aria-label="' + t('Действие', 'Action') + '">' +
-      '<button type="button" aria-pressed="' + !dismiss + '">' + t('Приём', 'Appointment') + '</button>' +
-      '<button type="button" aria-pressed="' + dismiss + '">' + t('Увольнение', 'Dismissal') + '</button></div>' : '';
+    const modes = actions.length > 1 ? '<div class="staff-modes" role="group" aria-label="' + t('Действие', 'Action') + '">' +
+      actions.map(([key,,ru,english]) => '<button type="button" aria-pressed="' + (key === kind) + '">' +
+        t(ru,english) + '</button>').join('') + '</div>' : '';
     const assignment = dismiss
       ? '<label class="admin-field">' + t('Основание для приказа в Discord', 'Public reason for the Discord order') +
         '<select id="staff-basis" required></select></label>' +
@@ -36,7 +47,8 @@
         '<textarea id="staff-reason" rows="3" maxlength="1500" required></textarea><small>' +
         t('Видна всем, у кого есть доступ к таблице. В Discord публикуется только выбранное основание.',
           'Anyone with access to the spreadsheet can read the reason in the DHSW list. It will be omitted from Discord.') + '</small></label>'
-      : '<label class="admin-field">' + t('Должность', 'Position') + '<select id="staff-position" required></select></label>';
+      : '<label class="admin-field">' + (transfer ? t('Новая должность','New position') : t('Должность', 'Position')) +
+        '<select id="staff-position" required></select></label>';
     root.innerHTML = modes + '<div class="staff-heading"><h2>' + heading + '</h2>' +
       '<button class="staff-clear" type="button" id="staff-clear">' + t('Сбросить форму', 'Reset form') + '</button></div>' +
       '<div class="staff-grid"><form id="staff-form" autocomplete="off">' +
@@ -60,7 +72,8 @@
       t('Отмена', 'Cancel') + '</button></div>' +
       (dismiss ? '<label id="staff-ack" hidden><input type="checkbox"><span></span></label>' : '') +
       '<button type="submit" form="staff-form" id="staff-submit" class="admin-primary-button" disabled>' +
-      (dismiss ? t('Проверить увольнение', 'Review dismissal') : t('Проверить назначение', 'Review appointment')) + '</button></div></div>' +
+      (transfer ? (up ? t('Проверить повышение','Review promotion') : t('Проверить понижение','Review demotion'))
+        : dismiss ? t('Проверить увольнение', 'Review dismissal') : t('Проверить назначение', 'Review appointment')) + '</button></div></div>' +
       '<div class="staff-card" id="staff-result" role="status" hidden><h3></h3><p></p><a target="_blank" rel="noopener noreferrer">' +
       t('Открыть приказ в Discord ↗', 'View order in Discord ↗') + '</a></div>';
 
@@ -76,7 +89,7 @@
     const switches = [...root.querySelectorAll('.staff-modes button')];
     switches.forEach((button, i) => {
       button.onclick = () => {
-        if (dismiss !== Boolean(i) && !pending) render(root, post, language, config, Boolean(i));
+        if (kind !== actions[i][0] && !pending) render(root, post, language, config, actions[i][0]);
       };
     });
     const form = get('form'), profile = get('profile'), placeholder = get('placeholder');
@@ -84,15 +97,24 @@
       : t('Введите Discord ID. Аккаунт Roblox и роли загрузятся автоматически.',
       'Enter a Discord ID to load the linked Roblox account and roles.');
     const check = submit.textContent;
-    position?.add(new Option(t('Выберите должность', 'Choose position'), ''));
-    if (position) config.levels.forEach((_, index) => {
-      const group = document.createElement('optgroup');
-      group.label = level(index);
-      config.positions.forEach((p, i) => {
-        if (p.level === index) group.append(new Option(title(p.title), String(i)));
+    function fillPositions(result) {
+      if (!position) return;
+      const current = config.positions.findIndex(p => p.title === result?.currentPosition);
+      position.replaceChildren(new Option(transfer && !result ? t('Сначала введите Discord ID', 'Enter a Discord ID first')
+        : t('Выберите должность', 'Choose position'), ''));
+      config.levels.forEach((_, index) => {
+        const group = document.createElement('optgroup');
+        group.label = level(index);
+        config.positions.forEach((p, i) => {
+          if (transfer && (current < 0 || (up ? i >= current : i <= current) || !result?.options[i]?.revision)) return;
+          if (p.level === index) group.append(new Option(title(p.title), String(i)));
+        });
+        if (group.children.length) position.append(group);
       });
-      position.append(group);
-    });
+      if (result?.pendingPosition) position.value = String(config.positions.findIndex(p => p.title === result.pendingPosition));
+      position.disabled = position.options.length < 2 || Boolean(result?.pendingPosition);
+    }
+    fillPositions();
     let candidate = null, version = 0, pending = false, confirming = false;
     function rows(el, fields) {
       el.replaceChildren();
@@ -119,7 +141,8 @@
       const employee = candidate?.employee;
       const choice = position && config.positions[position.value];
       const plan = dismiss ? candidate : candidate?.options[position.value];
-      const issue = plan?.issue || candidate?.issue;
+      const issue = plan?.issue || candidate?.issue || (transfer && candidate && position.options.length < 2
+        ? t('Нет доступных должностей для этого перевода. Водительский класс сохраняется.', 'No eligible positions. The driver class is retained.') : '');
       const ground = dismiss && config.dismissalGrounds.find(item => item.id === basis.value);
       get('ground').hidden = !ground;
       get('ground').textContent = ground ? t('Основание — ', 'Basis — ') + ground.text[Number(en)] : '';
@@ -131,7 +154,9 @@
           'Dismiss @' + employee.discord + ' (' + employee.roblox + ') from the position of ' + title(candidate.currentPosition) + '.')
         : t('Здесь появятся должность сотрудника и действия по приказу.', 'The employee’s position and planned actions will appear here.'))
         : employee && choice
-        ? t('Назначить @' + employee.discord + ' (' + employee.roblox + ') на должность «' + title(choice.title) + '».',
+        ? transfer ? t((up ? 'Повысить' : 'Понизить') + ' @' + employee.discord + ' с должности «' + title(candidate.currentPosition) + '» до должности «' + title(choice.title) + '».',
+          (up ? 'Promote' : 'Demote') + ' @' + employee.discord + ' from ' + title(candidate.currentPosition) + ' to ' + title(choice.title) + '.')
+        : t('Назначить @' + employee.discord + ' (' + employee.roblox + ') на должность «' + title(choice.title) + '».',
           'Appoint @' + employee.discord + ' (' + employee.roblox + ') to the position of ' + title(choice.title) + '.')
         : t('Укажите сотрудника и должность, чтобы увидеть текст назначения и изменения ролей.',
           'Choose an employee and position to review the appointment and role changes.');
@@ -145,7 +170,8 @@
           const value = candidate.rights?.[i];
           const granted = /^(имеются|have$)/i.test(value || '');
           const grant = plan?.grants?.includes(i + 5);
-          return [name, grant && !granted ? t('+ Выдать', '+ Grant') : value?.split('/')[Number(en)] || t('Не указано', 'Unspecified')];
+          return [name, plan?.revoke?.includes(i + 5) && granted ? t('− Снять', '− Revoke')
+            : grant && !granted ? t('+ Выдать', '+ Grant') : value?.split('/')[Number(en)] || t('Не указано', 'Unspecified')];
         }));
       }
       const delta = (add, remove) => [...add.map(r => '+ ' + r), ...remove.map(r => '− ' + r)].join('\n') || unchanged;
@@ -164,7 +190,12 @@
         [t('Основная должность', 'Primary position'), title(plan.position)],
         [t('Список УПС', 'DHSW list'), plan.history ? t('Принятие', 'Hiring') : unchanged],
         ['Roblox', delta(plan.add ? [plan.add] : [], plan.remove)],
-        ['Discord', delta(plan.discordAdd, plan.discordRemove)]
+        ['Discord', delta(plan.discordAdd, plan.discordRemove)],
+        [t('Второй сервер', 'Staff server'), plan.serverAction === 'kick'
+          ? t('Отозвать приглашение и исключить участника, если он на сервере', 'Revoke the invite and remove the member if present')
+          : plan.serverAction === 'sync' ? t('Обновить роли или пригласить в ЛС', 'Update roles or invite by DM') : ''],
+        [t('Роль на втором сервере','Staff server role'), plan.missingRole ? t('Для этой должности нет отдельной роли. Будет выдана роль состава.',
+          'No matching position role. The staff level will be assigned.') : '']
       ] : []);
       submit.textContent = check;
       submit.classList.remove('staff-danger');
@@ -185,6 +216,11 @@
         number.readOnly = reason.readOnly = false;
       }
       candidate = null;
+      if (transfer) {
+        if (number.readOnly) number.value = '';
+        number.readOnly = false;
+        fillPositions();
+      }
       get('refresh').hidden = profile.hidden = get('current').hidden = true;
       placeholder.hidden = false;
       placeholder.textContent = discordId ? t('Discord ID должен содержать 17–20 цифр.', 'Discord IDs contain 17–20 digits.') : initial;
@@ -194,11 +230,15 @@
         : t('Проверяем привязку и должности…', 'Looking up linked accounts and roles…');
       session.timer = setTimeout(async () => {
         try {
-          const result = await post({ action: dismiss ? 'dismiss-preview' : 'preview', discordId });
+          const result = await post({ action: kind === 'hire' ? 'preview' : kind + '-preview', discordId });
           if (active !== session || version !== token) return;
           const employee = result.employee;
           if (employee?.discordId !== id.value || (dismiss ? !result.revision : !Array.isArray(result.options))) throw new Error(t('Обновите данные.', 'Refresh the data.'));
           candidate = result;
+          if (transfer) {
+            fillPositions(result);
+            if (result.pendingNumber) { number.value = result.pendingNumber; number.readOnly = true; }
+          }
           if (dismiss && result.pendingNumber) {
             number.value = result.pendingNumber;
             reason.value = result.reason;
@@ -250,6 +290,8 @@
         get('confirm').querySelector('p').textContent = dismiss
           ? t('Бот перенесёт запись в УПС, снимет все должности и водительский класс, оставит в Roblox только «Пассажир», обновит Discord и исключит участника с сервера 1373200686677758054, если он там есть.',
             'The bot will archive the record, revoke staff positions and driver class, retain only Passenger in Roblox, sync Discord and remove the member from server 1373200686677758054 if present.')
+          : transfer ? t('Бот изменит должность и роли, обновит доступ ко второму серверу и опубликует приказ. Запись в УПС не добавляется.',
+            'The bot will update the position, roles and staff server access, then publish the order. The DHSW list stays unchanged.')
           : t('Бот обновит роли, запишет сотрудника в базу и опубликует приказ с упоминанием роли «Приказы».',
           'The bot will update roles, save the employee and publish the order with an Orders role mention.');
         if (dismiss) {
@@ -259,37 +301,47 @@
           submit.disabled = true;
           ack.focus();
         }
-        submit.textContent = candidate.pendingNumber ? t('Продолжить оформление', 'Resume dismissal') : publish;
+        submit.textContent = candidate.pendingNumber ? t('Продолжить оформление', 'Resume order') : publish;
         return;
       }
       const payload = dismiss ? { action: 'dismiss', discordId: id.value, number: number.value,
-        basis: basis.value, reason: reason.value.trim(), revision: candidate.revision } : { action: 'hire', discordId: id.value, position: config.positions[position.value].title,
+        basis: basis.value, reason: reason.value.trim(), revision: candidate.revision } : { action: kind, discordId: id.value, position: config.positions[position.value].title,
         number: number.value, revision: candidate.options[position.value].revision };
       pending = true;
       const controls = [id, number, position || reason, get('back'), get('refresh'), get('clear'), submit, ...switches, ...(ack ? [ack, basis] : [])];
       controls.forEach(control => { control.disabled = true; });
-      submit.textContent = dismiss ? t('Оформляем увольнение…', 'Processing dismissal…') : t('Оформляем назначение…', 'Processing appointment…');
+      submit.textContent = t('Оформляем приказ…', 'Processing order…');
       try {
         const receipt = await post(payload);
         if (active !== session) return;
         const result = get('result');
         if (!/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(receipt.url)) throw new Error(t('Проверьте канал приказов.', 'Check the orders channel.'));
         result.querySelector('h3').textContent = t('Приказ №' + receipt.number + ' опубликован', 'Order No. ' + receipt.number + ' published');
-        result.querySelector('p').textContent = get('text').textContent;
+        const delivery = {
+          invited: t('Приглашение отправлено в ЛС.', 'Invitation sent by DM.'),
+          pending: t('У сотрудника уже есть действующее приглашение.', 'The employee already has an invitation.'),
+          closed: t('Discord не принял личное сообщение. Приглашение не доставлено.', 'Discord blocked the DM. The invitation was not delivered.'),
+          synced: t('Роли на втором сервере обновлены.', 'Staff server roles updated.'),
+          kicked: t('Сотрудник исключён со второго сервера.', 'The employee was removed from the staff server.'),
+          absent: t('Сотрудника нет на втором сервере.', 'The employee is not on the staff server.')
+        };
+        result.querySelector('p').textContent = [get('text').textContent, delivery[receipt.serverResult]].filter(Boolean).join(' ');
         result.querySelector('a').href = receipt.url;
         result.hidden = false;
         root.querySelector('.staff-grid').hidden = true;
         candidate = null;
       } catch (error) {
         if (active !== session) return;
+        if (!['STAFF_ORDER','STAFF_NUMBER'].includes(error.code)) candidate = null;
+        pending = false;
         update();
         showError(error.message);
-        if (!['STAFF_ORDER','STAFF_NUMBER'].includes(error.code)) candidate = null;
       } finally {
         pending = false;
-        controls.forEach(control => { control.disabled = false; });
+        controls.forEach(control => { if (control !== submit) control.disabled = false; });
         if (basis && number.readOnly) basis.disabled = true;
-        submit.disabled = !candidate;
+        if (transfer && (!candidate || candidate.pendingNumber)) position.disabled = true;
+        if (!candidate) submit.disabled = true;
       }
     };
     lookup();

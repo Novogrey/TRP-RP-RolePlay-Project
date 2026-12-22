@@ -25,6 +25,15 @@
 #dtu .dtu-head {
   padding:16px 18px; border:1px solid var(--line); background:var(--paper); border-radius:17px 17px 0 0
 }
+#dtu .dtu-head .dtu-commands { width:100%; gap:8px; padding-top:12px; border-top:1px solid var(--line) }
+#dtu .dtu-commands [data-do=cancel] { margin-inline-start:auto }
+#dtu .dtu-roster { display:grid; gap:4px; max-height:46vh; overflow:auto; margin:12px 0 18px }
+#dtu .dtu-roster label {
+  display:flex; align-items:center; gap:12px; cursor:pointer; padding:10px;
+  background:var(--soft); border-radius:10px; overflow-wrap:anywhere
+}
+#dtu .dtu-roster label:has(:checked) { background:color-mix(in srgb,var(--accent) 12%,var(--paper)) }
+#dtu .dtu-roster small { margin-inline-start:auto; color:var(--dim) }
 #dtu .dtu-who {
   padding:12px 18px; background:var(--soft); border:1px solid var(--line); border-top:none; border-radius:0 0 17px 17px;
   font-size:14px

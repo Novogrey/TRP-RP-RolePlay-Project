@@ -169,3 +169,26 @@ html:not([data-trp-interface="classic"]) body.admin-page {
     & .admin-vehicle-bulk .admin-actions { flex-direction:column; align-items:stretch; }
   }
 }
+
+#shifts .admin-shift-tools {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+#shifts .admin-shift-tools button { white-space:nowrap; }
+#shift-dialog .admin-field { min-width:0; }
+#shift-dialog .admin-field input, #shift-dialog .admin-field select {
+  min-width:0;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#shift-dialog #shift-selected-date { line-height:1.55; }
+#shift-notice a { color:inherit; font-weight:600; text-decoration:underline; }
+@media (max-width:760px) {
+  #shifts .admin-shift-tools { justify-content:flex-start; width:100%; }
+  #shifts .admin-shift-tools button { flex:1 1 auto; }
+  #shift-dialog .admin-form-grid { grid-template-columns:minmax(0,1fr); }
+}

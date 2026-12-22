@@ -13,6 +13,8 @@
 #staff .staff-heading { margin-block-end:20px; }
 #staff .staff-modes {
   display:inline-flex;
+  flex-wrap:wrap;
+  gap:4px;
   max-width:100%;
   margin-bottom:22px;
   padding:4px;
@@ -21,6 +23,7 @@
   background:var(--admin-surface-2);
 }
 #staff .staff-modes button {
+  flex:1 1 auto;
   min-height:38px;
   padding:6px clamp(10px,2vw,22px);
   border:0;
@@ -118,6 +121,8 @@
   #staff .admin-field :is(input,select) { font-size:16px; }
 }
 @media (max-width:520px) {
+  #staff .staff-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #staff .staff-modes button:last-child:nth-child(odd) { grid-column:1/-1; }
   #staff .staff-identifiers, #staff dl { grid-template-columns:minmax(0,1fr); }
   #staff dl { gap:3px; }
   #staff dt:not(:first-child) { margin-top:10px; }
