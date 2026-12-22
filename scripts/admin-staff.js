@@ -188,6 +188,8 @@
       ] : plan?.position ? [
         [t('Раздел базы', 'Section'), level(plan.level)],
         [t('Основная должность', 'Primary position'), title(plan.position)],
+        [t('Идентификатор работника','Employee ID'), plan.autoIdentifier
+          ? t('Если кода ещё нет, бот создаст его и отправит сотруднику в ЛС.', 'If needed, the bot will create an ID and send it to the employee by DM.') : ''],
         [t('Список УПС', 'DHSW list'), plan.history ? t('Принятие', 'Hiring') : unchanged],
         ['Roblox', delta(plan.add ? [plan.add] : [], plan.remove)],
         ['Discord', delta(plan.discordAdd, plan.discordRemove)],
@@ -325,7 +327,13 @@
           kicked: t('Сотрудник исключён со второго сервера.', 'The employee was removed from the staff server.'),
           absent: t('Сотрудника нет на втором сервере.', 'The employee is not on the staff server.')
         };
-        result.querySelector('p').textContent = [get('text').textContent, delivery[receipt.serverResult]].filter(Boolean).join(' ');
+        const identifier = {
+          sent: t('Идентификатор работника отправлен в ЛС.', 'Employee ID sent by DM.'),
+          closed: t('Идентификатор создан, но Discord не принял сообщение. Сотрудник может получить код на странице «Идентификатор работника».',
+            'The employee ID was created, but Discord blocked the DM. The employee can retrieve the code on the Employee ID page.')
+        };
+        result.querySelector('p').textContent = [get('text').textContent, delivery[receipt.serverResult],
+          identifier[receipt.identifierResult]].filter(Boolean).join(' ');
         result.querySelector('a').href = receipt.url;
         result.hidden = false;
         root.querySelector('.staff-grid').hidden = true;
