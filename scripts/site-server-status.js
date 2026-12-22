@@ -10,6 +10,7 @@
     return localStorage.getItem('language') === 'en' ? 'en' : 'ru';
   }
 
+  let current;
   async function update() {
     const url = new URL(api);
     url.searchParams.set('action', 'server-status-public');
@@ -17,7 +18,11 @@
     const response = await fetch(url, { cache: 'no-store' });
     const payload = await response.json();
     if (!payload?.ok || !payload.status) return;
-    const status = payload.status;
+    render(payload.status);
+  }
+
+  function render(status) {
+    current = status;
     button.dataset.serverState = status.state;
     const unavailable = status.state === 'offline' || status.state === 'restarting';
     const indicatorColor = unavailable ? '#D83C3E' : '#2E7D32';
@@ -31,9 +36,15 @@
     else button.href = status.joinUrl || originalUrl;
   }
 
-  update().catch(() => null);
-  window.setInterval(() => update().catch(() => null), 60_000);
+  if (window.TRP_RELAY_API_URL) {
+    // The initial announcement response includes the server status on the home page.
+    const sync = () => { if (window.TRP_SERVER_STATUS) render(window.TRP_SERVER_STATUS); };
+    window.addEventListener('trp-server-status', sync);
+    sync();
+  } else {
+    update().catch(() => null);
+  }
   document.addEventListener('click', event => {
-    if (event.target.closest('#lang-btn')) window.setTimeout(() => update().catch(() => null), 100);
+    if (event.target.closest('#lang-btn')) window.setTimeout(() => { if (current) render(current); }, 100);
   });
 }());

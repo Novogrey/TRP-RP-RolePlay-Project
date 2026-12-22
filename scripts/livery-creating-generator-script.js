@@ -349,7 +349,7 @@ en: {
   const drafts = new Map();
   const previewUrls = new Map();
   const controls = [];
-  const api = window.TRP_APPLICATIONS_API_URL;
+  const api = window.TRP_SHEETS_API_URL || window.TRP_APPLICATIONS_API_URL;
   let model = editor.models[0];
   let language;
   let textureTimer;

@@ -71,6 +71,7 @@
   let historyError = false;
   let shiftsBusy = false;
   let shiftsError = false;
+  const shiftRefreshDelay = 10 * 60 * 1000;
   let shiftsUpdated = 0;
   let shiftsRevision = 0;
   let persistent = true;
@@ -291,7 +292,7 @@
       const card = [...main.querySelectorAll('[data-shift-code]')].find(item => item.dataset.shiftCode === shiftCode);
       card?.scrollIntoView({ block: 'nearest' });
     }
-    if (profile && Date.now() - shiftsUpdated > 60000) loadShifts();
+    if (profile && Date.now() - shiftsUpdated >= shiftRefreshDelay) loadShifts();
     main.querySelector('input')?.focus();
   }
   function loginPanel() {
@@ -476,6 +477,7 @@
     const version = sessionVersion;
     const revision = shiftsRevision;
     shiftsBusy = true;
+    shiftsUpdated = Date.now();
     if (dialog.open && tab === 'shifts') render();
     try {
       const result = await request('shifts', { token });
@@ -634,7 +636,7 @@
           filter = 'all';
           if (!applications || historyError || Date.now() - historyUpdated > 20000) loadHistory();
         }
-        if (key === 'shifts' && Date.now() - shiftsUpdated > 60000) loadShifts();
+        if (key === 'shifts' && Date.now() - shiftsUpdated >= shiftRefreshDelay) loadShifts();
         render();
         main.scrollTop = 0;
       });
@@ -762,7 +764,8 @@
   };
   document.dispatchEvent(new Event('trp-account-ready'));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !profile || Date.now() - shiftsUpdated < 60000) return;
+    if (document.hidden || !profile || document.getElementById('server-button') ||
+        Date.now() - shiftsUpdated < shiftRefreshDelay) return;
     if (document.getElementById('trp-shift-calendar') || (dialog.open && tab !== 'history')) loadShifts();
   });
   window.addEventListener('storage', e => {

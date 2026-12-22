@@ -158,7 +158,7 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/site-server-status.js?v=20260809a') });
+    await loadAsset('script', { src: siteUrl('scripts/site-server-status.js?v=relay1') });
   }
 
   async function loadVehicleDatabasePage() {
@@ -166,7 +166,7 @@
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
-    await loadAsset('script', { src: siteUrl('scripts/vehicle-list-database.js?v=20261202b') });
+    await loadAsset('script', { src: siteUrl('scripts/vehicle-list-database.js?v=relay1') });
   }
 
   function boot() {

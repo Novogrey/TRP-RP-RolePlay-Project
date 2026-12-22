@@ -4,7 +4,7 @@
   const publicRoot = new URL('https://novogrey.github.io/TRP-RP-RolePlay-Project/');
   const assistantName = 'TRP RP Systems';
   const avatarUrl = new URL('images/avatar-nav.webp', root);
-  const endpoint = window.TRP_PROJECT_ASSISTANT_API_URL ||
+  const endpoint = window.TRP_RELAY_API_URL || window.TRP_PROJECT_ASSISTANT_API_URL ||
     'https://script.google.com/macros/s/AKfycbwEm3aHpguw2kZKSeaVRpiJHKH6ZugIAIfoZUuGXQa0lEssHBUSUhEKVCkQDuqUZLWc/exec';
   const copy = {
     ru: {
@@ -228,7 +228,7 @@
     const response = await fetch(endpoint, {
       method: 'POST',
       body: new URLSearchParams({ payload: JSON.stringify({ system: 'project-assistant', ...payload }) }),
-      signal: AbortSignal.timeout(10000)
+      signal: AbortSignal.timeout(endpoint === window.TRP_RELAY_API_URL ? 75000 : 10000)
     });
     if (!response.ok) throw new Error('Chat endpoint unavailable');
     return response.json();

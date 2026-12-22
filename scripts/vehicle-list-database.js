@@ -1,11 +1,12 @@
 (function () {
   'use strict';
 
-  const api = String(window.TRP_APPLICATIONS_API_URL || '').trim();
+  const api = String(window.TRP_SHEETS_API_URL || window.TRP_APPLICATIONS_API_URL || '').trim();
   const registrationPath = '../../forms/applications/registration_&_replacement/';
   const snapshotKey = 'trp-rp-vehicle-list-v1:' + api;
   const snapshotMaxAge = 5 * 60 * 1000;
-  const refreshDelay = 5000;
+  const refreshDelay = 10 * 60 * 1000;
+  let nextRefresh = 0;
   const collapsedGroupsKey = 'trp-rp-vehicle-list-collapsed';
   const collapsedGroups = loadCollapsedGroups();
   let collapseControlId = 0;
@@ -420,10 +421,19 @@
     applyDatabase(pendingDatabase);
   }
 
+  function scheduleRefresh() {
+    window.clearTimeout(refreshTimer);
+    if (document.hidden || requestPending) return;
+    const remaining = nextRefresh - Date.now();
+    if (remaining > 0) refreshTimer = window.setTimeout(scheduleRefresh, remaining);
+    else load();
+  }
+
   async function load() {
     window.clearTimeout(refreshTimer);
     if (requestPending || document.hidden) return;
     requestPending = true;
+    nextRefresh = Date.now() + refreshDelay;
     if (!window.TRPVehicleDatabase) showState('loading', text().loading);
     try {
       applyPendingDatabase();
@@ -453,7 +463,7 @@
       }
     } finally {
       requestPending = false;
-      if (!document.hidden) refreshTimer = window.setTimeout(load, refreshDelay);
+      scheduleRefresh();
     }
   }
 
@@ -616,10 +626,7 @@
   const snapshot = restoreSnapshot();
   if (snapshot) render(snapshot);
   load();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) window.clearTimeout(refreshTimer);
-    else load();
-  });
+  document.addEventListener('visibilitychange', scheduleRefresh);
   document.addEventListener('click', event => {
     if (event.target.closest('#lang-btn')) {
       [100, 500, 1000, 1800, 2600].forEach(delay => window.setTimeout(restoreAfterBodyReplacement, delay));
