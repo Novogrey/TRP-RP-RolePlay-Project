@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const api = String(window.TRP_SHEETS_API_URL || window.TRP_APPLICATIONS_API_URL || '').trim();
+  const api = String(window.TRP_APPLICATIONS_API_URL || '').trim();
   const registrationPath = '../../forms/applications/registration_&_replacement/';
   const snapshotKey = 'trp-rp-vehicle-list-v1:' + api;
   const snapshotMaxAge = 5 * 60 * 1000;

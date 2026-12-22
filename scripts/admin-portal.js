@@ -30,7 +30,7 @@
       denied: 'Для этого идентификатора нет доступных разделов администрации.',
       failedSection: 'Не удалось получить данные раздела.',
       botOffline: 'Сервер бота временно недоступен. Повторите попытку через несколько секунд.',
-      connectionLost: 'Сайт не получил ответ от Google Apps Script. Проверьте соединение и повторите попытку.',
+      connectionLost: 'Сервер не ответил. Проверьте соединение и повторите попытку.',
       unconfirmed: 'Действие не подтверждено. Проверьте результат перед повторной отправкой.',
       fleetUnavailable: 'Не удалось загрузить список действующих машин. Проверьте доступ Apps Script к листу Vehicles.',
       botUpdate: 'Сервер бота не поддерживает эту версию журнала ДТУ. Обновите файлы бота и перезапустите его.',
@@ -44,7 +44,7 @@
       openApplicationsText: 'Показываются только заявления, доступные вам для проверки.', refresh: 'Обновить',
       serverStatusText: 'Изменение сохраняется в MongoDB и публикуется в Discord.', newStatus: 'Новый статус',
       comment: 'Комментарий', publishStatus: 'Опубликовать статус', vehicleDatabase: 'База автотранспорта',
-      vehicleDatabaseText: 'Разделы и записи синхронизируются с Google Sheets.', importCurrent: 'Импортировать текущий список',
+      vehicleDatabaseText: 'Изменения сразу доступны в списке транспорта, журнале ДТУ и при регистрации на смены.', importCurrent: 'Импортировать текущий список',
       addVehicle: 'Добавить транспорт', sections: 'Категории и разделы', filterSection: 'Фильтр по категории или разделу', allSections: 'Все категории и разделы',
       vehicleCount: 'Показано: {shown} из {total}', noVehiclesInSection: 'В выбранном разделе нет записей.',
       bulkSelect: 'Выбрать транспорт', bulkSelectAll: 'Выбрать весь транспорт', bulkClear: 'Снять выбор', bulkApply: 'Применить к выбранным',
@@ -59,8 +59,8 @@
       vehicleStatusUseCount: 'Машин с этим статусом: {count}',
       confirmDeleteVehicleStatus: 'Удалить статус «{status}»?',
       confirmReplaceVehicleStatus: 'Удалить статус «{status}» и назначить «{replacement}» для машин ({count})?',
-      vehicleStatusNeedsDeployment: 'Чтобы управлять статусами, обновите версию веб-приложения Google Apps Script.',
-      vehicleBulkNeedsDeployment: 'Массовое обновление недоступно в текущей версии Google Apps Script. Обновите веб-приложение.',
+      vehicleStatusNeedsDeployment: 'Для управления статусами обновите бота.',
+      vehicleBulkNeedsDeployment: 'Для массового обновления статусов обновите бота.',
       cancel: 'Отмена', confirm: 'Подтвердить', save: 'Сохранить',
       vehicleRecord: 'Запись автотранспорта', addVehicleRecord: 'Регистрация транспорта', editVehicleRecord: 'Редактирование транспорта',
       sectionRecord: 'Категория или раздел списка', section: 'Раздел', sortOrder: 'Порядок',
@@ -80,11 +80,11 @@
       noPhotos: 'Фотографии не добавлены.', invalidPhotoUrl: 'Укажите корректную ссылку на изображение.',
       nameEn: 'Название (EN)', loading: 'Проверяем доступ к разделам...', ready: 'Доступ проверен.', invalidId: 'Укажите идентификатор формата TRP-RP-XXXX-XXXX-XXXX.',
       requestFailed: 'Не удалось выполнить запрос.', noApplications: 'Нет доступных заявлений на проверку.',
-      noVehicleData: 'В таблице пока нет разделов и записей.', applicant: 'Заявитель', position: 'Должность', points: 'Поинты',
+      noVehicleData: 'В базе пока нет разделов и записей.', applicant: 'Заявитель', position: 'Должность', points: 'Поинты',
       submitted: 'Подано', accept: 'Принять', reject: 'Отклонить', sendScores: 'Передать баллы',
       acceptanceDetails: 'Дополнительная информация', rejectionReason: 'Причина отклонения',
       decisionSaved: 'Решение сохранено. Заявление удалено из открытого списка.', statusSaved: 'Статус опубликован.',
-      vehicleSaved: 'Изменения сохранены в Google Sheets.', importConfirm: 'Заменить базу в Google Sheets данными текущей страницы списка автотранспорта?',
+      vehicleSaved: 'Изменения сохранены.', vehicleConflict: 'Данные изменились. Обновите список перед сохранением.', importConfirm: 'Заменить всю базу автотранспорта данными текущей страницы списка?',
       vehicleSavePending: 'Дождитесь завершения текущего сохранения.',
       importDone: 'Текущий список импортирован.', deleteConfirm: 'Удалить эту запись?', edit: 'Изменить', delete: 'Удалить',
       selectModel: 'Выберите модель', selectStatus: 'Выберите статус', selectLivery: 'Выберите окраску',
@@ -128,7 +128,7 @@
       denied: 'No administration sections are available for this identifier.',
       failedSection: 'Could not load the section data.',
       botOffline: 'The bot server is temporarily unavailable. Try again in a few seconds.',
-      connectionLost: 'No response from Google Apps Script. Check your connection and try again.',
+      connectionLost: 'No response from the server. Check your connection and try again.',
       unconfirmed: 'The action was not confirmed. Check the result before retrying.',
       fleetUnavailable: 'Could not load active vehicles. Check Apps Script access to the Vehicles sheet.',
       botUpdate: 'This log requires a newer bot version. Update the bot files and restart the bot.',
@@ -141,7 +141,7 @@
       vehicles: 'Vehicles', openApplications: 'Open applications', openApplicationsText: 'Only applications available for your review are shown.',
       refresh: 'Refresh', serverStatusText: 'Changes are stored in MongoDB and published to Discord.', newStatus: 'New status',
       comment: 'Comment', publishStatus: 'Publish status', vehicleDatabase: 'Vehicle database',
-      vehicleDatabaseText: 'Sections and records are synchronized with Google Sheets.', importCurrent: 'Import current list',
+      vehicleDatabaseText: 'Changes are immediately available in the vehicle directory, the dispatch log and shift registration.', importCurrent: 'Import current list',
       addVehicle: 'Add vehicle', sections: 'Categories and sections', filterSection: 'Filter by category or section', allSections: 'All categories and sections',
       vehicleCount: 'Showing {shown} of {total}', noVehiclesInSection: 'There are no records in the selected section.',
       bulkSelect: 'Select vehicles', bulkSelectAll: 'Select all vehicles', bulkClear: 'Clear selection', bulkApply: 'Apply to selected',
@@ -156,8 +156,8 @@
       vehicleStatusUseCount: 'Vehicles using this status: {count}',
       confirmDeleteVehicleStatus: 'Delete the status “{status}”?',
       confirmReplaceVehicleStatus: 'Delete “{status}” and assign “{replacement}” to the affected vehicles ({count})?',
-      vehicleStatusNeedsDeployment: 'Update the Google Apps Script web app deployment to manage statuses.',
-      vehicleBulkNeedsDeployment: 'Bulk updates are unavailable in the current Google Apps Script deployment. Update the web app.',
+      vehicleStatusNeedsDeployment: 'Update the bot to manage statuses.',
+      vehicleBulkNeedsDeployment: 'Update the bot to enable bulk status updates.',
       cancel: 'Cancel', confirm: 'Confirm', save: 'Save',
       vehicleRecord: 'Vehicle record', addVehicleRecord: 'Register vehicle', editVehicleRecord: 'Edit vehicle',
       sectionRecord: 'List category or section', section: 'Section', sortOrder: 'Order',
@@ -177,11 +177,11 @@
       noPhotos: 'No photos added.', invalidPhotoUrl: 'Enter a valid image URL.', loading: 'Checking section access...',
       ready: 'Access check completed.', invalidId: 'Enter an identifier in the TRP-RP-XXXX-XXXX-XXXX format.',
       requestFailed: 'The request could not be completed.', noApplications: 'No applications are available for review.',
-      noVehicleData: 'The spreadsheet does not contain any sections or records yet.', applicant: 'Applicant', position: 'Position',
+      noVehicleData: 'The vehicle database has no sections or records yet.', applicant: 'Applicant', position: 'Position',
       points: 'Points', submitted: 'Submitted', accept: 'Accept', reject: 'Reject', sendScores: 'Submit scores',
       acceptanceDetails: 'Additional information', rejectionReason: 'Rejection reason',
       decisionSaved: 'The decision was saved. The application was removed from the open list.', statusSaved: 'Status published.',
-      vehicleSaved: 'Changes saved to Google Sheets.', importConfirm: 'Replace the Google Sheets database with the current vehicle-list page data?',
+      vehicleSaved: 'Changes saved.', vehicleConflict: 'The list has changed. Reload it before saving.', importConfirm: 'Replace the entire vehicle database with the current vehicle-list page data?',
       vehicleSavePending: 'Wait for the current save to finish.',
       importDone: 'The current list was imported.', deleteConfirm: 'Delete this record?', edit: 'Edit', delete: 'Delete',
       selectModel: 'Select a model', selectStatus: 'Select a status', selectLivery: 'Select a livery',
@@ -257,7 +257,7 @@
 
   function sectionError(code) {
     return ({
-      SITE_DISCONNECTED: 'disconnected',
+      SITE_DISCONNECTED: 'disconnected', VEHICLE_CONFLICT: 'vehicleConflict',
       ADMIN_PROXY_UNAVAILABLE: 'botOffline', BOT_UNAVAILABLE: 'botOffline',
       INVALID_BOT_RESPONSE: 'botOffline', NETWORK_ERROR: 'connectionLost',
       FLEET_UNAVAILABLE: 'fleetUnavailable', DTU_UPDATE_REQUIRED: 'botUpdate', DTU_FAILED: 'journalFailed',
@@ -267,8 +267,6 @@
 
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
-    const destination = ['vehicle-admin-load','vehicle-admin-save'].includes(payload.system)
-      ? window.TRP_SHEETS_API_URL || API : API;
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
       || (payload.system === 'admin-staff' && ['config','preview','rights-preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
@@ -277,7 +275,7 @@
     for (let attempt = 0; ; attempt++) {
       let response, result;
       try {
-        response = await fetch(destination, { method:'POST', signal, body });
+        response = await fetch(API, { method:'POST', signal, body });
         result = await response.json();
       } catch {
         result = null;
@@ -1380,7 +1378,7 @@
     state.savingVehicles = true;
     updateVehicleBulkControls();
     try {
-      const result = await post(payload('vehicle-admin-save', { operation }));
+      const result = await post(payload('vehicle-admin-save', { operation, revision: state.vehicleDatabase.revision }));
       state.vehicleDatabase = result.database;
       renderVehicles();
       setNotice('vehicle-notice', successMessage, 'success');
@@ -1785,7 +1783,8 @@
       ));
       if (duplicateBoard) throw new Error(t('duplicateBoard'));
       const factoryNumber = meaningfulFactoryNumber(vehicle.factoryNumber);
-      const duplicateFactory = factoryNumber && state.vehicleDatabase.vehicles.some(entry => (
+      const previous = state.vehicleDatabase.vehicles.find(entry => entry.id === vehicle.id);
+      const duplicateFactory = factoryNumber && factoryNumber !== meaningfulFactoryNumber(previous?.factoryNumber) && state.vehicleDatabase.vehicles.some(entry => (
         entry.id !== vehicle.id && meaningfulFactoryNumber(entry.factoryNumber) === factoryNumber
       ));
       if (duplicateFactory) throw new Error(t('duplicateFactory'));
