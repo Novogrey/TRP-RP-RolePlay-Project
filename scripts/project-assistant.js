@@ -13,6 +13,7 @@
       placeholder: 'Напишите сообщение', send: 'Отправить', typing: 'TRP RP Systems готовит ответ',
       sources: 'Источники', failed: 'Помощник временно недоступен. Попробуйте позже.',
       limited: 'Слишком много запросов. Попробуйте чуть позже.',
+      disconnected: 'Администратор отключил связь сайта с ботом.',
       choosePage: 'Какую страницу открыть?', noPage: 'Не нашёл страницу по этому названию.',
       codeReady: 'Код готов.', copyCode: 'Копировать', copiedCode: 'Скопировано', downloadCode: 'Скачать'
     },
@@ -22,6 +23,7 @@
       placeholder: 'Write a message', send: 'Send', typing: 'TRP RP Systems is preparing a reply',
       sources: 'Sources', failed: 'The assistant is temporarily unavailable. Please try again later.',
       limited: 'Too many requests. Please try again shortly.',
+      disconnected: 'An administrator disconnected the website from the bot.',
       choosePage: 'Which page would you like to open?', noPage: 'I could not find a page with that name.',
       codeReady: 'Your code is ready.', copyCode: 'Copy', copiedCode: 'Copied', downloadCode: 'Download'
     }
@@ -292,7 +294,8 @@
           links: Array.isArray(result.sources) ? result.sources : [], linkLabel: words().sources, artifact: reply.artifact
         });
       } else {
-        appendMessage(result.code === 'RATE_LIMITED' ? words().limited : words().failed, 'reply');
+        appendMessage(result.code === 'SITE_DISCONNECTED' ? words().disconnected
+          : result.code === 'RATE_LIMITED' ? words().limited : words().failed, 'reply');
       }
     } catch {
       appendMessage(words().failed, 'reply');

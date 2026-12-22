@@ -414,11 +414,14 @@
         s.status === 'pending' ? t('Завершение','Closing') :
         s.status === 'ongoing' ? t('Идёт смена','In progress') : t('Назначена','Scheduled');
       const reg = s.eventType !== 'rp_session';
+      const emptyFleet = doc.fleet?.length === 0 && (doc.canEdit || doc.stationOnly || doc.stationToken)
+        ? `<p class="dtu-who" role="status">${t('В базе нет машин со статусом «Эксплуатируется». После смены статуса обновите журнал, чтобы выбрать бортовой номер.',
+          'No vehicles are in service. After changing a vehicle’s status, refresh the log to select its fleet number.')}</p>` : '';
       if (doc.stationOnly) {
         panel.innerHTML = `<div class="dtu-head"><b>${t('Моя конечная','My terminal')} · ${esc(doc.staff[0].name)}</b>
           <span>${esc(s.start)}–${esc(s.end)} ${t('МСК','MSK')}</span></div>
           <div class="dtu-who">${t('ДТУ','DTC')} · ${esc(doc.dispatcher)}<small>${t('Проверки сохраняются автоматически.','Inspections are saved automatically.')}</small></div>
-          <section id="dtu-stations">${stationTables()}</section>`;
+          ${emptyFleet}<section id="dtu-stations">${stationTables()}</section>`;
         addStationSave();
         return;
       }
@@ -435,7 +438,7 @@
           !doc.canEdit ? t('Только просмотр','Read only') :
           reg ? t('Данные из регистраций можно исправить вручную.','Registration details can be edited.') :
           t('РП-сессия · заполните журнал вручную.','RP session · fill in the log manually.')}</small></div>
-        <section id="dtu-drivers">${table('drivers')}</section>
+        ${emptyFleet}<section id="dtu-drivers">${table('drivers')}</section>
         <details class="dtu-rules"><summary>${t('Как считаются выплаты','How payments work')}</summary>
           <p>${t('Водители и ДКС получают 10 поинтов за смену, если хотя бы в одной её части отработан час. Время до и после перерыва не складывается. Стажёры и неявки не оплачиваются.',
           'Drivers and terminal dispatchers earn 10 points per shift for at least one hour in either part. Time on opposite sides of a break is not combined. Trainees and absences are excluded.')}</p>

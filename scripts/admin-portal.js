@@ -23,6 +23,8 @@
   const copy = {
     ru: {
       dtu: 'Журнал ДТУ',
+      staff: 'Управление персоналом',
+      disconnected: 'Администратор отключил связь сайта с ботом. Управление недоступно.',
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
       accessText: 'Введите личный идентификатор работника. Доступ к каждому разделу определяется отдельно.',
       denied: 'Для этого идентификатора нет доступных разделов администрации.',
@@ -33,6 +35,7 @@
       fleetUnavailable: 'Не удалось загрузить список действующих машин. Проверьте доступ Apps Script к листу Vehicles.',
       botUpdate: 'Сервер бота не поддерживает эту версию журнала ДТУ. Обновите файлы бота и перезапустите его.',
       journalFailed: 'Ошибка журнала ДТУ. Проверьте запись [DTU] в консоли бота.',
+      journalProxy: 'Запрос журнала попал в раздел заявок. Обновите бота или развёртывание Google Apps Script для ДТУ.',
       retrySection: 'Повторить',
       failedNews: 'Не удалось загрузить редактор новостей. Нажмите на вкладку «Новости» ещё раз.',
       checking: 'Проверяем права доступа…',
@@ -109,6 +112,8 @@
     },
     en: {
       dtu: 'DTC log',
+      staff: 'Staff management',
+      disconnected: 'An administrator disconnected the website from the bot. Administration is unavailable.',
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
       accessText: 'Enter your personal employee identifier. Access is checked separately for each section.',
       denied: 'No administration sections are available for this identifier.',
@@ -119,6 +124,7 @@
       fleetUnavailable: 'Could not load active vehicles. Check Apps Script access to the Vehicles sheet.',
       botUpdate: 'This log requires a newer bot version. Update the bot files and restart the bot.',
       journalFailed: 'Shift log error. Check the [DTU] entry in the bot console.',
+      journalProxy: 'The shift log request was routed to applications. Update the bot or the Google Apps Script deployment for the log.',
       retrySection: 'Retry',
       failedNews: 'Could not load the news editor. Select News again to retry.',
       checking: 'Checking your permissions…',
@@ -233,15 +239,18 @@
 
   function sectionError(code) {
     return ({
+      SITE_DISCONNECTED: 'disconnected',
       ADMIN_PROXY_UNAVAILABLE: 'botOffline', BOT_UNAVAILABLE: 'botOffline',
       INVALID_BOT_RESPONSE: 'botOffline', NETWORK_ERROR: 'connectionLost',
-      FLEET_UNAVAILABLE: 'fleetUnavailable', DTU_UPDATE_REQUIRED: 'botUpdate', DTU_FAILED: 'journalFailed'
+      FLEET_UNAVAILABLE: 'fleetUnavailable', DTU_UPDATE_REQUIRED: 'botUpdate', DTU_FAILED: 'journalFailed',
+      DTU_PROXY_OUTDATED: 'journalProxy'
     })[code];
   }
 
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
+      || (payload.system === 'admin-staff' && ['config','preview','dismiss-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
     const body = new URLSearchParams({ payload: JSON.stringify(payload) });
     const signal = read ? window.AbortSignal?.timeout?.(35000) : undefined;
@@ -254,6 +263,11 @@
         result = null;
       }
       if (result && result.ok !== false && response.ok) return result;
+      if (result?.code === 'SITE_DISCONNECTED') {
+        byId('admin-workspace').hidden = true;
+        document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+        setNotice('admin-notice', t('disconnected'), 'error');
+      }
       // Older deployments return a localized UrlFetchApp exception that contains
       // the bot URL. Do not display it. New deployments retry that hop themselves.
       const oldProxyError = result?.code === 'INVALID_REQUEST' && /https?:\/\//i.test(result.error || '');
@@ -262,7 +276,8 @@
         await new Promise(resolve => setTimeout(resolve, 850));
         if (state.identifier === payload.workerIdentifier && !signal?.aborted) continue;
       }
-      const code = oldProxyError ? 'ADMIN_PROXY_UNAVAILABLE' : unavailable ? 'NETWORK_ERROR' : result.code;
+      const code = oldProxyError ? 'ADMIN_PROXY_UNAVAILABLE' : unavailable ? 'NETWORK_ERROR'
+        : payload.system === 'admin-dtu' && result.code === 'INVALID_APPLICATION_TYPE' ? 'DTU_PROXY_OUTDATED' : result.code;
       const message = sectionError(code);
       const uncertain = !read && ['NETWORK_ERROR','ADMIN_PROXY_UNAVAILABLE','INVALID_BOT_RESPONSE'].includes(code);
       throw Object.assign(new Error(uncertain ? t('unconfirmed') : message ? t(message) : result?.error || t('requestFailed')), { code });
@@ -1741,6 +1756,7 @@
     document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = true; });
     window.TrpNewsEditor?.reset();
     window.TrpDtu?.reset();
+    window.TrpStaff?.reset();
     state.applications = [];
     byId('application-list').replaceChildren();
     state.vehicleSectionFilter = '';
@@ -1757,6 +1773,7 @@
       news: () => window.TrpNewsEditor.authorize(identifier),
       shifts: () => loadShifts(0, true),
       dtu: () => window.TrpDtu.open(byId('dtu'), data => post(payload('admin-dtu', data)), state.language),
+      staff: () => window.TrpStaff.open(byId('staff'), data => post(payload('admin-staff', data)), state.language),
       'server-status': () => loadStatusProfile(true),
       announcements: () => window.TrpAdminAnnouncements.authorize(identifier, state.language),
       vehicles: () => loadVehicles(true)

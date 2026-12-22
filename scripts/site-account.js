@@ -27,6 +27,9 @@
   const retry = () => t('Повторить', 'Try again');
   function failureMessage(code) {
     switch (code) {
+      case 'SITE_DISCONNECTED':
+        return t('Администратор отключил связь сайта с ботом. Вход и заявки временно недоступны.',
+          'An administrator disconnected the website from the bot. Sign-in and applications are temporarily unavailable.');
       case 'ACCOUNT_ROUTING':
         return t('Сервис входа требует обновления. Передайте администрации код ACCOUNT_ROUTING.',
           'The sign-in service needs an update. Report ACCOUNT_ROUTING to the administrators.');

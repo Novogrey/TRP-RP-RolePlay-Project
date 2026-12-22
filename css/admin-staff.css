@@ -1,0 +1,124 @@
+#staff {
+  color:var(--admin-text);
+  overflow-wrap:anywhere;
+  line-height:1.45;
+}
+#staff .staff-heading, #staff .staff-caption, #staff-confirm {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+#staff .staff-heading { margin-block-end:20px; }
+#staff .staff-modes {
+  display:inline-flex;
+  max-width:100%;
+  margin-bottom:22px;
+  padding:4px;
+  border:1px solid var(--admin-border);
+  border-radius:14px;
+  background:var(--admin-surface-2);
+}
+#staff .staff-modes button {
+  min-height:38px;
+  padding:6px clamp(10px,2vw,22px);
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--admin-muted);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+#staff .staff-modes button[aria-pressed=true] {
+  color:var(--admin-text);
+  background:var(--admin-surface);
+  box-shadow:0 1px 5px #0002;
+}
+#staff .staff-modes button:hover { color:var(--admin-text); }
+#staff-reason { width:100%; min-height:96px; resize:vertical; line-height:1.45; }
+#staff-ack { display:flex; gap:10px; align-items:center; font-size:14px; cursor:pointer; padding-top:16px; }
+#staff-ack[hidden] { display:none; }
+#staff-ack input { flex:none; margin:0; }
+#staff-submit.staff-danger { color:#fff; background:#b92337; border-color:#b92337; }
+#staff-submit.staff-danger:hover { background:#98192a; }
+#staff h2 { margin:0; font-size:clamp(23px,2.4vw,30px); letter-spacing:-.035em; line-height:1.2; }
+#staff .staff-grid, #staff .staff-identifiers {
+  display:grid;
+  gap:20px;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+  align-items:start;
+}
+#staff .staff-identifiers { grid-template-columns:minmax(0,2fr) minmax(110px,1fr); gap:14px; }
+#staff .staff-card {
+  min-width:0;
+  padding:clamp(18px,2.4vw,30px);
+  border:1px solid var(--admin-border);
+  border-radius:20px;
+  background:var(--admin-surface);
+  font-size:15px;
+}
+#staff .staff-fields { display:grid; gap:20px; grid-template-columns:minmax(0,1fr); }
+#staff .staff-clear {
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:0;
+  background:none;
+  color:var(--admin-primary);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  border:0;
+  cursor:pointer;
+}
+#staff .staff-clear:hover { text-decoration:underline; }
+#staff .staff-lookup, #staff .staff-order {
+  padding-top:20px;
+  border-top:1px solid var(--admin-border);
+}
+#staff-profile, #staff .staff-order { display:flex; gap:13px; align-items:center; }
+#staff-profile img { border-radius:50%; }
+#staff .staff-order img { border-radius:10px; }
+#staff img { object-fit:cover; flex:none; }
+#staff small, #staff-placeholder, #staff-profile strong + div, #staff dt { color:var(--admin-muted); font-size:14px; }
+#staff small { display:block; margin-top:3px; }
+#staff-profile strong { font-size:18px; }
+#staff .staff-caption { font-size:17px; font-weight:650; letter-spacing:-.02em; margin-bottom:18px; }
+#staff .staff-badge { border-radius:999px; padding:4px 10px; font-size:12px; color:var(--admin-primary); background:var(--admin-surface-2); }
+#staff h3 { margin:18px 0 6px; font-size:22px; letter-spacing:-.025em; }
+#staff p { margin:0; }
+#staff #staff-ground { margin-top:12px; }
+#staff-sign { margin-top:10px; }
+#staff dl {
+  margin:18px 0 0;
+  padding:16px;
+  display:grid;
+  grid-template-columns:minmax(0, .85fr) minmax(0,1.45fr);
+  gap:12px 14px;
+  font-size:14px;
+  background:var(--admin-surface-2);
+  border-radius:14px;
+}
+#staff dd { margin:0; white-space:pre-line; font-weight:550; }
+#staff-refresh { margin-top:8px; }
+#staff-rights { margin-top:14px; font-size:14px; }
+#staff-rights summary { cursor:pointer; font-weight:600; }
+#staff-rights dl { margin-top:10px; grid-template-columns:1.2fr 1fr; }
+#staff-submit { width:100%; min-height:46px; margin-top:20px; }
+#staff-confirm, #staff-error { margin-top:18px; font-size:14px; }
+#staff-error { color:var(--admin-danger); }
+#staff-confirm p { flex:1 1 200px; }
+#staff-result h3 { margin-top:0; }
+#staff-result a { display:inline-block; margin-top:16px; color:var(--admin-primary); }
+@media (max-width:840px) {
+  #staff .staff-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+  #staff .admin-field :is(input,select) { font-size:16px; }
+}
+@media (max-width:520px) {
+  #staff .staff-identifiers, #staff dl { grid-template-columns:minmax(0,1fr); }
+  #staff dl { gap:3px; }
+  #staff dt:not(:first-child) { margin-top:10px; }
+}

@@ -298,6 +298,11 @@
     window.setTimeout(syncLabels, 500);
   });
   window.TrpInstallNavigation = { sync: syncLabels, boot, bindAccount };
+  Promise.all([
+    loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-controls.css?v=1') }),
+    loadAsset('script', { src: siteUrl('scripts/site-controls.js?v=1') })
+  ]).then(() => window.TrpSiteControls?.install())
+    .catch(() => console.warn('Using native form controls.'));
   loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=3') });
   loadAsset('script', { src: siteUrl('scripts/site-account.js?v=5') })
     .catch(() => console.error('Site account unavailable'));
