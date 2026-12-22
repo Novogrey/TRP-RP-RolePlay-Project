@@ -55,6 +55,20 @@
   align-items:start;
 }
 #staff .staff-identifiers { grid-template-columns:minmax(0,2fr) minmax(110px,1fr); gap:14px; }
+#staff .staff-identifiers:has(#staff-number-field[hidden]) { grid-template-columns:minmax(0,1fr); }
+#staff [hidden] { display:none !important; }
+#staff-fee {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--admin-border);
+}
+#staff-fee span { color:var(--admin-muted); font-size:14px; }
+#staff-fee strong { color:var(--admin-primary); }
 #staff .staff-card {
   min-width:0;
   padding:clamp(18px,2.4vw,30px);
@@ -110,6 +124,12 @@
 #staff-rights { margin-top:14px; font-size:14px; }
 #staff-rights summary { cursor:pointer; font-weight:600; }
 #staff-rights dl { margin-top:10px; grid-template-columns:1.2fr 1fr; }
+#staff .staff-rights-editor { display:grid; gap:10px; padding:14px; border:1px solid var(--admin-border); border-radius:14px; background:var(--admin-surface-2); }
+#staff .staff-rights-editor > strong { font-size:15px; }
+#staff .staff-rights-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#staff .staff-right-option { display:flex; gap:9px; align-items:center; min-height:42px; padding:10px 12px; border:1px solid var(--admin-border); border-radius:10px; cursor:pointer; }
+#staff .staff-right-option input { accent-color:var(--admin-primary); }
+#staff .staff-right-option:has(input:checked) { border-color:var(--admin-primary); background:color-mix(in srgb,var(--admin-primary) 12%,transparent); }
 #staff-submit { width:100%; min-height:46px; margin-top:20px; }
 #staff-confirm, #staff-error { margin-top:18px; font-size:14px; }
 #staff-error { color:var(--admin-danger); }
@@ -124,6 +144,7 @@
   #staff .staff-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   #staff .staff-modes button:last-child:nth-child(odd) { grid-column:1/-1; }
   #staff .staff-identifiers, #staff dl { grid-template-columns:minmax(0,1fr); }
+  #staff .staff-rights-picker { grid-template-columns:minmax(0,1fr); }
   #staff dl { gap:3px; }
   #staff dt:not(:first-child) { margin-top:10px; }
 }

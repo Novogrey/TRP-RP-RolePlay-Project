@@ -268,7 +268,7 @@
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
-      || (payload.system === 'admin-staff' && ['config','preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
+      || (payload.system === 'admin-staff' && ['config','preview','rights-preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
     const body = new URLSearchParams({ payload: JSON.stringify(payload) });
     const signal = read ? window.AbortSignal?.timeout?.(35000) : undefined;
