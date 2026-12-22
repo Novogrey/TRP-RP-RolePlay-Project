@@ -4,7 +4,7 @@
   const FALLBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxvVIH5tTUNYTlDWHVNv26FQggpRNm-ac4GBmwhrqn_8KcqD2_AGOUt3W6c4v2zPbk9/exec';
   // Keep the spreadsheet endpoints independent. Never replay a failed write
   // through the other gateway: the bot may already have processed it.
-  const useCloudflare = false;
+  const useCloudflare = true;
   if (useCloudflare && window.location?.origin === 'https://novogrey.github.io' &&
       window.location.pathname.startsWith('/TRP-RP-RolePlay-Project/')) {
     window.TRP_SHEETS_API_URL = window.TRP_SHEETS_API_URL || window.TRP_APPLICATIONS_API_URL ||
