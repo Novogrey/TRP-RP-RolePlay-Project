@@ -28,13 +28,14 @@
       ['promote', config.canPromote, 'Повышение', 'Promotion'],
       ['demote', config.canDemote, 'Понижение', 'Demotion'],
       ['dismiss', config.canDismiss, 'Увольнение', 'Dismissal'],
-      ['rights', config.canRights, 'Допуски', 'Permissions']
+      ['rights', config.canRights, 'Выдача и снятие прав', 'Driver permissions']
     ].filter(action => action[1]);
     if (!actions.length) throw new Error(t('Нет доступа к управлению персоналом.', 'Staff access denied.'));
     const kind = selected || actions[0][0];
     const dismiss = kind === 'dismiss', rightsMode = kind === 'rights', up = kind === 'promote', transfer = up || kind === 'demote';
     const action = actions.find(item => item[0] === kind);
-    const heading = t(action[2] + ' сотрудника', 'Staff ' + action[3].toLowerCase());
+    const heading = rightsMode ? t('Водительские права', 'Driver permissions')
+      : t(action[2] + ' сотрудника', 'Staff ' + action[3].toLowerCase());
     const publish = rightsMode ? t('Сохранить допуски', 'Save permissions')
       : transfer ? (up ? t('Повысить и опубликовать', 'Promote and publish') : t('Понизить и опубликовать', 'Demote and publish'))
       : dismiss ? t('Уволить и опубликовать', 'Dismiss and publish') : t('Оформить и опубликовать', 'Appoint and publish');
@@ -42,11 +43,16 @@
     const modes = actions.length > 1 ? '<div class="staff-modes" role="group" aria-label="' + t('Действие', 'Action') + '">' +
       actions.map(([key,,ru,english]) => '<button type="button" aria-pressed="' + (key === kind) + '">' +
         t(ru,english) + '</button>').join('') + '</div>' : '';
-    const permissionEditor = !dismiss
+    const supportsRights = typeof config.canRights === 'boolean';
+    const permissionEditor = !dismiss && !supportsRights
+      ? '<p role="status">' + t('Для выдачи прав обновите файлы бота и перезапустите его.',
+        'Update and restart the bot to manage driver permissions.') + '</p>'
+      : !dismiss
       ? '<div class="staff-rights-editor"><strong>' + t('Водительские допуски', 'Vehicle permissions') + '</strong>' +
+        '<small id="staff-rights-hint"></small>' +
+        '<div id="staff-rights-picker" class="staff-rights-picker"></div>' +
         '<small>' + t('За новые допуски и класс списывается одна сумма по наибольшему тарифу. Снятие прав бесплатно.',
-          'New permissions and classes are charged once at the highest applicable rate. Revoking permissions is free.') + '</small>' +
-        '<div id="staff-rights-picker" class="staff-rights-picker"></div></div>' : '';
+          'New permissions and classes are charged once at the highest applicable rate. Revoking permissions is free.') + '</small></div>' : '';
     const assignment = rightsMode ? permissionEditor : dismiss
       ? '<label class="admin-field">' + t('Основание для приказа в Discord', 'Public reason for the Discord order') +
         '<select id="staff-basis" required></select></label>' +
@@ -129,11 +135,17 @@
       [5, 'ЗиУ-9', 'ZiU-9'], [6, 'ЗиУ-10', 'ZiU-10'], [7, 'ЗиУ-9 СМЕ', 'ZiU-9 EMU'],
       [8, 'ЗиУ-9 Техпомощь', 'ZiU-9 Service vehicle'], [14, 'ТролЗа-5265 «Мегаполис»', 'TrolZa-5265 Megapolis']
     ];
+    const editedRights = new Map();
     function fillRights(result, proposal) {
       const picker = get('rights-picker');
       if (!picker) return;
       const selected = result?.pendingRights || proposal?.permissionRights || result?.permissionRights;
       const values = result?.rights || candidate?.rights || [];
+      const locked = Boolean(result?.pendingNumber || result?.pendingFee);
+      get('rights-hint').textContent = !result
+        ? t('Введите Discord ID, чтобы загрузить текущие права.', 'Enter a Discord ID to load current permissions.')
+        : locked ? t('Продолжите начатую операцию с выбранными правами.', 'Resume the pending operation with these permissions.')
+        : t('Поставьте галочку, чтобы выдать права. Уберите её, чтобы снять.', 'Check a vehicle to grant permission or uncheck it to revoke permission.');
       picker.replaceChildren();
       for (const [column, ru, english] of rightNames) {
         const label = document.createElement('label');
@@ -141,11 +153,11 @@
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.dataset.column = String(column);
-        input.checked = Array.isArray(selected)
-          ? selected.includes(column)
-          : grantedRight(values[column - 5]);
-        input.disabled = !result || Boolean(result.pendingNumber || result.pendingFee || proposal?.mandatoryRights?.includes(column));
-        input.onchange = update;
+        const mandatory = proposal?.mandatoryRights?.includes(column);
+        const baseline = Array.isArray(selected) ? selected.includes(column) : grantedRight(values[column - 5]);
+        input.checked = mandatory || (editedRights.get(column) ?? baseline);
+        input.disabled = !result || locked || mandatory;
+        input.onchange = () => { editedRights.set(column, input.checked); update(); };
         const text = document.createElement('span');
         text.textContent = t(ru, english);
         label.append(input, text);
@@ -228,7 +240,8 @@
         : t('Укажите сотрудника и должность, чтобы увидеть текст назначения и изменения ролей.',
           'Choose an employee and position to review the appointment and role changes.');
       const unchanged = t('Без изменений', 'Unchanged');
-      const permissionDelta = !dismiss && employee ? rightsDelta() : null;
+      const permissionDelta = supportsRights && !dismiss && employee ? rightsDelta() : null;
+      const syncStaffServer = choice?.staffServer === true && plan?.serverAction === 'sync';
       showFee(plan, permissionDelta);
       get('rights').hidden = !employee;
       if (employee) {
@@ -262,7 +275,7 @@
       ] : plan?.position ? [
         [t('Раздел базы', 'Section'), level(plan.level)],
         [t('Основная должность', 'Primary position'), title(plan.position)],
-        [t('Идентификатор работника','Employee ID'), plan.autoIdentifier
+        [t('Идентификатор работника','Employee ID'), syncStaffServer && plan.autoIdentifier
           ? t('Если кода ещё нет, бот создаст его и отправит сотруднику в ЛС.', 'If needed, the bot will create an ID and send it to the employee by DM.') : ''],
         [t('Список УПС', 'DHSW list'), plan.history ? t('Принятие', 'Hiring') : unchanged],
         ['Roblox', delta(plan.add ? [plan.add] : [], plan.remove)],
@@ -273,8 +286,8 @@
           : ''],
         [t('Второй сервер', 'Staff server'), plan.serverAction === 'kick'
           ? t('Отозвать приглашение и исключить участника, если он на сервере', 'Revoke the invite and remove the member if present')
-          : plan.serverAction === 'sync' ? t('Обновить роли или пригласить в ЛС', 'Update roles or invite by DM') : ''],
-        [t('Роль на втором сервере','Staff server role'), plan.missingRole ? t('Для этой должности нет отдельной роли. Будет выдана роль состава.',
+          : syncStaffServer ? t('Обновить роли или пригласить в ЛС', 'Update roles or invite by DM') : ''],
+        [t('Роль на втором сервере','Staff server role'), syncStaffServer && plan.missingRole ? t('Для этой должности нет отдельной роли. Будет выдана роль состава.',
           'No matching position role. The staff level will be assigned.') : '']
       ] : []);
       submit.textContent = check;
@@ -297,6 +310,7 @@
         number.readOnly = reason.readOnly = false;
       }
       candidate = null;
+      editedRights.clear();
       if (position && (transfer || number.readOnly)) {
         if (number.readOnly) number.value = '';
         number.readOnly = false;
@@ -397,7 +411,7 @@
         grants: rightsDelta().grants, revoke: rightsDelta().revoke, revision: candidate.revision }
         : dismiss ? { action: 'dismiss', discordId: id.value, number: number.value,
           basis: basis.value, reason: reason.value.trim(), revision: candidate.revision } : { action: kind, discordId: id.value, position: config.positions[position.value].title,
-          number: number.value, rightsSelection: selectedRights(), revision: candidate.options[position.value].revision };
+          number: number.value, rightsSelection: supportsRights ? selectedRights() : undefined, revision: candidate.options[position.value].revision };
       pending = true;
       const controls = [id, number, position || reason, get('back'), get('refresh'), get('clear'), submit,
         ...(get('rights-picker') ? [...get('rights-picker').querySelectorAll('input')] : []), ...switches, ...(ack ? [ack, basis] : [])]

@@ -129,6 +129,8 @@
 #staff .staff-rights-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 #staff .staff-right-option { display:flex; gap:9px; align-items:center; min-height:42px; padding:10px 12px; border:1px solid var(--admin-border); border-radius:10px; cursor:pointer; }
 #staff .staff-right-option input { accent-color:var(--admin-primary); }
+#staff .staff-right-option:has(input:disabled) { cursor:default; color:var(--admin-muted); }
+#staff .staff-right-option:last-child:nth-child(odd) { grid-column:1/-1; }
 #staff .staff-right-option:has(input:checked) { border-color:var(--admin-primary); background:color-mix(in srgb,var(--admin-primary) 12%,transparent); }
 #staff-submit { width:100%; min-height:46px; margin-top:20px; }
 #staff-confirm, #staff-error { margin-top:18px; font-size:14px; }
