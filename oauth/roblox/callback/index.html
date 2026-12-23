@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lbeufb2VxiSMlTzF5S5C3MOqD991zTjq1yUVZmMArww='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Верификация Roblox · TRP RP</title>
+  <script>
+    (() => {
+      const current = new URL(location.href);
+      const params = current.searchParams;
+      history.replaceState(null, '', current.pathname);
+      if (window.self !== window.top ||
+          current.origin !== 'https://novogrey.github.io' ||
+          current.pathname !== '/TRP-RP-RolePlay-Project/oauth/roblox/callback/') return;
+
+      // A single, fixed destination. No third-party scripts or browser storage.
+      const endpoint = new URL('https://trp-rp-api.trprpofficial.workers.dev/oauth/roblox/callback');
+      const fields = ['state', 'code', 'error', 'iss'];
+      if (fields.some(key => params.getAll(key).length > 1)) return;
+      if (!/^[a-zA-Z0-9_-]{43}$/.test(params.get('state') || '')) return;
+      if (params.has('code') === params.has('error')) return;
+      if (params.has('code') && (!params.get('code') || params.get('code').length > 4096)) return;
+      if (params.has('iss') && params.get('iss') !== 'https://apis.roblox.com/oauth/') return;
+      if (params.has('error') && !/^[a-zA-Z0-9_]{1,80}$/.test(params.get('error'))) return;
+      for (const key of fields) {
+        if (params.has(key)) endpoint.searchParams.set(key, params.get(key));
+      }
+      location.replace(endpoint.href);
+    })();
+  </script>
+  <style>
+    :root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+    main{max-width:28rem;padding:2rem}h1{font-size:1.55rem;line-height:1.25}
+    a{display:inline-block;padding:.75rem 1rem;border-radius:.85rem;background:#2262ce;color:#fff;text-decoration:none}
+    @media(prefers-color-scheme:dark){body{background:#0e1014;color:#f4f6fb}}
+  </style>
+</head>
+<body>
+  <main>
+    <strong>TRP RP</strong>
+    <h1>Верификация Roblox</h1>
+    <p>Если переход не произошёл, начните верификацию заново в этом браузере.</p>
+    <p lang="en">If you are still on this page, please restart verification in this browser.</p>
+    <noscript>Для продолжения включите JavaScript. <span lang="en">Please enable JavaScript.</span></noscript>
+    <a href="../../">Начать заново · <span lang="en">Start again</span></a>
+  </main>
+</body>
+</html>
