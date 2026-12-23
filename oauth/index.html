@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../css/site-color-schemes.css?v=20261204f">
   <link rel="stylesheet" href="../css/oauth-entry.css?v=20261202c">
   <script src="../scripts/site-color-schemes.js?v=20261217c" data-restore-palette defer></script>
-  <script src="../scripts/oauth-entry.js?v=20260815d" defer></script>
+  <script src="../scripts/oauth-entry.js?v=cf1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -36,10 +36,10 @@
         <p class="eyebrow" data-copy="eyebrow">OFFICIAL ACCOUNT VERIFICATION</p>
         <h1 id="page-title" data-copy="title">Verify your Roblox account</h1>
         <p class="hero-description" data-copy="description">
-          Confirm your Discord identity, authorize your Roblox account on the official Roblox page, and link both accounts to TRP RP.
+          Sign in to Discord and Roblox. Before linking, check both accounts and confirm your choice.
         </p>
         <div class="hero-actions">
-          <a id="start-verification" class="button button-primary" href="#" rel="nofollow" data-copy="start">Start verification</a>
+          <a id="start-verification" class="button button-primary" href="https://trp-rp-api.trprpofficial.workers.dev/oauth/start" rel="nofollow noreferrer" data-copy="start">Start verification</a>
           <a class="button button-secondary" href="https://discord.gg/gbjxtVF6bA" target="_blank" rel="noopener noreferrer" data-copy="join">Join the Discord server</a>
         </div>
         <p class="requirement" data-copy="requirement">You must be a member of the TRP RP Discord server before starting.</p>
@@ -63,14 +63,14 @@
           <span class="step-number">02</span>
           <div>
             <h3 data-copy="step2Title">Confirm your Discord identity</h3>
-            <p data-copy="step2Text">Discord provides only your basic account identity. No server-management permissions are requested.</p>
+            <p data-copy="step2Text">We check your Discord ID and membership in TRP RP.</p>
           </div>
         </li>
         <li>
           <span class="step-number">03</span>
           <div>
             <h3 data-copy="step3Title">Authorize through Roblox</h3>
-            <p data-copy="step3Text">Roblox asks for the openid and profile scopes. Your password is never shared with TRP RP.</p>
+            <p data-copy="step3Text">Sign in on Roblox, check both usernames, then choose Link accounts.</p>
           </div>
         </li>
       </ol>
@@ -84,7 +84,7 @@
       <div class="security-grid">
         <div>
           <strong data-copy="receivedTitle">Received</strong>
-          <p data-copy="receivedText">Discord account ID, Roblox account ID, username, and verification result.</p>
+          <p data-copy="receivedText">Account IDs, usernames, avatars for confirmation and the verification result.</p>
         </div>
         <div>
           <strong data-copy="notReceivedTitle">Not received</strong>
@@ -92,7 +92,7 @@
         </div>
         <div>
           <strong data-copy="tokensTitle">OAuth tokens</strong>
-          <p data-copy="tokensText">Used only during authorization, never stored in the project database, and revoked after verification.</p>
+          <p data-copy="tokensText">We request revocation after reading the profiles. Tokens are never stored in the project database.</p>
         </div>
       </div>
     </section>

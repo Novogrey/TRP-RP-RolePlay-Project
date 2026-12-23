@@ -54,7 +54,7 @@
           <p>The verification process may receive and process:</p>
           <ul>
             <li>the user's Roblox account ID, username, display name, profile URL, and avatar;</li>
-            <li>the Discord account ID associated with the verification request;</li>
+            <li>the Discord ID, username and avatar associated with the verification request.</li>
             <li>the verification result, account-link status, and related timestamps;</li>
             <li>temporary security data required to complete the OAuth flow.</li>
           </ul>
@@ -81,8 +81,9 @@
           <h2>4. OAuth Tokens</h2>
           <p>
             Discord and Roblox OAuth tokens are used only to retrieve the account identities needed
-            for the current verification. They are not stored in the TRP RP database or in Google
-            Sheets and are revoked after the verification data has been transferred to the bot.
+            for the current verification. The Cloudflare Worker requests revocation after retrieving the profile.
+            Tokens are never sent to the bot or stored in the project database. Temporary browser sessions
+            hold the verified names and avatar URLs for up to ten minutes to show the confirmation screen.
           </p>
         </section>
 
@@ -102,7 +103,7 @@
           <p>
             TRP RP does not sell personal information and does not use verification information for
             advertising. Information is transmitted only through the services required to complete
-            and maintain verification, including Roblox, Discord, Google Apps Script, and the
+            and maintain verification, including Roblox, Discord, Cloudflare, and the
             infrastructure used to operate the TRP RP bot and database. Information may also be
             disclosed when required by applicable law or necessary to protect users and the service.
           </p>
@@ -130,7 +131,7 @@
         <section class="legal-section">
           <h2>9. Third-Party Services</h2>
           <p>
-            Roblox, Discord, Google, and infrastructure providers process information under their own
+            Roblox, Discord, Cloudflare, and infrastructure providers process information under their own
             privacy policies. TRP RP does not control the independent privacy practices of those
             services.
           </p>
