@@ -275,7 +275,7 @@
     for (let attempt = 0; ; attempt++) {
       let response, result;
       try {
-        response = await fetch(API, { method:'POST', signal, body });
+        response = await fetch(API, { method: 'POST', credentials: 'include', redirect: 'error', signal, body });
         result = await response.json();
       } catch {
         result = null;

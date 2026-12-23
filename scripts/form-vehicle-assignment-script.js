@@ -358,7 +358,7 @@ function initVehicleAssignmentForm() {
     showStatus(copy("submitting"));
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      const result = await fetch(apiBase, { method: "POST", body }).then(
+      const result = await fetch(apiBase, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(
         readResponse,
       );
       showStatus(

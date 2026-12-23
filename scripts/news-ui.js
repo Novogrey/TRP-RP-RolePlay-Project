@@ -33,7 +33,7 @@
     const kind = action === 'delete' ? 'delete' : ['save','retry'].includes(action) ? 'save' : 'list';
     const system = proxy === 'native' ? 'admin-news' : 'admin-announcements-' + kind;
     const response = await fetch(api, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      method: 'POST', credentials: 'include', redirect: 'error', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ ...data, action, resource: 'site-news', system }), signal
     });
     const result = await response.json();

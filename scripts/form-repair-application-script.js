@@ -408,7 +408,7 @@ function initRepairApplicationForm() {
     showStatus(copy("submitting"));
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      const result = await fetch(apiBase, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(readResponse);
       window.TrpAccount.applicationSubmitted?.();
       [...form.elements].forEach((element) => { element.disabled = true; });
       showStatus(result.message, "success");

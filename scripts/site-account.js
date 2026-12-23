@@ -9,6 +9,65 @@
   const legacyKey = 'trp-rp-worker-identifier';
   const secretFormat = /^TRP-RP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
   const tokenFormat = /^TRPS-[A-F0-9]{64}$/;
+  const cookieHandle = /^TRPC-[a-f0-9]{32}$/;
+  const wrappedPrefix = 'TRPE-1.';
+  const relayApi = 'https://trp-rp-api.trprpofficial.workers.dev/api';
+  // Test actual cross-site cookie support before asking the Worker to replace
+  // a session with an HttpOnly cookie. No credentials are sent to the probe.
+  async function prepareSession() {
+    if (api !== relayApi) throw accountError('ACCOUNT_ROUTING');
+    try {
+      await fetch(new URL('/session', api), {
+        credentials:'include', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(4500)
+      });
+    } catch { /* If cookies are blocked, use the encrypted store below. */ }
+  }
+
+  // Safari and privacy modes can block cookies on a different site. Keep a
+  // non-exportable key in IndexedDB and only ciphertext in localStorage there.
+  async function browserKey(create) {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('trp-session-keys', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('keys');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = open.onblocked = () => reject(new Error('Storage unavailable'));
+    });
+    try {
+      const candidate = create && await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+      return await new Promise((resolve,reject) => {
+        const tx = db.transaction('keys', create ? 'readwrite' : 'readonly');
+        const keys = tx.objectStore('keys');
+        const read = keys.get('account');
+        let key;
+        read.onsuccess = () => {
+          key = read.result || candidate;
+          if (!read.result && candidate) keys.add(candidate, 'account');
+        };
+        tx.oncomplete = () => key ? resolve(key) : reject(new Error('No key'));
+        tx.onabort = () => reject(new Error('Storage failed'));
+      });
+    } finally { db.close(); }
+  }
+
+  async function wrapSession(value) {
+    if (cookieHandle.test(value)) return value;
+    if (!tokenFormat.test(value)) throw new Error('Invalid session');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await browserKey(true);
+    const sealed = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(value));
+    return wrappedPrefix + btoa(String.fromCharCode(...iv, ...new Uint8Array(sealed)));
+  }
+
+  async function unwrapSession(value) {
+    if (cookieHandle.test(value) || tokenFormat.test(value)) return value;
+    if (!value.startsWith(wrappedPrefix) || value.length > 200) return '';
+    const bytes = Uint8Array.from(atob(value.slice(wrappedPrefix.length)), c => c.charCodeAt(0));
+    const key = await browserKey(false);
+    const raw = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes.slice(0,12) }, key, bytes.slice(12));
+    const result = new TextDecoder().decode(raw);
+    return tokenFormat.test(result) ? result : '';
+  }
+
   const bindings = new Map();
   const storage = {
     read(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } },
@@ -56,9 +115,11 @@
   }
   const expired = () => t('Сессия истекла или идентификатор изменился. Войдите снова.', 'Session expired or employee ID changed. Please sign in again.');
   const deniedCodes = ['INVALID_WORKER_IDENTIFIER', 'NOT_MEMBER', 'NOT_VERIFIED'];
-  let token = storage.read(sessionKey);
+  let stored = storage.read(sessionKey);
+  let token = cookieHandle.test(stored) || tokenFormat.test(stored) ? stored : '';
   let legacy = storage.read(legacyKey).trim().toUpperCase();
-  if (!tokenFormat.test(token)) token = '';
+  if (legacy) storage.write(legacyKey, '');
+  if (tokenFormat.test(stored)) { stored = ''; storage.write(sessionKey, ''); }
   if (!secretFormat.test(legacy)) legacy = '';
   let profile = null;
   let busy = false;
@@ -78,7 +139,7 @@
   let sessionVersion = 0;
   let returnToForm = false;
   let preview = null;
-  if (token) {
+  if (token || stored) {
     try { preview = JSON.parse(sessionStorage.getItem(previewKey)); } catch { /* Optional. */ }
   }
   function rememberAvatar(value) {
@@ -93,11 +154,12 @@
     return Object.assign(new Error(failureMessage(code)), { code });
   }
   async function post(payload) {
+    if (api !== relayApi) throw accountError('ACCOUNT_ROUTING');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35000);
     try {
       const response = await fetch(api, {
-        method: 'POST', cache: 'no-store', credentials: 'omit',
+        method: 'POST', cache: 'no-store', credentials: 'include', redirect:'error',
         body: new URLSearchParams({ payload: JSON.stringify(payload) }),
         signal: controller.signal
       });
@@ -150,7 +212,7 @@
     for (const binding of bindings.values()) binding.pending = null;
     rememberAvatar(null);
     tab = 'profile';
-    token = legacy = '';
+    stored = token = legacy = '';
     storage.write(sessionKey, '');
     storage.write(legacyKey, '');
     document.documentElement.removeAttribute('data-trp-admin');
@@ -180,16 +242,30 @@
     message = '';
     update();
     const login = !token;
+    const version = sessionVersion;
     try {
-      const result = login ? await request('login', { workerIdentifier: code }) : await request('profile', { token });
-      if (!result.profile || !Array.isArray(result.profile.sections) || (login && !tokenFormat.test(result.token))) {
+      const migrate = tokenFormat.test(token) && !stored;
+      if (login || migrate) await prepareSession();
+      const result = login ? await request('login', { workerIdentifier: code, sessionMode:'cookie' }) :
+        await request('profile', { token, ...(migrate ? { sessionMode:'cookie' } : {}) });
+      if (version !== sessionVersion) return;
+      if (!result.profile || !Array.isArray(result.profile.sections) || ((login || result.token) && !tokenFormat.test(result.token) && !cookieHandle.test(result.token))) {
         throw accountError('INVALID_RESPONSE');
       }
-      if (login) token = result.token;
+      if (result.token) token = result.token;
       profile = result.profile;
       setShifts(profile.shifts);
       rememberAvatar(profile);
-      persistent = storage.write(sessionKey, token);
+      // Never persist a bearer token in plaintext, even if IndexedDB is unavailable.
+      try {
+        if (login || migrate || result.token) stored = await wrapSession(token);
+        if (version !== sessionVersion) return;
+        persistent = Boolean(stored) && storage.write(sessionKey, stored);
+      } catch {
+        stored = '';
+        storage.write(sessionKey, '');
+        persistent = false;
+      }
       legacy = '';
       storage.write(legacyKey, '');
       document.documentElement.toggleAttribute('data-trp-admin', profile.sections.length > 0);
@@ -713,7 +789,13 @@
     if (dialog.open) render();
     for (const [button, binding] of bindings) syncButton(button, binding);
   }
-  function start() {
+  async function start() {
+    if (stored && !token) {
+      busy = true;
+      try { token = await unwrapSession(stored); } catch { token = ''; }
+      if (!token) { stored = ''; storage.write(sessionKey, ''); }
+      busy = false;
+    }
     update();
     new MutationObserver(() => {
       if (!dialog.isConnected || !launcher.isConnected) mount();
@@ -769,13 +851,13 @@
     if (document.getElementById('trp-shift-calendar') || (dialog.open && tab !== 'history')) loadShifts();
   });
   window.addEventListener('storage', e => {
-    if ((e.key === sessionKey || !e.key) && storage.read(sessionKey) !== token) {
+    if ((e.key === sessionKey || !e.key) && storage.read(sessionKey) !== stored) {
       rememberAvatar(null);
       location.reload();
     }
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted && (profile || storage.read(sessionKey) !== token)) location.reload();
+    if (event.persisted && (profile || storage.read(sessionKey) !== stored)) location.reload();
   });
   document.addEventListener('click', event => {
     if (event.target.closest('#lang-btn')) setTimeout(update, 100);

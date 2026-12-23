@@ -1170,7 +1170,7 @@ function initTrainingApplicationForm() {
     showStatus(copy("submitting"));
     try {
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      const result = await fetch(apiBase, { method: "POST", body }).then(readResponse);
+      const result = await fetch(apiBase, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(readResponse);
       window.TrpAccount.applicationSubmitted?.();
       showStatus(result.message || copy("submitted"), "success");
       [...form.elements].forEach((element) => { element.disabled = true; });

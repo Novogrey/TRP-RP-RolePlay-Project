@@ -78,7 +78,7 @@
   async function post(system, extra = {}) {
     if (!API) throw new Error(t('requestFailed'));
     const response = await fetch(API, {
-      method: 'POST',
+      method: 'POST', credentials: 'include', redirect: 'error',
       signal: system === 'admin-announcements-list' ? AbortSignal.timeout(35000) : undefined,
       body: new URLSearchParams({
         payload: JSON.stringify({

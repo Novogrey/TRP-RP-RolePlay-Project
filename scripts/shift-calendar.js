@@ -188,7 +188,7 @@
       const payload = Object.fromEntries(new FormData(form).entries());
       Object.assign(payload, { system: 'shift-registration', workerIdentifier: window.TrpAccount.credential(), language: language(), shiftCode: state.selectedShift });
       const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      const result = await fetch(apiUrl, { method: 'POST', body }).then(read);
+      const result = await fetch(apiUrl, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(read);
       window.TrpAccount.shiftRegistered?.(result.registration);
       registrationStatus(result.message || text.success, 'success');
     } catch (error) {

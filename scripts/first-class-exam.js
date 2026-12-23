@@ -211,7 +211,7 @@
         workerIdentifier: window.TrpAccount.credential(),
         paidVehicles, answers
       }) });
-      const result = await fetch(apiBase, { method: 'POST', body }).then(read);
+      const result = await fetch(apiBase, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(read);
       window.TrpAccount.applicationSubmitted?.('first-class-exam');
       status(result.message || c('submitted'), 'success');
       [...form.elements].forEach(element => { element.disabled = true; });
