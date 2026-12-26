@@ -1,83 +1,231 @@
-.trp-shift-calendar { max-width: 980px; margin: 0 auto; padding: 20px; border: 1px solid var(--border-color); background: var(--card-bg); box-shadow: 0 14px 36px rgba(0, 0, 0, .12); }
-.trp-calendar-toolbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 16px; }
-.trp-calendar-toolbar h3 { color: var(--heading-color); font-size: 1.2rem; text-align: center; text-transform: capitalize; }
-.trp-calendar-toolbar button { width: 44px; height: 44px; border: 1px solid var(--border-color); background: transparent; color: var(--text-color); font-size: 1.7rem; cursor: pointer; }
-.trp-calendar-toolbar button:hover { border-color: var(--accent-color); color: var(--accent-color); }
-.trp-calendar-weekdays, .trp-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.trp-calendar-weekdays { margin-bottom: 6px; color: var(--text-light); font-size: .78rem; text-align: center; text-transform: uppercase; }
-.trp-calendar-day { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; min-height: 54px; padding: 9px; border: 1px solid var(--border-color); aspect-ratio: 1; background: transparent; color: var(--text-color); cursor: pointer; font: inherit; }
-.trp-calendar-day--blank { border-color: transparent; }
-.trp-calendar-day.has-events { border-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 12%, transparent); }
-.trp-calendar-day.is-selected { outline: 2px solid var(--accent-color); outline-offset: -2px; }
-.trp-calendar-day small { position: absolute; right: 7px; bottom: 6px; display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; background: var(--accent-color); color: #fff; font-size: .7rem; }
-.trp-calendar-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 20px; }
-.trp-calendar-event { padding: 16px; border-left: 4px solid #5865f2; background: color-mix(in srgb, var(--bg-color) 70%, transparent); }
-.trp-calendar-event--rp_session { border-left-color: #2d9d5b; }
-.trp-calendar-event__head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--heading-color); }
-.trp-calendar-event dl { display: grid; gap: 7px; }
-.trp-calendar-event dl div { display: flex; justify-content: space-between; gap: 16px; }
-.trp-calendar-event dt { color: var(--text-light); }
-.trp-calendar-event dd { text-align: right; }
-.trp-calendar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.trp-calendar-link, .trp-calendar-register { padding: 0; border: 0; background: transparent; color: var(--accent-color); cursor: pointer; font: inherit; font-weight: 700; text-decoration: none; }
-.trp-calendar-register { padding: 9px 12px; background: var(--accent-color); color: #fff; }
-.trp-calendar-caption { margin-top: 12px; color: var(--text-light); font-size: .85rem; }
-.trp-calendar-loading, .trp-calendar-error { padding: 48px 20px; text-align: center; }
-.trp-calendar-error { color: #d83c3e; }
+/* Calendar and registration use the same palette as the account and navigation. */
+#calendar, .trp-shift-registration {
+  --sc-ink: var(--trp-scheme-text, var(--heading-color));
+  --sc-muted: var(--trp-scheme-muted, var(--text-light));
+  --sc-surface: var(--trp-scheme-surface, var(--card-bg));
+  --sc-line: var(--trp-scheme-border, var(--border-color));
+  --sc-accent: var(--trp-scheme-accent, var(--accent-color));
+  --sc-on: var(--trp-scheme-on-accent, #fff);
+  --sc-soft: color-mix(in srgb, var(--sc-accent) 11%, transparent);
+  --sc-tint: color-mix(in srgb, var(--sc-ink) 5%, transparent);
+  color: var(--sc-ink);
+  font-family: var(--trp-interface-font, Arial, sans-serif);
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+#calendar {
+  padding: clamp(32px, 5vw, 70px) clamp(14px, 4vw, 44px) 90px;
+  min-height: 80vh;
+  scroll-margin-top: var(--trp-nav-offset);
+}
+.trp-shift-calendar { max-width: 1060px; margin-inline: auto; }
+:is(#calendar, .trp-shift-registration) :is(button, .sc-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  min-height: 40px;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--trp-control-radius, 10px);
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 550;
+  font-size: 14px;
+  color: inherit;
+  transition: background-color .14s, border-color .14s;
+}
+:is(#calendar, .trp-shift-registration) :is(button:not(:disabled), .sc-link):hover { background-color: var(--sc-tint); }
+:is(#calendar, .trp-shift-registration) :is(button, .sc-link):focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+:is(#calendar, .trp-shift-registration) .sc-primary {
+  background: var(--sc-accent);
+  border-color: transparent;
+  color: var(--sc-on);
+  min-height: 48px;
+  font-weight: 650;
+}
+:is(#calendar, .trp-shift-registration) .sc-primary:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--sc-accent) 88%, black);
+}
+:is(#calendar, .trp-shift-registration) [hidden] { display: none !important; }
+:is(#calendar, .trp-shift-registration) svg { flex: none; }
+.sc-heading, .sc-heading span, .sc-legend, .sc-legend span, .sc-tools, .sc-meta, .sc-meta span,
+.sc-details h2, .sc-status, .sc-actions, .sc-event dl > div, .sc-event dt, .trp-shift-registration header, #trp-shift-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sc-heading, .sc-details h2, .sc-meta, .sc-event dl > div, .trp-shift-registration header { justify-content: space-between; }
+.sc-heading { flex-wrap: wrap; margin-bottom: 24px; }
+.sc-heading h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -.042em;
+  font-weight: 730;
+}
+.sc-heading span, .sc-legend, .sc-meta small, .sc-details h2 span, .sc-note, .sc-event dt,
+.trp-shift-registration header p, .trp-shift-registration small, .sc-message {
+  color: var(--sc-muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+.sc-upcoming { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+#calendar .sc-upcoming button { border-radius: 22px; min-height: 38px; }
+#calendar .sc-upcoming button[aria-pressed="true"] { border-color: var(--sc-accent); background: var(--sc-soft); }
+.sc-upcoming span { font-weight: 400; }
+.sc-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+@media (min-width: 801px) {
+  .sc-layout { align-items: stretch; }
+  .sc-details, .sc-event:only-of-type { display: flex; flex-direction: column; }
+  .sc-event:only-of-type { flex: 1; }
+  .sc-event .sc-actions { margin-top: auto; }
+}
+.sc-month, .sc-details, .trp-shift-registration {
+  border-radius: var(--trp-card-radius, 18px);
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 32px);
+}
+.sc-tools h2, .sc-details h2, .trp-shift-registration h2 {
+  font-size: clamp(21px, 2vw, 25px);
+  line-height: 1.25;
+  font-weight: 670;
+  letter-spacing: -.03em;
+}
+.sc-tools h2 { margin-right: auto; }
+#calendar .sc-tools button { min-height: 36px; font-size: 13px; padding: 0 10px; }
+#calendar [data-month] { width: 36px; padding: 0; }
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 24px 0 18px;
+  text-align: center;
+}
+.sc-grid > span { font-size: 13px; font-weight: 550; color: var(--sc-muted); padding-bottom: 8px; }
+#calendar .sc-day {
+  border: 1px solid transparent;
+  width: 100%;
+  max-width: 54px;
+  justify-self: center;
+  min-height: 0;
+  aspect-ratio: 1.05;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 480;
+  position: relative;
+  border-radius: 30%;
+}
+#calendar .sc-day.sc-outside:not(.sc-marked) { color: color-mix(in srgb, var(--sc-muted) 70%, transparent); }
+#calendar .sc-marked { font-weight: 700; background: var(--sc-soft); }
+#calendar .sc-day[aria-current] { border-color: var(--sc-accent); }
+#calendar .sc-day[aria-pressed="true"] { background: var(--sc-accent); color: var(--sc-on); }
+.sc-marks { display: flex; gap: 3px; position: absolute; bottom: 11%; }
+#calendar i { display: inline-block; flex: none; width: 8px; height: 8px; background: var(--sc-accent); border-radius: 50%; }
+#calendar i.sc-rp { background: #e59743; }
+#calendar .sc-marks i { width: 5px; height: 5px; }
+#calendar .sc-day[aria-pressed="true"] i { background: currentColor; }
+.sc-legend { gap: 22px; border-top: 1px solid var(--sc-line); padding-top: 17px; }
+.sc-details { scroll-margin-block: calc(var(--trp-nav-offset, 72px) + 10px) 12px; }
+.sc-details h2 { min-height: 36px; margin-bottom: 20px; flex-wrap: wrap; }
+.sc-details h2 span { letter-spacing: 0; }
+.sc-event { border-top: 1px solid var(--sc-line); padding-top: 21px; }
+.sc-event + .sc-event { margin-top: 26px; }
+.sc-meta { flex-wrap: wrap; font-weight: 600; }
+.sc-meta small { font-size: 12px; }
+.sc-event h3 { margin-top: 9px; font-size: clamp(29px, 3vw, 39px); line-height: 1.2; letter-spacing: -.04em; }
+.sc-status { color: var(--trp-scheme-accent-ink, var(--sc-accent)); margin-top: 5px; font-size: 14px; font-weight: 600; }
+.sc-event dl { margin: 22px 0; }
+.sc-event dl > div { padding: 7px 0; }
+.sc-event dd { text-align: right; overflow-wrap: anywhere; font-weight: 560; }
+.sc-event dt { flex-shrink: 0; }
+.sc-note { margin-bottom: 18px; }
+.sc-actions { flex-wrap: wrap; }
+.sc-actions .sc-primary { flex: 1 1 auto; }
+#calendar .sc-link { min-height: 48px; }
+.sc-empty, .sc-message { padding: 64px 8px; text-align: center; }
+.sc-empty > svg { width: 36px; height: 36px; color: var(--sc-muted); }
+.sc-empty p { margin: 12px 0 20px; }
 
-.trp-shift-registration { position: fixed; top: 50%; left: 50%; width: min(820px, calc(100vw - 32px)); max-width: none; max-height: min(860px, calc(100dvh - 32px)); margin: 0; padding: 0; overflow: hidden; transform: translate(-50%, -50%); border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg); color: var(--text-color); box-shadow: 0 28px 90px rgba(0, 0, 0, .52); }
-.trp-shift-registration::backdrop { background: rgba(7, 10, 14, .78); backdrop-filter: blur(4px); }
-.trp-shift-registration form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: min(860px, calc(100dvh - 32px)); }
-.trp-registration-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 20px 22px; border-bottom: 1px solid var(--border-color); background: color-mix(in srgb, var(--card-bg) 92%, var(--accent-color) 8%); }
-.trp-registration-code { display: inline-block; margin-bottom: 5px; color: var(--accent-color); font-size: .78rem; font-weight: 800; text-transform: uppercase; }
-.trp-registration-header h2 { margin: 0; color: var(--heading-color); font-size: 1.35rem; letter-spacing: 0; }
-.trp-registration-close { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--border-color); border-radius: 4px; background: transparent; color: var(--text-color); cursor: pointer; font: inherit; font-size: 1.45rem; line-height: 1; }
-.trp-registration-close:hover { border-color: var(--accent-color); color: var(--accent-color); }
-.trp-registration-body { display: grid; gap: 16px; padding: 20px 22px; overflow: auto; }
-.trp-registration-section { display: grid; gap: 14px; padding: 17px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--bg-color) 76%, transparent); }
-.trp-registration-section-head { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 11px; }
-.trp-registration-section-head > span { display: grid; place-items: center; width: 36px; height: 32px; border: 1px solid var(--accent-color); border-radius: 3px; color: var(--accent-color); font-size: .75rem; font-weight: 800; }
-.trp-registration-section-head h3 { margin: 0; color: var(--heading-color); font-size: 1rem; letter-spacing: 0; }
-.trp-registration-section-head p { margin: 3px 0 0; color: var(--text-light); font-size: .83rem; line-height: 1.45; }
-.trp-registration-field { display: grid; gap: 7px; min-width: 0; color: var(--heading-color); font-weight: 700; }
-.trp-registration-field span { font-size: .86rem; }
-.trp-shift-registration input, .trp-shift-registration select, .trp-shift-registration textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--border-color); border-radius: 4px; outline: none; background: var(--card-bg); color: var(--text-color); font: inherit; letter-spacing: 0; }
-.trp-shift-registration input:focus, .trp-shift-registration select:focus, .trp-shift-registration textarea:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent); }
-.trp-shift-registration input:disabled, .trp-shift-registration select:disabled, .trp-shift-registration textarea:disabled { cursor: not-allowed; opacity: .58; }
-.trp-shift-registration textarea { resize: vertical; }
-.trp-shift-registration small { color: var(--text-light); font-size: .77rem; font-weight: 400; line-height: 1.4; }
-.trp-registration-identifier { display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; gap: 8px; }
-.trp-registration-identifier button, .trp-registration-submit { min-height: 44px; padding: 10px 15px; border: 0; border-radius: 4px; background: var(--accent-color); color: #fff; cursor: pointer; font: inherit; font-weight: 800; letter-spacing: 0; }
-.trp-registration-identifier [data-toggle] { padding: 0; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); }
-.trp-registration-identifier [data-toggle]:hover { border-color: var(--accent-color); color: var(--accent-color); }
-.trp-shift-profile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-color); background: var(--border-color); gap: 1px; }
-.trp-shift-profile div { min-width: 0; padding: 11px; background: var(--card-bg); }
-.trp-shift-profile small, .trp-shift-profile strong { display: block; overflow-wrap: anywhere; }
-.trp-shift-profile strong { margin-top: 4px; color: var(--heading-color); font-size: .88rem; }
-.trp-registration-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.trp-registration-field--wide { grid-column: 1 / -1; }
-.trp-registration-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 22px; border-top: 1px solid var(--border-color); background: color-mix(in srgb, var(--card-bg) 96%, #000 4%); }
-.trp-registration-status { padding: 10px 12px; border-left: 3px solid var(--accent-color); background: color-mix(in srgb, var(--accent-color) 9%, transparent); font-size: .84rem; line-height: 1.4; }
-.trp-registration-status[data-type="error"] { border-color: #d83c3e; }
-.trp-registration-status[data-type="success"] { border-color: #2d9d5b; }
-.trp-registration-submit { min-width: 210px; }
-.trp-registration-submit:disabled { cursor: not-allowed; opacity: .55; }
-
-@media (max-width: 640px) {
-  .trp-shift-calendar { padding: 12px; }
-  .trp-calendar-weekdays, .trp-calendar-grid { gap: 3px; }
-  .trp-calendar-day { min-height: 42px; padding: 6px; font-size: .85rem; }
-  .trp-calendar-day small { right: 4px; bottom: 4px; }
-  .trp-calendar-event dl div { display: block; }
-  .trp-calendar-event dd { text-align: left; }
-  .trp-shift-registration { width: calc(100vw - 18px); max-height: calc(100dvh - 18px); }
-  .trp-shift-registration form { max-height: calc(100dvh - 18px); }
-  .trp-registration-header, .trp-registration-body, .trp-registration-footer { padding-right: 14px; padding-left: 14px; }
-  .trp-registration-section { padding: 14px; }
-  .trp-registration-identifier { grid-template-columns: minmax(0, 1fr) 44px; }
-  .trp-registration-identifier [data-profile] { grid-column: 1 / -1; }
-  .trp-shift-profile, .trp-registration-grid { grid-template-columns: 1fr; }
-  .trp-registration-field--wide { grid-column: auto; }
-  .trp-registration-footer { grid-template-columns: 1fr; }
-  .trp-registration-submit { width: 100%; min-width: 0; }
+body:has(.trp-shift-registration[open]) { overflow: hidden; }
+.trp-shift-registration {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 72px #0003;
+}
+.trp-shift-registration::backdrop { background: rgb(5 10 18 / .62); }
+.trp-shift-registration header { align-items: flex-start; }
+.trp-shift-registration header p { margin-top: 6px; }
+.trp-shift-registration [data-close] { width: 38px; min-height: 38px; padding: 0; flex: none; }
+.trp-shift-registration .trp-registration-section {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+.trp-shift-registration button:disabled { opacity: .58; cursor: default; }
+#trp-shift-profile { background: var(--sc-tint); border-radius: 12px; padding: 14px; gap: 14px; overflow-wrap: anywhere; }
+#trp-shift-profile small { display: block; margin-top: 2px; }
+.trp-shift-registration label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 600; }
+.trp-shift-registration label small { float: right; font-size: 13px; }
+.trp-shift-registration :is([data-driver], [for="shift-additional"]) { margin-top: 16px; }
+.trp-shift-registration :is(select, input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--sc-line);
+  background: var(--sc-tint);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.trp-shift-registration :is(select, input, textarea):focus { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
+.trp-shift-registration option { background: var(--sc-surface); color: var(--sc-ink); }
+.trp-shift-registration .sc-vehicles button { margin: 8px 6px 0 0; min-height: 34px; font-size: 13px; }
+#trp-shift-registration-status { margin-top: 18px; overflow-wrap: anywhere; }
+#trp-shift-registration-status.sc-error { color: var(--sc-ink); border-left: 3px solid #e66c54; padding-left: 12px; }
+#trp-shift-registration-status.sc-success { font-weight: 650; }
+.trp-shift-registration .sc-primary { width: 100%; margin-top: 21px; }
+@media (max-width: 800px) {
+  .sc-layout { grid-template-columns: 1fr; gap: 14px; }
+  .sc-month, .sc-details { padding: 19px; }
+  .sc-grid { margin-block: 18px 14px; }
+  .sc-heading { margin-bottom: 16px; }
+  .sc-tools { gap: 6px; }
+  .trp-shift-registration :is(select, input, textarea) { font-size: 16px; }
+}
+@media (max-width: 500px) {
+  #calendar { padding-top: 26px; }
+  .sc-month { padding: 15px 10px; }
+  .sc-upcoming { gap: 6px; margin-bottom: 14px; }
+  #calendar .sc-upcoming button { font-size: 12px; padding: 0 9px; gap: 6px; }
+  .sc-tools h2 { font-size: 18px; }
+  .sc-tools { gap: 4px; padding-inline: 5px; }
+  #calendar .sc-tools button { padding: 0 7px; min-height: 34px; }
+  #calendar [data-month] { width: 32px; }
+  #calendar .sc-day { font-size: 15px; }
+  .sc-legend { padding-left: 6px; font-size: 13px; }
+  .sc-actions .sc-primary, #calendar .sc-link { width: 100%; }
+  .sc-meta small { font-size: 11px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trp-shift-registration[open] { animation: sc-appear .16s ease-out; }
+  @keyframes sc-appear { from { opacity: 0; } }
 }

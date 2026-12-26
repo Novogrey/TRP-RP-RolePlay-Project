@@ -1,254 +1,374 @@
 (function () {
   'use strict';
 
-  const apiUrl = window.TRP_APPLICATIONS_API_URL;
-  const state = { events: [], month: new Date(), selectedKey: '', profile: null, selectedShift: '' };
+  const apiUrl = window.TRP_RELAY_API_URL || window.TRP_APPLICATIONS_API_URL;
+  if (!document.getElementById('calendar') || window.__trpShiftCalendarClickBound) return;
+  window.__trpShiftCalendarClickBound = true;
 
-  function language() {
-    return localStorage.getItem('language') === 'en' ? 'en' : 'ru';
+  const state = { events: [], selected: new Date(), status: 'loading' };
+  const root = () => document.getElementById('trp-shift-calendar');
+  const language = () => localStorage.getItem('language') === 'en' ? 'en' : 'ru';
+  const t = (ru, en) => language() === 'en' ? en : ru;
+  const format = (date, options) => new Date(date).toLocaleString(t('ru-RU', 'en-GB'), options);
+  const time = date => format(date, { hour: '2-digit', minute: '2-digit', hour12: false });
+  const calendarDate = date => format(date, { day: 'numeric', month: 'long' });
+  const titleCase = text => text[0].toUpperCase() + text.slice(1);
+  const isRP = item => item.eventType === 'rp_session';
+  const eventTitle = item => isRP(item) ? t('РП-сессия', 'RP session') : t('Смена', 'Shift');
+  const retry = () => t('Повторить', 'Retry');
+  const iconPaths = {
+    back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', close: 'M6 6l12 12M6 18L18 6',
+    out: 'M6 18L18 6M6 6h12v12', arrow: 'M4 12h16m-7-7 7 7-7 7', check: 'M4 12l5 5L20 6',
+    clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+    person: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
+    depot: 'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10m-10 3h10',
+    calendar: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z'
+  };
+  function icon(key) {
+    return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[key]}"/></svg>`;
   }
-
-  function copy() {
-    return language() === 'en' ? {
-      title: 'Project schedule',
-      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], empty: 'No events are scheduled for this date.',
-      shift: 'Shift', session: 'RP session', organizer: 'Organizer', time: 'Time', gathering: 'Gathering', departure: 'Departure to depot',
-      open: 'Open Discord publication', register: 'Register for shift', noRegistration: 'No advance registration is required for an RP session.',
-      loading: 'Loading schedule...', failed: 'The schedule could not be loaded. Try again later.',
-      formTitle: 'Shift registration', identifier: 'Employee identifier', check: 'Check data', show: 'Show identifier', hide: 'Hide identifier',
-      accountStep: 'Account verification', accountStepText: 'Confirm the employee identifier before selecting a position.',
-      registrationStep: 'Registration details', registrationStepText: 'Specify your position and the required shift information.',
-      position: 'Position', choose: 'Select an option', vehicle: 'Trolleybus fleet number', vehicleHelp: 'Required only for a driver position.',
-      additional: 'Additional information', submit: 'Confirm registration', account: 'Discord account', roblox: 'Roblox account', primaryPosition: 'Primary position',
-      ready: 'Data verified. Complete the registration fields.', success: 'Registration completed.', close: 'Close'
-    } : {
-      title: 'Расписание проекта',
-      weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], empty: 'На выбранную дату мероприятия не запланированы.',
-      shift: 'Смена', session: 'РП-сессия', organizer: 'Организатор', time: 'Время', gathering: 'Сбор', departure: 'Отъезд в парк',
-      open: 'Открыть публикацию в Discord', register: 'Зарегистрироваться на смену', noRegistration: 'Предварительная регистрация на РП-сессию не требуется.',
-      loading: 'Загрузка расписания...', failed: 'Не удалось загрузить расписание. Повторите попытку позднее.',
-      formTitle: 'Регистрация на смену', identifier: 'Идентификатор работника', check: 'Проверить данные', show: 'Показать идентификатор', hide: 'Скрыть идентификатор',
-      accountStep: 'Проверка аккаунта', accountStepText: 'Подтвердите идентификатор работника перед выбором должности.',
-      registrationStep: 'Данные регистрации', registrationStepText: 'Укажите должность и необходимые сведения о смене.',
-      position: 'Должность', choose: 'Выберите вариант', vehicle: 'Бортовой номер троллейбуса', vehicleHelp: 'Обязателен только для водительской должности.',
-      additional: 'Дополнительная информация', submit: 'Подтвердить регистрацию', account: 'Аккаунт Discord', roblox: 'Аккаунт Roblox', primaryPosition: 'Основная должность',
-      ready: 'Данные проверены. Заполните поля регистрации.', success: 'Регистрация выполнена.', close: 'Закрыть'
-    };
-  }
-
-  function dateKey(value) {
-    const date = new Date(value);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  }
-
   function escapeHtml(value) {
-    return String(value || '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
+    return String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
   }
-
+  function dayKey(value) {
+    const d = new Date(value);
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
+  }
+  function dayTime(item) {
+    const nextDay = dayKey(item.startAt) !== dayKey(item.endAt);
+    return `${time(item.startAt)} – ${time(item.endAt)}${nextDay ? ' (+1)' : ''}`;
+  }
+  function openForRegistration(item) {
+    return !isRP(item) && item.registrationOpen === true && Date.parse(item.startAt) > Date.now();
+  }
+  function myShift(code) {
+    return window.TrpAccount?.myShifts?.()?.find(item => item.code === code);
+  }
+  const fetchFailed = () => t('Нет связи с сервером. Попробуйте ещё раз.', 'Unable to reach the server. Please try again.');
+  const closed = () => t('Регистрация закрыта', 'Registration closed');
   async function read(response) {
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload.ok === false) throw new Error(payload.error || copy().failed);
-    return payload;
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.ok !== true) {
+      const error = new Error(fetchFailed());
+      error.code = data?.code;
+      if (['REGISTRATION_REJECTED', 'ALREADY_REGISTERED', 'NO_REGISTRATION_ROLE', 'NOT_MEMBER', 'SITE_DISCONNECTED'].includes(data?.code) && data.error) {
+        error.message = data.error;
+      }
+      if (data?.code === 'REGISTRATION_CLOSED') error.message = closed();
+      if (data?.code === 'SHIFT_DATA_AUTH') error.message = t('Бот не может подключиться к кадровой базе. Сообщите администрации.', 'The bot cannot access the staff database. Contact an administrator.');
+      if (data?.code === 'PROFILE_NOT_FOUND') error.message = t('В базе нет данных сотрудника. Обратитесь к администрации.', 'Employee record not found. Contact an administrator.');
+      if (data?.code === 'INVALID_WORKER_IDENTIFIER') error.message = t('Войдите в аккаунт заново.', 'Please sign in again.');
+      if (data?.code === 'RATE_LIMITED') error.message = t('Слишком много запросов. Попробуйте чуть позже.', 'Too many requests. Try again shortly.');
+      throw error;
+    }
+    return data;
   }
 
-  function eventCard(event) {
-    const text = copy();
-    const registration = window.TrpAccount?.myShifts?.().find(shift => shift.code === event.code);
-    const status = registration?.removalPending
-      ? (language() === 'ru' ? 'Запрошено снятие' : 'Removal requested')
-      : (language() === 'ru' ? 'Вы записаны' : 'Registered');
-    const locale = language() === 'en' ? 'en-GB' : 'ru-RU';
-    const timeOptions = { hour: '2-digit', minute: '2-digit' };
-    const start = new Date(event.startAt);
-    const end = new Date(event.endAt);
-    const type = event.eventType === 'rp_session' ? text.session : text.shift;
-    return `<article class="trp-calendar-event trp-calendar-event--${event.eventType}">
-      <div class="trp-calendar-event__head"><span>${type}</span><strong>${escapeHtml(event.code)}</strong></div>
-      <dl><div><dt>${text.organizer}</dt><dd>${escapeHtml(event.organizerName || '-')}</dd></div>
-        <div><dt>${text.time}</dt><dd>${start.toLocaleTimeString(locale, timeOptions)}-${end.toLocaleTimeString(locale, timeOptions)}</dd></div>
-        ${event.eventType === 'shift' && event.gatheringAt ? `<div><dt>${text.gathering}</dt><dd>${new Date(event.gatheringAt).toLocaleTimeString(locale, timeOptions)}</dd></div>` : ''}
-        ${event.eventType === 'shift' && event.departureAt ? `<div><dt>${text.departure}</dt><dd>${new Date(event.departureAt).toLocaleTimeString(locale, timeOptions)}</dd></div>` : ''}
-      </dl><div class="trp-calendar-actions">
-        ${event.publicationUrl ? `<a class="trp-calendar-link" href="${escapeHtml(event.publicationUrl)}" target="_blank" rel="noopener noreferrer">${text.open}</a>` : ''}
-        ${registration ? `<button type="button" class="trp-calendar-register" data-my-shift="${escapeHtml(event.code)}">${status} →</button>` : event.eventType === 'shift' && event.registrationOpen ? `<button type="button" class="trp-calendar-register" data-register="${escapeHtml(event.code)}">${text.register}</button>` : ''}
-      </div>${event.eventType === 'rp_session' ? `<p class="trp-calendar-caption">${text.noRegistration}</p>` : ''}
+  function monthGrid() {
+    const year = state.selected.getFullYear(), month = state.selected.getMonth();
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const total = new Date(year, month + 1, 0).getDate();
+    const today = dayKey(new Date()), selection = dayKey(state.selected);
+    const days = new Map();
+    for (const item of state.events) {
+      const key = dayKey(item.startAt);
+      if (!days.has(key)) days.set(key, new Set());
+      days.get(key).add(item.eventType);
+    }
+    let cells = '';
+    for (let i = 1 - offset; i <= Math.ceil((offset + total) / 7) * 7 - offset; i++) {
+      const day = new Date(year, month, i), key = dayKey(day);
+      const types = days.get(key);
+      const labels = Array.from(types || [], eventType => eventTitle({ eventType }));
+      const label = [calendarDate(day), ...labels].join(', ');
+      cells += `<button type="button" class="sc-day${day.getMonth() === month ? '' : ' sc-outside'}${types ? ' sc-marked' : ''}"
+        data-date="${day.getTime()}" aria-label="${label}" aria-pressed="${key === selection}" ${key === today ? 'aria-current="date"' : ''}>
+        ${day.getDate()}<span class="sc-marks">${types?.has('shift') ? '<i></i>' : ''}${types?.has('rp_session') ? '<i class="sc-rp"></i>' : ''}</span>
+      </button>`;
+    }
+    const weekdays = t('Пн Вт Ср Чт Пт Сб Вс', 'Mon Tue Wed Thu Fri Sat Sun').split(' ');
+    return `<div class="sc-month">
+      <div class="sc-tools">
+        <h2>${titleCase(format(first, { month: 'long' }))} ${year}</h2>
+        <button type="button" data-today>${t('Сегодня', 'Today')}</button>
+        <button type="button" data-month="-1" aria-label="${t('Предыдущий месяц', 'Previous month')}">${icon('back')}</button>
+        <button type="button" data-month="1" aria-label="${t('Следующий месяц', 'Next month')}">${icon('next')}</button>
+      </div>
+      <div class="sc-grid">${weekdays.map(d => `<span>${d}</span>`).join('')}${cells}</div>
+      <div class="sc-legend"><span><i></i>${t('Смена', 'Shift')}</span><span><i class="sc-rp"></i>${t('РП-сессия', 'RP session')}</span></div>
+    </div>`;
+  }
+
+  function eventCard(item) {
+    const mine = myShift(item.code);
+    const code = escapeHtml(item.code);
+    const rp = isRP(item);
+    const status = mine ? (mine.removalPending ? t('Запрошено снятие', 'Removal requested') : t('Вы записаны', 'Registered'))
+      : item.status === 'ongoing' ? t('Идёт сейчас', 'In progress')
+      : rp ? '' : openForRegistration(item) ? t('Запись открыта', 'Registration open') : closed();
+    const link = /^https:\/\/discord\.com\/channels\//.test(item.publicationUrl) ?
+      `<a class="sc-link" href="${escapeHtml(item.publicationUrl)}" rel="noopener noreferrer" target="_blank">Discord ${icon('out')}</a>` : '';
+    const action = mine ? `<button class="sc-primary" type="button" data-my-shift="${code}">${t('Моя запись', 'My registration')} ${icon('arrow')}</button>`
+      : openForRegistration(item) ? `<button class="sc-primary" type="button" data-register="${code}">${t('Записаться на смену', 'Register for shift')} ${icon('arrow')}</button>` : '';
+    function row(name, label, value) {
+      return `<div><dt>${icon(name)}${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
+    }
+    return `<article class="sc-event">
+      <div class="sc-meta"><span><i class="${rp ? 'sc-rp' : ''}"></i>${eventTitle(item)}</span><small>${code}</small></div>
+      <h3>${dayTime(item)}</h3>
+      ${status ? `<p class="sc-status">${mine ? icon('check') : ''}${status}</p>` : ''}
+      <dl>
+        ${!rp && item.gatheringAt ? row('clock', t('Сбор', 'Gathering'), time(item.gatheringAt)) : ''}
+        ${!rp && item.departureAt ? row('depot', t('Отъезд в парк', 'Departure to depot'), time(item.departureAt)) : ''}
+        ${row('person', t('Организатор', 'Organizer'), item.organizerName || '—')}
+      </dl>
+      ${rp ? `<p class="sc-note">${t('На РП-сессию можно прийти без записи.', 'No advance registration is needed for an RP session.')}</p>` : ''}
+      <div class="sc-actions">${action}${link}</div>
     </article>`;
   }
 
   function render() {
-    const root = document.getElementById('trp-shift-calendar');
-    if (!root) return;
-    const text = copy();
-    const year = state.month.getFullYear();
-    const month = state.month.getMonth();
-    const first = new Date(year, month, 1);
-    const offset = (first.getDay() + 6) % 7;
-    const days = new Date(year, month + 1, 0).getDate();
-    const locale = language() === 'en' ? 'en-GB' : 'ru-RU';
-    const cells = Array.from({ length: offset }, () => '<span class="trp-calendar-day trp-calendar-day--blank"></span>');
-    for (let day = 1; day <= days; day += 1) {
-      const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const count = state.events.filter(event => dateKey(event.startAt) === key).length;
-      cells.push(`<button class="trp-calendar-day${count ? ' has-events' : ''}${state.selectedKey === key ? ' is-selected' : ''}" data-date="${key}" type="button"><span>${day}</span>${count ? `<small>${count}</small>` : ''}</button>`);
-    }
-    const selected = state.events.filter(event => dateKey(event.startAt) === state.selectedKey);
-    root.innerHTML = `<div class="trp-calendar-toolbar"><button type="button" data-month="-1" aria-label="Previous month">&#8249;</button>
-      <h3>${escapeHtml(first.toLocaleDateString(locale, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-month="1" aria-label="Next month">&#8250;</button></div>
-      <div class="trp-calendar-weekdays">${text.weekdays.map(day => `<span>${day}</span>`).join('')}</div><div class="trp-calendar-grid">${cells.join('')}</div>
-      <div class="trp-calendar-details">${selected.length ? selected.map(eventCard).join('') : `<p>${text.empty}</p>`}</div>`;
-  }
-
-  function registrationDialog() {
-    let dialog = document.getElementById('trp-shift-registration');
-    if (dialog) return dialog;
-    dialog = document.createElement('dialog');
-    dialog.id = 'trp-shift-registration';
-    dialog.className = 'trp-shift-registration';
-    document.body.append(dialog);
-    return dialog;
-  }
-
-  function registrationStatus(message, type = '') {
-    const target = document.getElementById('trp-shift-registration-status');
+    const target = root();
     if (!target) return;
-    target.hidden = !message; target.textContent = message; target.dataset.type = type;
-  }
-
-  function renderRegistration(code) {
-    const text = copy();
-    state.selectedShift = code; state.profile = null;
-    const dialog = registrationDialog();
-    dialog.innerHTML = `<form id="trp-shift-registration-form" method="dialog">
-      <header class="trp-registration-header">
-        <div><span class="trp-registration-code">${escapeHtml(code)}</span><h2>${text.formTitle}</h2></div>
-        <button class="trp-registration-close" type="button" data-close aria-label="${text.close}">&#215;</button>
-      </header>
-      <div class="trp-registration-body">
-        <section class="trp-registration-section" aria-labelledby="trp-account-step-title">
-          <div class="trp-registration-section-head"><span>01</span><div><h3 id="trp-account-step-title">${text.accountStep}</h3></div></div>
-          <button type="button" data-profile>…</button>
-          <div id="trp-shift-profile" class="trp-shift-profile" hidden></div>
-        </section>
-        <section class="trp-registration-section" aria-labelledby="trp-registration-step-title">
-          <div class="trp-registration-section-head"><span>02</span><div><h3 id="trp-registration-step-title">${text.registrationStep}</h3><p>${text.registrationStepText}</p></div></div>
-          <div class="trp-registration-grid">
-            <label class="trp-registration-field"><span>${text.position}</span><select id="shift-position" name="position" disabled><option value="">${text.choose}</option></select></label>
-            <label class="trp-registration-field"><span>${text.vehicle}</span><input id="shift-vehicle" name="vehicleNumber" type="text" disabled><small>${text.vehicleHelp}</small></label>
-            <label class="trp-registration-field trp-registration-field--wide"><span>${text.additional}</span><textarea id="shift-additional" name="additionalInfo" rows="3" maxlength="1000" disabled></textarea></label>
-          </div>
-        </section>
+    if (state.status !== 'ready') {
+      target.innerHTML = state.status === 'loading'
+        ? `<p class="sc-message" role="status">${t('Загружаем расписание…', 'Loading schedule…')}</p>`
+        : `<div class="sc-message" role="alert">${fetchFailed()} <button type="button" data-retry>${retry()}</button></div>`;
+      return;
+    }
+    const chosen = state.events.filter(item => dayKey(item.startAt) === dayKey(state.selected));
+    const next = state.events.find(openForRegistration) || state.events[0];
+    const empty = state.events.length ? t('На этот день событий нет.', 'No events on this day.') : t('Пока нет запланированных событий.', 'No upcoming events yet.');
+    const upcoming = state.events.length > 1 ? `<div class="sc-upcoming">
+      ${state.events.map(item => `<button type="button" data-jump="${Date.parse(item.startAt)}" aria-pressed="${chosen.includes(item)}">
+        <i class="${isRP(item) ? 'sc-rp' : ''}"></i>${eventTitle(item)} <span>${calendarDate(item.startAt)}</span></button>`).join('')}
+    </div>` : '';
+    target.innerHTML = `<div class="sc-heading">
+      <h1>${t('События и смены', 'Events and shifts')}</h1>
+      <span>${icon('clock')}${t('Местное время', 'Local time')} · ${format(state.selected, { timeZoneName: 'shortOffset' }).split(' ').pop()}</span>
+    </div>${upcoming}
+    <div class="sc-layout">${monthGrid()}
+      <div class="sc-details" id="register" aria-live="polite">
+        <h2>${calendarDate(state.selected)}<span>${titleCase(format(state.selected, { weekday: 'long' }))}</span></h2>
+        ${chosen.length ? chosen.map(eventCard).join('') :
+          `<div class="sc-empty">${icon('calendar')}<p>${empty}</p>${next ? `<button type="button" data-jump="${Date.parse(next.startAt)}">${eventTitle(next)} · ${calendarDate(next.startAt)} ${icon('arrow')}</button>` : ''}</div>`}
       </div>
-      <footer class="trp-registration-footer"><div id="trp-shift-registration-status" class="trp-registration-status" hidden></div><button id="shift-register-submit" class="trp-registration-submit" type="submit" disabled>${text.submit}</button></footer>
-    </form>`;
-    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-    window.TrpInstallNavigation.bindAccount(dialog.querySelector('[data-profile]'), loadRegistrationProfile);
-    dialog.querySelector('#shift-position').addEventListener('change', syncVehicleRequirement);
-    dialog.querySelector('form').addEventListener('submit', submitRegistration);
-    dialog.showModal();
-  }
-
-  function syncVehicleRequirement() {
-    const position = document.getElementById('shift-position');
-    const vehicle = document.getElementById('shift-vehicle');
-    const selected = state.profile?.positions?.find(item => item.value === position.value);
-    vehicle.required = Boolean(selected?.driver); vehicle.disabled = !state.profile;
-  }
-
-  async function loadRegistrationProfile() {
-    const text = copy();
-    if (window.TrpAccount.myShifts?.().some(shift => shift.code === state.selectedShift)) {
-      document.getElementById('trp-shift-registration').close();
-      window.TrpAccount.openShift(state.selectedShift);
-      return true;
-    }
-    registrationStatus(text.loading);
-    try {
-      const payload = await window.TrpAccount.fetchProfile('shift-registration-profile', language()).then(read);
-      if (!payload.shifts.some(shift => shift.code === state.selectedShift)) throw new Error(language() === 'ru' ? 'Регистрация на выбранную смену закрыта.' : 'Registration for the selected shift is closed.');
-      state.profile = payload;
-      document.getElementById('trp-shift-profile').hidden = false;
-      document.getElementById('trp-shift-profile').innerHTML = `<div><small>${text.account}</small><strong>${escapeHtml(payload.user.discordName)}</strong></div><div><small>${text.roblox}</small><strong>${escapeHtml(payload.user.robloxName)}</strong></div><div><small>${text.primaryPosition}</small><strong>${escapeHtml(payload.user.position)}</strong></div>`;
-      const select = document.getElementById('shift-position');
-      select.innerHTML = `<option value="">${text.choose}</option>${payload.positions.map(item => `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`).join('')}`;
-      select.disabled = false; document.getElementById('shift-vehicle').disabled = false; document.getElementById('shift-additional').disabled = false; document.getElementById('shift-register-submit').disabled = false;
-      registrationStatus(text.ready, 'success');
-      return true;
-    } catch (error) {
-      state.profile = null; registrationStatus(error.message || text.failed, 'error');
-    }
-  }
-
-  async function submitRegistration(event) {
-    event.preventDefault();
-    const text = copy();
-    const form = event.currentTarget;
-    if (!state.profile || !form.reportValidity()) return;
-    const button = document.getElementById('shift-register-submit'); button.disabled = true; registrationStatus(text.loading);
-    try {
-      const payload = Object.fromEntries(new FormData(form).entries());
-      Object.assign(payload, { system: 'shift-registration', workerIdentifier: window.TrpAccount.credential(), language: language(), shiftCode: state.selectedShift });
-      const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      const result = await fetch(apiUrl, { method: 'POST', credentials: 'include', redirect: 'error', body }).then(read);
-      window.TrpAccount.shiftRegistered?.(result.registration);
-      registrationStatus(result.message || text.success, 'success');
-    } catch (error) {
-      button.disabled = false; registrationStatus(error.message || text.failed, 'error');
-    }
+    </div>`;
   }
 
   async function load() {
-    const root = document.getElementById('trp-shift-calendar');
-    root.innerHTML = `<p class="trp-calendar-loading">${copy().loading}</p>`;
+    state.status = 'loading';
+    render();
     try {
-      const payload = await fetch(`${apiUrl}?action=shift-calendar`, { cache: 'no-store' }).then(read);
-      state.events = Array.isArray(payload.events) ? payload.events : [];
-      const next = state.events[0] ? new Date(state.events[0].startAt) : new Date();
-      state.month = new Date(next.getFullYear(), next.getMonth(), 1); state.selectedKey = state.events[0] ? dateKey(state.events[0].startAt) : dateKey(new Date()); render();
-    } catch (error) { root.innerHTML = `<p class="trp-calendar-error">${copy().failed}</p>`; }
+      const url = new URL(apiUrl);
+      url.searchParams.set('action', 'shift-calendar');
+      const data = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) }).then(read);
+      if (!Array.isArray(data.events)) throw new Error();
+      state.events = data.events.filter(item => item?.code && Number.isFinite(Date.parse(item.startAt)) && Number.isFinite(Date.parse(item.endAt)))
+        .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+      const first = state.events.find(openForRegistration) || state.events[0];
+      state.selected = first ? new Date(first.startAt) : new Date();
+      state.status = 'ready';
+    } catch { state.status = 'error'; }
+    render();
+  }
+
+  function register(item) {
+    if (document.getElementById('trp-shift-registration')) return;
+    if (!openForRegistration(item)) return render();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'trp-shift-registration';
+    dialog.id = 'trp-shift-registration';
+    dialog.setAttribute('aria-labelledby', 'sc-form-title');
+    const accountStep = t('Аккаунт', 'Account');
+    const registrationStep = t('Данные регистрации', 'Registration details');
+    const close = t('Закрыть', 'Close');
+    dialog.innerHTML = `<form id="trp-shift-registration-form">
+      <header><div><h2 id="sc-form-title">${t('Регистрация на смену', 'Shift registration')}</h2>
+      <p>${calendarDate(item.startAt)} · ${dayTime(item)}</p></div>
+      <button type="button" data-close aria-label="${close}">${icon('close')}</button></header>
+      <section class="trp-registration-section" aria-label="${accountStep}">
+        <div id="trp-shift-profile" hidden></div>
+        <button type="button" data-profile disabled>${t('Проверяем аккаунт…', 'Checking account…')}</button>
+      </section>
+      <fieldset class="trp-registration-section" aria-label="${registrationStep}" hidden disabled>
+        <label for="shift-position">${t('Должность на смене', 'Position on shift')}</label>
+        <select id="shift-position" name="position" required></select>
+        <div data-driver hidden>
+          <label for="shift-vehicle">${t('Бортовой номер', 'Fleet number')}</label>
+          <input id="shift-vehicle" name="vehicleNumber" type="text" autocomplete="off" disabled>
+          <div class="sc-vehicles"></div>
+        </div>
+        <label for="shift-additional">${t('Комментарий', 'Comment')} <small>${t('необязательно', 'optional')}</small></label>
+        <textarea id="shift-additional" name="additionalInfo" rows="2" maxlength="1000"></textarea>
+      </fieldset>
+      <p id="trp-shift-registration-status" role="status" hidden></p>
+      <button class="sc-primary" id="shift-register-submit" type="submit" hidden disabled>${t('Подтвердить запись', 'Confirm registration')}</button>
+    </form>`;
+    const get = selector => dialog.querySelector(selector);
+    const fields = get('fieldset'), position = get('#shift-position'), vehicle = get('#shift-vehicle');
+    const submit = get('[type="submit"]'), status = get('[role="status"]'), account = get('[data-profile]');
+    const summary = get('#trp-shift-profile');
+    let positions = [], owner = '', sending = false;
+    function message(text, error = false) {
+      status.hidden = !text;
+      status.textContent = text;
+      status.classList.toggle('sc-error', error);
+    }
+    function syncPosition() {
+      const current = positions.find(row => row.value === position.value);
+      const driver = Boolean(current?.driver);
+      get('[data-driver]').hidden = !driver;
+      vehicle.required = driver;
+      vehicle.disabled = !driver;
+      if (!driver) vehicle.value = '';
+      submit.disabled = !current || sending;
+    }
+    function stopRegistration() {
+      item.registrationOpen = false;
+      fields.disabled = submit.disabled = true;
+      fields.hidden = submit.hidden = true;
+      message(closed(), true);
+      render();
+    }
+    async function loadProfile() {
+      if (!dialog.open) return true;
+      if (myShift(item.code)) {
+        dialog.close();
+        window.TrpAccount.openShift(item.code);
+        return true;
+      }
+      message(t('Проверяем доступные должности…', 'Checking available positions…'));
+      try {
+        owner = window.TrpAccount.credential();
+        const data = await window.TrpAccount.fetchProfile('shift-registration-profile', language()).then(read);
+        if (!dialog.open) return true;
+        if (!Array.isArray(data.shifts) || !Array.isArray(data.positions) || !data.user) throw new Error();
+        if (!data.shifts.some(s => s.code === item.code) || !openForRegistration(item)) {
+          stopRegistration();
+          return true;
+        }
+        const { discordName, robloxName, position: primary } = data.user;
+        summary.hidden = false;
+        summary.innerHTML = `${icon('person')}<div><strong>${escapeHtml(discordName)} · ${escapeHtml(robloxName)}</strong><small>${escapeHtml(primary)}</small></div>`;
+        positions = data.positions;
+        if (!positions.length) {
+          message(t('Для вашего аккаунта нет доступных должностей на смене.', 'No shift positions are available for this account.'), true);
+          return false;
+        }
+        position.replaceChildren();
+        if (positions.length > 1) position.add(new Option(t('Выберите должность', 'Select a position'), ''));
+        for (const row of positions) position.add(new Option(row.label, row.value));
+        const container = get('.sc-vehicles');
+        container.replaceChildren();
+        for (const row of data.assignedVehicles || []) {
+          if (!row.id) continue;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.textContent = `№${row.id} · ${row.model}`;
+          chip.addEventListener('click', () => { vehicle.value = row.id; vehicle.focus(); });
+          container.appendChild(chip);
+        }
+        message('');
+        fields.hidden = fields.disabled = submit.hidden = false;
+        syncPosition();
+        return true;
+      } catch (error) {
+        message(error.code ? error.message : fetchFailed(), true);
+        return false;
+      }
+    }
+    async function send(event) {
+      event.preventDefault();
+      if (sending || fields.disabled || submit.disabled || !event.currentTarget.reportValidity()) return;
+      if (!owner || window.TrpAccount.credential() !== owner) {
+        message(t('Аккаунт изменился. Откройте запись заново.', 'Account changed. Reopen registration.'), true);
+        return;
+      }
+      if (!openForRegistration(item)) return stopRegistration();
+      if (vehicle.required && !vehicle.value.trim()) {
+        vehicle.focus();
+        message(t('Введите бортовой номер.', 'Enter the fleet number.'), true);
+        return;
+      }
+      const payload = {
+        system: 'shift-registration', language: language(), workerIdentifier: owner, shiftCode: item.code,
+        position: position.value, additionalInfo: get('#shift-additional').value.trim()
+      };
+      if (vehicle.required) payload.vehicleNumber = vehicle.value.trim();
+      sending = fields.disabled = submit.disabled = true;
+      message(t('Отправляем заявку…', 'Submitting registration…'));
+      try {
+        const body = new URLSearchParams({ payload: JSON.stringify(payload) });
+        const result = await fetch(apiUrl, { method: 'POST', credentials: 'include', redirect: 'error', body, signal: AbortSignal.timeout(45000) }).then(read);
+        if (result.registration?.code !== item.code) throw new Error();
+        if (window.TrpAccount.credential() !== owner) return dialog.close();
+        window.TrpAccount.shiftRegistered(result.registration);
+        fields.hidden = submit.hidden = true;
+        message(t('Вы записаны на смену.', 'You are registered for this shift.'));
+        status.classList.add('sc-success');
+        const done = document.createElement('button');
+        done.type = 'button';
+        done.className = 'sc-primary';
+        done.textContent = t('Готово', 'Done');
+        done.addEventListener('click', () => dialog.close());
+        submit.replaceWith(done);
+        done.focus();
+      } catch (error) {
+        if (error.code === 'REGISTRATION_CLOSED') return stopRegistration();
+        fields.disabled = submit.disabled = false;
+        message(error.code && typeof error.code === 'string' ? error.message :
+          t('Не получили подтверждение. Проверьте раздел «Мои смены» в профиле перед повторной записью.',
+            'No confirmation received. Check My shifts in your profile before retrying.'), true);
+      } finally { sending = false; }
+    }
+
+    document.body.appendChild(dialog);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    get('[data-close]').addEventListener('click', () => dialog.close());
+    position.addEventListener('change', syncPosition);
+    get('form').addEventListener('submit', send);
+    dialog.showModal();
+    window.TrpInstallNavigation.bindAccount(account, loadProfile);
   }
 
   function handleCalendarClick(event) {
-    if (!event.target.closest('#trp-shift-calendar')) return;
-    const month = event.target.closest('[data-month]');
-    if (month) {
-      state.month = new Date(state.month.getFullYear(), state.month.getMonth() + Number(month.dataset.month), 1);
-      render();
+    const button = event.target.closest('#trp-shift-calendar button');
+    if (!button) return;
+    const data = button.dataset;
+    if ('retry' in data) return load();
+    if (data.myShift) return window.TrpAccount.openShift(data.myShift);
+    if (data.register) {
+      const item = state.events.find(row => row.code === data.register);
+      if (item) register(item);
       return;
     }
-    const date = event.target.closest('[data-date]');
-    if (date) {
-      state.selectedKey = date.dataset.date;
-      render();
-      return;
+    if (data.month) {
+      const month = new Date(state.selected.getFullYear(), state.selected.getMonth() + Number(data.month), 1);
+      const first = state.events.find(e => {
+        const d = new Date(e.startAt);
+        return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
+      });
+      state.selected = first ? new Date(first.startAt) : month;
+    } else if ('today' in data) state.selected = new Date();
+    else if (data.date || data.jump) state.selected = new Date(Number(data.date || data.jump));
+    else return;
+    render();
+    const selector = data.month ? `[data-month="${data.month}"]` : 'today' in data ? '[data-today]' : '.sc-day[aria-pressed="true"]';
+    root().querySelector(selector)?.focus({ preventScroll: true });
+    if ((data.date || data.jump) && matchMedia('(max-width: 800px)').matches) {
+      document.getElementById('register').scrollIntoView({ block: 'nearest' });
     }
-    const mine = event.target.closest('[data-my-shift]');
-    if (mine) return window.TrpAccount.openShift(mine.dataset.myShift);
-    const register = event.target.closest('[data-register]');
-    if (register) renderRegistration(register.dataset.register);
   }
 
-  function mount() {
-    const section = document.getElementById('calendar');
-    if (!section) return;
-    const existing = document.getElementById('trp-shift-calendar');
-    if (!existing) {
-      section.innerHTML = `<div class="container"><div class="section-header"><h2 class="section-title">${copy().title}</h2></div><div id="trp-shift-calendar" class="trp-shift-calendar"></div></div>`;
-    } else if (state.events.length) {
-      render();
-    }
-    document.getElementById('register')?.remove();
-    if (!existing) load();
-  }
-
-  if (!apiUrl) return;
+  // The legacy language switch restores the original body. Repaint from memory
+  // without resetting the date or issuing a second calendar request.
   if (typeof window.reinitializeEventListeners === 'function') {
     const previous = window.reinitializeEventListeners;
-    window.reinitializeEventListeners = function reinitializeShiftCalendar() { previous(); queueMicrotask(mount); };
+    window.reinitializeEventListeners = function () { previous(); queueMicrotask(render); };
   }
-  if (!window.__trpShiftCalendarClickBound) {
-    window.__trpShiftCalendarClickBound = true;
-    document.addEventListener('click', handleCalendarClick);
-    document.addEventListener('trp-my-shifts-change', () => { if (state.events.length) render(); });
-  }
-  mount();
+  document.addEventListener('click', handleCalendarClick);
+  document.addEventListener('trp-my-shifts-change', render);
+  load();
 }());

@@ -1,1 +1,6 @@
-window.TRP_DONATORS_API_URL = "https://script.google.com/macros/s/AKfycbyHA4AwwNCF75vlcCxWAnPm9KwMloYZhFMu-Vv1gdaD1ZmSNIPtSISJQFiRXJRLHfM8Wg/exec";
+(function () {
+  'use strict';
+  const url = new URL(window.TRP_RELAY_API_URL || 'https://trp-rp-api.trprpofficial.workers.dev/api');
+  url.searchParams.set('action', 'donators');
+  window.TRP_DONATORS_API_URL = url.href;
+}());
