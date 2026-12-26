@@ -301,7 +301,7 @@ function h(e){const t=Date.parse(String(e||"").trim());if(!Number.isFinite(t))re
 
   async function loadShiftCalendarPage() {
     if (!/\/events\/(?:index\.html)?$/i.test(window.location.pathname)) return;
-    await loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/shift-calendar.css?v=20260808b') });
+    await loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/shift-calendar.css?v=agenda2') });
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }
@@ -571,7 +571,7 @@ function h(e){const t=Date.parse(String(e||"").trim());if(!Number.isFinite(t))re
         sheets.forEach(link => link.remove());
         sheets = season ? [
           stylesheet('seasonal.css?v=1'),
-          stylesheet(season === 'halloween' ? 'halloween.css?v=1' : 'new-year.css?v=2')
+          stylesheet(season === 'halloween' ? 'halloween.css?v=1' : 'new-year.css?v=3')
         ] : [];
         active = season;
       }

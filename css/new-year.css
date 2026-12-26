@@ -144,6 +144,46 @@ html body .hero#home::after {
 @media (prefers-reduced-motion: no-preference) {
   html:not(.trp-motion-disabled) .navbar::after { animation: trp-lights 3.6s ease-in-out infinite alternate; }
   html:not(.trp-motion-disabled) body .hero#home::after { animation: trp-snow 10s linear infinite; }
+
+  /* Two narrow strips leave the reading column and the controls clear. */
+  html[data-trp-new-year] {
+    --snow-column: 1200px;
+    --snow-gutter: clamp(10px, (100% - var(--snow-column)) / 2 - 16px, 480px);
+  }
+  html[data-trp-new-year]:has(body > #calendar) { --snow-column: 1060px; }
+  html[data-trp-new-year]:has(body > :is(.commands-section, .forms-section, .legal-shell, .faq-section, .updates-section)) {
+    --snow-column: 990px;
+  }
+  html[data-trp-new-year]:has(body:is(.vehicle-browser-page, .circuit-page, .editor-page), body > .page, .database-frame-wrap) {
+    --snow-gutter: 0px;
+  }
+  html[data-trp-new-year]:not(.trp-motion-disabled):not(:has(body.trp-local-editor))::before,
+  html[data-trp-new-year]:not(.trp-motion-disabled) body:not(.trp-local-editor)::after {
+    content: "";
+    position: fixed;
+    inset: -760px auto 0 0;
+    width: var(--snow-gutter);
+    z-index: 0;
+    user-select: none;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--trp-scheme-text, #e1f4ff) 45%, #82caff);
+    -webkit-mask: url("../images/new-year/flakes.svg") center top / 100% 760px repeat-y;
+    mask: url("../images/new-year/flakes.svg") center top / 100% 760px repeat-y;
+    opacity: .7;
+    animation: trp-falling-flakes 27s linear infinite;
+  }
+  html[data-trp-new-year]:not(.trp-motion-disabled) body:not(.trp-local-editor)::after {
+    left: auto;
+    right: 0;
+    animation-duration: 33s;
+    animation-delay: -15s;
+  }
+}
+
+@keyframes trp-falling-flakes {
+  from { transform: translateY(0); }
+  50% { transform: translate(2%, 380px); }
+  to { transform: translateY(760px); }
 }
 
 @keyframes trp-lights {

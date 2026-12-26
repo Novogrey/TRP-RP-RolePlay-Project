@@ -146,7 +146,7 @@
 
   async function loadShiftCalendarPage() {
     if (!/\/events\/(?:index\.html)?$/i.test(window.location.pathname)) return;
-    await loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/shift-calendar.css?v=20260808b') });
+    await loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/shift-calendar.css?v=agenda2') });
     if (!window.TRP_APPLICATIONS_API_URL) {
       await loadAsset('script', { src: siteUrl('scripts/training-applications-config.js?v=20260808c') });
     }

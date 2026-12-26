@@ -111,6 +111,7 @@
 }
 .sc-grid > span { font-size: 13px; font-weight: 550; color: var(--sc-muted); padding-bottom: 8px; }
 #calendar .sc-day {
+  gap: 0;
   border: 1px solid transparent;
   width: 100%;
   max-width: 54px;
