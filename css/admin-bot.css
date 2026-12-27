@@ -84,3 +84,22 @@
   #bot-settings .bc-role {font-size:14px}
   #bot-settings .bc-list .bc-row button {flex:1}
 }
+
+#bot-settings .bc-picked {display:grid;gap:6px;min-width:0}
+#bot-settings .bc-picked .bc-row {border-left:3px solid var(--admin-text);padding-left:12px}
+#bot-settings .bc-picked span {font-weight:620}
+#bot-settings .bc-channels {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px;max-height:250px;
+  overflow:auto;overscroll-behavior:contain;border:1px solid var(--admin-border);border-radius:14px
+}
+#bot-settings .bc-channels>small {padding:10px}
+#bot-settings .bc-channel {
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  height:auto;min-height:60px;padding:10px 12px;box-sizing:border-box;
+  min-width:0;white-space:normal;overflow-wrap:anywhere;border-color:transparent;background:transparent;
+}
+#bot-settings .bc-channel:hover {background:var(--admin-surface-2)}
+#bot-settings .bc-channel[aria-pressed=true] {background:var(--admin-surface-2);color:var(--admin-text);border-color:var(--admin-border)}
+#bot-settings .bc-channel[aria-pressed=true]::after {content:"✓";font-size:18px}
+#bot-settings .bc-channel small {margin-top:4px}
+@media(max-width:600px){#bot-settings .bc-channels {max-height:195px}}

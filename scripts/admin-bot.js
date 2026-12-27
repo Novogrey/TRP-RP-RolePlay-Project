@@ -328,13 +328,104 @@
       CLOUDFLARE_AI_MODEL:'Модель Workers AI', YOUTUBE_NOTIFIER_ENABLED:'Уведомления YouTube',
       TIKTOK_NOTIFIER_ENABLED:'Уведомления TikTok',ROBLOX_OAUTH_ENABLED:'Верификация Roblox через OAuth'
     };
+    function channelPicker(key, parent, initial, changed) {
+      const info=data.channelOptions[key], guild=data.guilds[info.linked?1:0];
+      const types=data.channelTypes[info.type], multi=info.type==='voices';
+      const channels=(guild.channels||[]).filter(c=>types.includes(c.type)&&(!info.parent||c.parent===parent));
+      const ids=new Set(initial.split(',').map(s=>s.trim()).filter(Boolean));
+      const field=input('','search',100);
+      field.placeholder=t('Название канала или ID','Channel name or ID');
+      field.setAttribute('aria-label',field.placeholder);
+      const selection=el('div','bc-picked'), results=el('div','bc-channels');
+      const value=()=>[...ids].join(',');
+      const title=c=>c?'# '+c.name:'';
+      function choose(id) {
+        if(multi&&ids.has(id))ids.delete(id);
+        else {
+          if(!multi)ids.clear();
+          ids.add(id);
+        }
+        field.value='';
+        render();
+        changed?.(value());
+      }
+      function render() {
+        selection.replaceChildren();
+        for(const id of ids) {
+          const c=guild.channels?.find(c=>c.id===id);
+          const caption=el('span','',c?title(c):t('Канал по ID','Channel by ID'),note(id));
+          const picked=row(caption);
+          if(multi)picked.append(button(t('Убрать','Remove'),()=>choose(id)));
+          selection.append(picked);
+        }
+        selection.hidden=!ids.size;
+        const query=field.value.trim().toLowerCase().replace(/^<#([0-9]+)>$/,'$1').replace(/^#\s*/,'');
+        const matches=channels.filter(c=>[c.name,c.id,c.category].join(' ').toLowerCase().includes(query));
+        results.replaceChildren();
+        for(const c of matches) {
+          const b=button('',()=>choose(c.id),'bc-channel');
+          b.setAttribute('aria-pressed',String(ids.has(c.id)));
+          b.append(el('span','',title(c),note([c.category,c.id].filter(Boolean).join(' · '))));
+          results.append(b);
+        }
+        if(/^[0-9]{15,20}$/.test(query) && !guild.channels?.some(c=>c.id===query))
+          results.prepend(button(t('Выбрать ID ','Use ID ')+query,()=>choose(query),'bc-channel'));
+        if(!results.children.length) results.append(note(t('Нет подходящих каналов. Можно вставить ID.','No matching channels. You can paste an ID.')));
+        results.scrollTop=0;
+      }
+      field.oninput=render;
+      field.onkeydown=e=>{
+        if(e.key==='Enter'&&results.querySelectorAll('button').length===1) {
+          e.preventDefault();
+          results.querySelector('button').click();
+        }
+      };
+      render();
+      const heading=key===option?t('Выбранный канал','Selected channel'):t(info.ru,info.en);
+      const node=stack(row(el('strong','',multi?t('Без опыта','XP exclusions'):heading),note(guild.name)),selection,field,results);
+      node.dataset.channel=key;
+      return {node,value,field};
+    }
+    function channelForm(key,info) {
+      const children=Object.keys(data.channelOptions).filter(k=>data.channelOptions[k].parent===key);
+      const related=stack();
+      let threads={};
+      const current=data.options[key]||'';
+      const picker=channelPicker(key,data.options[info.parent],current,value=>{
+        related.replaceChildren();
+        threads={};
+        if(value===current||!children.length)return;
+        related.append(note(t('Выберите ветки нового форума. Все изменения сохранятся вместе.',
+          'Choose threads in the new forum. All changes will be saved together.')));
+        for(const child of children) {
+          threads[child]=channelPicker(child,value,'');
+          related.append(threads[child].node);
+        }
+      });
+      const submit=button(t('Сохранить','Save'),()=>{
+        const value=picker.value();
+        if([picker,...Object.values(threads)].some(p=>p.field.value.trim()))
+          return show(t('Выберите канал из результатов поиска.','Select a channel in the search results.'),true);
+        if((!value&&info.type!=='voices')||Object.values(threads).some(p=>!p.value()))
+          return show(t('Выберите канал и все необходимые ветки.','Select a channel and all required threads.'),true);
+        const change={kind:'option',key,value};
+        if(Object.keys(threads).length)change.threads=Object.fromEntries(Object.entries(threads).map(([k,p])=>[k,p.value()]));
+        save(change);
+      },'bc-primary');
+      return stack(picker.node,related,row(submit,note(t('Для новых действий сразу после сохранения','Applies to new actions immediately'))));
+    }
     function options(body) {
       const entries=Object.entries(data.options || {});
       const names=entries.filter(([,v])=>typeof v!=='boolean').map(([key])=>key);
       if (!names.length) return body.append(note(t('Обновите бота.','Update the bot.')));
-      const name=k=>language==='en'?title(k):(optionTitles[k]||k);
+      const name=k=>{
+        const route=data.channelOptions?.[k];
+        return route?t(route.ru,route.en):language==='en'?title(k):(optionTitles[k]||k);
+      };
       if (!names.includes(option)) option=names[0];
-      const choose=select(Object.fromEntries(names.map(k=>[k,name(k)])),option,key=>{option=key;renderPart('options');});
+      const info=data.channelOptions?.[option];
+      const choose=select(Object.fromEntries(names.map(k=>[k,name(k)])),option,key=>{show();option=key;renderPart('options');});
+      choose.className='bc-route';
       const roleGuild=['MUTE_ROLE','LINKED_MUTE_ROLE','VK_PING_ROLE_ID'].includes(option)
         ?data.guilds[option.startsWith('LINKED_')?1:0]:null;
       const field=roleGuild?roleSelect(roleGuild,data.options[option]):input(data.options[option],'text',800);
@@ -342,14 +433,16 @@
       const hint=option.startsWith('TELEGRAM_')?t('Числовой ID с минусом','Negative numeric ID'):
         ['YOUTUBE_CHANNEL_IDS','TIKTOK_USERNAMES'].includes(option)?t('Несколько значений через запятую','Comma-separated values'):
         option==='CLOUDFLARE_AI_MODEL'?'@provider/author/model':option==='VK_GROUP_DOMAIN'?'vk.com/…':'Discord ID';
-      body.append(card(t('Каналы и сервисы','Channels and services'),
+      const editor=info?channelForm(option,info):stack(
         note(data.liveOptions?.includes(option)?t('Применяется сразу после сохранения.','Applies immediately after saving.'):t('Для этой настройки нужен перезапуск бота.','This setting requires a bot restart.')),
-        ...(pending.length?[note(t('Ожидают перезапуска — ','Pending restart — ')+pending.join(', '))]:[]),
-        choose,label(roleGuild?.name||hint,field),note(option),
+        label(roleGuild?.name||hint,field),
         button(t('Сохранить значение','Save value'),()=>{
           if(!field.value.trim())return show(t('Введите значение.','Enter a value.'),true);
           save({kind:'option',key:option,value:field.value.trim()});
-        },'bc-primary')),
+        },'bc-primary'));
+      body.append(card(t('Каналы и сервисы','Channels and services'),
+        label(t('Назначение','Destination'),choose),editor,
+        ...(pending.length?[note(t('Ожидают перезапуска — ','Pending restart — ')+pending.join(', '))]:[])),
         card(t('Подключения','Connections'),...entries.filter(([,v])=>typeof v==='boolean')
           .map(([key,v])=>toggle(name(key)+(data.liveOptions?.includes(key)?'':t(' · после перезапуска',' · after restart')),v,{kind:'option',key}))));
     }
@@ -515,7 +608,7 @@
         access:Object.keys(data.portal).map(title),sheets:Object.keys(data.sheets).map(title),
         commands:data.guilds.flatMap(g=>g.commands).concat(data.publicCommands),modules:data.modules,
         groups:['назначения ролей','assignments',...Object.values(data.bindingLabels||{}),...Object.keys(data.roleGroups||{}).flatMap(k=>[k,groupLabel(k)])],
-        options:Object.entries(optionTitles).flat(),main:['помощник','экзамен','смены','регистрация','пауза','вопросов в сутки','публичные команды','телеграм','telegram','discord','вконтакте','vk','ai','exam','assistant','отключить','disconnect','daily limit'],
+        options:[...Object.entries(optionTitles).flat(),...Object.entries(data.channelOptions||{}).flatMap(([k,c])=>[k,c.ru,c.en])],main:['помощник','экзамен','смены','регистрация','пауза','вопросов в сутки','публичные команды','телеграм','telegram','discord','вконтакте','vk','ai','exam','assistant','отключить','disconnect','daily limit'],
         ids:['идентификатор','пересоздать','worker','код'],presence:['статус','activity']
       };
       for(const [key,{panel}] of panes){
@@ -530,6 +623,14 @@
       const match=[...panes.values()].filter(entry=>!entry.panel.hidden);
       if(match.length===1){
         event.preventDefault();
+        if(match[0].panel.dataset.part==='options') {
+          const words=finder.value.trim().toLowerCase().split(/\s+/);
+          const found=Object.entries(data.channelOptions||{}).filter(([k,c])=>{
+            const text=[k,c.ru,c.en].join(' ').toLowerCase();
+            return words.every(w=>text.includes(w));
+          });
+          if(found.length===1) {option=found[0][0];renderPart('options');}
+        }
         match[0].panel.open=true;
         match[0].panel.querySelector('summary').focus();
       }
