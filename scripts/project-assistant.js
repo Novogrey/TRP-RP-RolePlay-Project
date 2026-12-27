@@ -5,7 +5,7 @@
   const assistantName = 'TRP RP Systems';
   const avatarUrl = new URL('images/avatar-nav.webp', root);
   const endpoint = window.TRP_RELAY_API_URL || window.TRP_PROJECT_ASSISTANT_API_URL ||
-    'https://script.google.com/macros/s/AKfycbwEm3aHpguw2kZKSeaVRpiJHKH6ZugIAIfoZUuGXQa0lEssHBUSUhEKVCkQDuqUZLWc/exec';
+    'https://trp-rp-api.trprpofficial.workers.dev/api';
   const copy = {
     ru: {
       open: 'Открыть чат', close: 'Закрыть чат', search: 'Поиск по сайту',
@@ -228,26 +228,10 @@
     const response = await fetch(endpoint, {
       method: 'POST',
       body: new URLSearchParams({ payload: JSON.stringify({ system: 'project-assistant', ...payload }) }),
-      signal: AbortSignal.timeout(endpoint === window.TRP_RELAY_API_URL ? 75000 : 10000)
+      signal: AbortSignal.timeout(75000)
     });
     if (!response.ok) throw new Error('Chat endpoint unavailable');
     return response.json();
-  }
-
-  async function waitForReply(endpoint, ticket) {
-    if (!ticket.ok || ticket.status !== 'pending') return ticket;
-    if (typeof ticket.id !== 'string') throw new Error('Missing chat ticket');
-    const deadline = Date.now() + 75000;
-    while (Date.now() < deadline) {
-      await new Promise(resolve => setTimeout(resolve, 2200));
-      try {
-        const reply = await queueRequest(endpoint, { action: 'result', id: ticket.id });
-        if (!reply.ok || reply.status !== 'pending') return reply;
-      } catch {
-        // A temporary connection failure does not invalidate the queued question.
-      }
-    }
-    throw new Error('Chat reply timed out');
   }
 
   async function send(event) {
@@ -279,11 +263,10 @@
         return;
       }
 
-      const ticket = await queueRequest(endpoint, {
+      const result = await queueRequest(endpoint, {
         action: 'submit', question, previousQuestions: history.slice(-2).map(text => text.slice(0, 400)),
         language: language(), browserId: getBrowserId()
       });
-      const result = await waitForReply(endpoint, ticket);
       if (result.ok && typeof result.answer === 'string') {
         if (!result.rateLimited) {
           history.push(question);

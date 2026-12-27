@@ -165,7 +165,7 @@ ru: {
   "lcg-output-label": "Готовый код",
   "lcg-loading": "Загружаем текстуру…",
   "lcg-unavailable": "Предпросмотр недоступен.",
-  "lcg-preview-deployment": "Для предпросмотра нужно обновить веб-приложение Google Apps Script.",
+  "lcg-preview-deployment": "Для предпросмотра нужно обновить бота.",
   "lcg-preview-no-image": "Roblox не вернул миниатюру для этого ID.",
   "lcg-preview-request-failed": "Не удалось связаться с сервисом предпросмотра. Попробуйте позже.",
   "lcg-open-roblox": "Открыть в Roblox",
@@ -316,7 +316,7 @@ en: {
   "lcg-output-label": "Generated code",
   "lcg-loading": "Loading texture…",
   "lcg-unavailable": "Preview unavailable.",
-  "lcg-preview-deployment": "Update the Google Apps Script web app to enable texture previews.",
+  "lcg-preview-deployment": "Update the bot to enable texture previews.",
   "lcg-preview-no-image": "Roblox did not return a thumbnail for this ID.",
   "lcg-preview-request-failed": "Could not reach the preview service. Try again later.",
   "lcg-open-roblox": "Open in Roblox",
@@ -349,7 +349,7 @@ en: {
   const drafts = new Map();
   const previewUrls = new Map();
   const controls = [];
-  const api = window.TRP_SHEETS_API_URL || window.TRP_APPLICATIONS_API_URL;
+  const api = window.TRP_RELAY_API_URL || 'https://trp-rp-api.trprpofficial.workers.dev/api';
   let model = editor.models[0];
   let language;
   let textureTimer;

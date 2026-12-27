@@ -56,6 +56,7 @@
   const clean = s => s.toLowerCase().replaceAll('ё','е').trim();
   const status = (text,kind='') => `<p class="pd-note ${kind}" role="status">${esc(text)}</p>`;
   let data, key = tab(), query = '', filters = {}, page = 0, canEdit = false, credential = '', accessVersion = 0;
+  let editableSections = [];
   let loading = false, saving = false, active, sort = null;
   const size = 25;
   const section = () => data.sections[key];
@@ -83,35 +84,76 @@
     return v || '—';
   }
   function select(name, label, options, value, first, required=false) {
-    const list = options.slice();
+    const list = options?.length ? options.slice() :
+      [...new Set(section().rows.map(row=>row.values[name]).filter(Boolean))];
     if (value && !list.includes(value)) list.unshift(value);
     return `<select name="${name}" aria-label="${esc(label)}" ${required?'required':''}><option value="">${esc(first)}</option>${list.map(v =>
       `<option value="${esc(v)}"${value===v?' selected':''}>${esc(local(v))}</option>`).join('')}</select>`;
   }
-  async function request(payload) {
+  async function request(payload, scope) {
     const url = new URL(api);
     const opts = {redirect:'error', cache:'no-store', signal:AbortSignal.timeout(25000)};
     if (payload) {
       opts.method = 'POST';
       opts.credentials = 'include';
       opts.body = new URLSearchParams({payload:JSON.stringify({...payload,system:'project-directory',language:t('ru','en'),workerIdentifier:auth()})});
-    } else url.searchParams.set('action','project-directory');
+    } else {
+      url.searchParams.set('action','project-directory');
+      if (scope) url.searchParams.set('scope',scope);
+    }
     const result = await fetch(url,opts).then(r=>r.json());
     if (!result.ok) throw Object.assign(new Error(),{code:result.code});
     return result;
+  }
+  function avatar(row,name) {
+    const id = key==='activity' ? row.discordId : row.values[key==='blacklist'?1:2];
+    const initials = Array.from(name).slice(0,2).join('').toUpperCase();
+    return `<span aria-hidden="true" class="pd-avatar" data-avatar-id="${esc(id)}" data-tone="${name.codePointAt(0)%5}"><span>${esc(initials)}</span></span>`;
+  }
+  function showAvatars(container) {
+    if (!data.avatars) return;
+    for (const node of container.querySelectorAll('.pd-avatar')) {
+      const url = data.avatars[node.dataset.avatarId];
+      const previous = node.querySelector('img');
+      if (!/^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(?:embed\/)?avatars\//.test(url) ||
+          previous?.src===url) continue;
+      previous?.remove();
+      const image = new Image();
+      image.alt = '';
+      image.referrerPolicy = 'no-referrer';
+      image.decoding = 'async';
+      image.loading = 'lazy';
+      image.onload = () => image.classList.add('pd-loaded');
+      image.onerror = () => image.remove();
+      node.append(image);
+      image.src = url;
+    }
+  }
+  function refreshAvatars(view) {
+    if (!view.avatarsPending) return;
+    request(null,'avatars').then(result=>{
+      if (data!==view || !result.avatars) return;
+      view.avatars = result.avatars;
+      showAvatars(root);
+      if (dialog.open) showAvatars(dialog);
+    }).catch(()=>{}); // The directory remains usable with initials if Discord is offline.
   }
   async function access(force=false) {
     const current = auth();
     if (!force && current === credential) return;
     credential = current;
     const generation = ++accessVersion;
+    editableSections = [];
     canEdit = false;
     if (dialog.open) dialog.close();
     if (data) toolbar();
     if (!current) return;
     try {
       const result = await request({action:'access'});
-      if (generation === accessVersion && auth() === current) canEdit = result.editable === true;
+      if (generation === accessVersion && auth() === current) {
+        editableSections = Array.isArray(result.editableSections) ? result.editableSections : [];
+        canEdit = editableSections.includes(key);
+      }
     } catch { /* Leave the public directory readable when Discord is unavailable. */ }
     if (data) toolbar();
   }
@@ -125,6 +167,7 @@
       const next = await request();
       if (!next.sections?.staff) throw new Error();
       data = next;
+      refreshAvatars(next);
       render();
     } catch {
       const message = t('Не удалось обновить данные. Попробуйте ещё раз.','Unable to refresh data. Please try again.');
@@ -149,6 +192,7 @@
       `<a href="#${k}" ${k===current?'aria-current="page"':''}>${counts?icon(k):""}${titles[k]}${counts?`<span>${data.sections[k].rows.length}</span>`:''}</a>`).join('')}</nav>`;
   }
   function render() {
+    canEdit = editableSections.includes(key);
     const isActivity = activity.includes(key);
     const choices = {staff:[3,'vehicles'],activity:[3,2],history:[3,4],blacklist:['state']}[key] || [];
     const scope = key === 'blacklist' ? t('Найти по имени, ID или причине','Search by name, ID or reason') : t('Найти по имени, ID или должности','Search by name, ID or position');
@@ -173,12 +217,10 @@
     const label = esc(display(row,j));
     if (main.includes(key) && j === lists[key][0]) {
       const sub = key==='activity'? row.values[1]:row.values[key==='blacklist'?1:2];
-      const name = display(row,j);
-      const initials = Array.from(name).slice(0,2).join('').toUpperCase();
-      return `<span class="pd-person"><span aria-hidden="true" class="pd-avatar" data-tone="${name.codePointAt(0)%5}">${esc(initials)}</span><b>${label}</b><small>${esc(sub)}</small></span>`;
+      return `<span class="pd-person">${avatar(row,display(row,j))}<b>${label}</b><small>${esc(sub)}</small></span>`;
     }
     if (j===3 && main.includes(key) && key!=='staff') {
-      const color = key==='blacklist'?({active:'#ef6262',scheduled:'#f6ae45',archived:'#8593a9',expired:'#8593a9'})[row.state]:section().colors[j]?.[section().options[j].indexOf(row.values[j])];
+      const color = key==='blacklist'?({active:'#ef6262',scheduled:'#f6ae45',archived:'#8593a9',expired:'#8593a9'})[row.state]:section().colors[j]?.[section().options[j]?.indexOf(row.values[j])];
       return `<span class="pd-badge" style="--state:${/^#[\da-f]{6}$/i.test(color)?color:'var(--pd-accent)'}">${label}</span>`;
     }
     return label;
@@ -216,13 +258,14 @@
       <span>${start+1}–${end} ${t('из','of')} ${total}</span><button data-action="next" ${end<total?'':'disabled'}>${t('Далее','Next')}</button></div>` : '';
     root.querySelector('.pd-results').innerHTML = total ? grid+pages :
       status(t('Записей не найдено','No results')) + (query || Object.values(filters).some(Boolean)?`<button data-action="reset">${t('Сбросить фильтры','Clear filters')}</button>`:'');
+    showAvatars(root);
   }
 
   function openRow(id, edit=false) {
     active = section().rows.find(r=>r.id===id);
     if (!active && !edit) return;
     if (edit && !canEdit) return;
-    const defaults = columns[key].map((_,j)=>key==='staff' && (j===17 || j===18)? section().options[j][0] :
+    const defaults = columns[key].map((_,j)=>key==='staff' && (j===17 || j===18)? section().options[j]?.[0] ?? (j===17?'0/5':'0/3') :
       key==='staff' && j>=4 && j<=15?'Отсутствуют/Have not':key==='history' && j>=5 && j<=9?"Нет/Don't have":'');
     const row = active || {id:'', values:defaults};
     const block=key==='blacklist';
@@ -261,7 +304,7 @@
         key==='activity' && j===5 ? t('Показатели','Metrics') : key==='history' && j===5 ? t('Допуски','Licences') : '';
       return title ? '<h3 class="pd-wide">'+title+'</h3>' : '';
     };
-    dialog.innerHTML = `<form><div class="pd-top"><div><small>${titles[key]}</small><h2 id="pd-dialog-title">${esc(heading)}</h2></div>
+    dialog.innerHTML = `<form><div class="pd-top"><div class="pd-identity">${active && main.includes(key)?avatar(row,heading):""}<div><small>${titles[key]}</small><h2 id="pd-dialog-title">${esc(heading)}</h2></div></div>
       <button type="button" data-action="close" aria-label="${close}">${icon('close')}</button></div>
       <div class="pd-fields ${edit?'pd-edit':''}">
       ${columns[key].map((label,j)=>group(j)+control(label,'v'+j,row.values[j],j)+
@@ -276,6 +319,7 @@
         `<button type="button" data-action="close">${close}</button>${canLift?`<button type="button" class="pd-primary" data-action="release">${t("Снять с ЧС","Lift restriction")}</button>`:""}${editable?`<button type="button" class="pd-primary" data-action="edit">${icon('edit')}${t('Изменить','Edit')}</button>`:''}`}
       </div></form>`;
     if (!dialog.open) dialog.showModal();
+    showAvatars(dialog);
   }
   async function save(action) {
     if (saving || !canEdit || auth()!==credential) return;
@@ -294,6 +338,7 @@
         values:columns[key].map((_,i)=>i===5 && input.has('permanent')?'Бессрочно.':input.get('v'+i)),link:input.get('link'),discordId:input.get('discordId')});
       if (version!==accessVersion) return;
       data = next;
+      refreshAvatars(next);
       dialog.close();
       page = 0;
       render();
@@ -309,7 +354,7 @@
         INVALID_PERIOD:t('Проверьте срок ограничения по Москве.','Check the period in Moscow time.'),
         INVALID_INPUT:t('Проверьте заполненные поля.','Check the fields.')
       };
-      if (error.code==='FORBIDDEN') { canEdit=false; toolbar(); }
+      if (error.code==='FORBIDDEN') { editableSections=[]; canEdit=false; toolbar(); }
       feedback.textContent = messages[error.code] || t('Не удалось подтвердить сохранение. Проверьте запись после обновления.','Save not confirmed. Refresh and check the record.');
     } finally {
       saving = false;

@@ -4,11 +4,9 @@
   const panel = document.getElementById('news');
   const tab = document.querySelector('[data-tab="news"]');
   const base = new URL('.', document.currentScript.src);
-  const roles = {
-    everyone: 'everyone', '1086300688692289737': 'Новости', '1086300823501406268': 'Объявления',
-    '1125856654416695458': 'Статус сервера', '1292575573159182367': 'Приказы', '1086300770510569512': 'Опросы',
-    '1358518728060305501': 'Сливы'
-  };
+  let roles = { everyone: 'everyone' };
+  const pingNames = { ping_news:'Новости', ping_announcements:'Объявления', ping_status:'Статус сервера',
+    ping_orders:'Приказы', ping_polls:'Опросы', ping_leaks:'Сливы' };
   let identity, author, rows = [], more = false, quill, loading, draft, dirty, saving, selected;
   const dialog = el('dialog', 'news-editor news-scope');
   dialog.id = 'news-editor';
@@ -132,6 +130,11 @@
   }
   async function load(append = false) {
     const result = await request('list', { offset: append ? rows.length : 0 });
+    roles = { everyone:'everyone' };
+    for (const [key,label] of Object.entries(pingNames)) {
+      const id = result.pingRoles?.[key];
+      if (typeof id === 'string' && /^\d{15,20}$/.test(id)) roles[id] = label;
+    }
     author = result.author;
     rows = append ? rows.concat(result.items) : result.items;
     more = result.more;

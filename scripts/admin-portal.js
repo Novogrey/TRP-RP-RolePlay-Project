@@ -23,6 +23,7 @@
   const copy = {
     ru: {
       dtu: 'Журнал ДТУ',
+      'bot-settings': 'Бот',
       staff: 'Управление персоналом',
       disconnected: 'Администратор отключил связь сайта с ботом. Управление недоступно.',
       eyebrow: 'Внутренние инструменты TRP RP', title: 'Администрирование', accessTitle: 'Доступ',
@@ -32,10 +33,10 @@
       botOffline: 'Сервер бота временно недоступен. Повторите попытку через несколько секунд.',
       connectionLost: 'Сервер не ответил. Проверьте соединение и повторите попытку.',
       unconfirmed: 'Действие не подтверждено. Проверьте результат перед повторной отправкой.',
-      fleetUnavailable: 'Не удалось загрузить список действующих машин. Проверьте доступ Apps Script к листу Vehicles.',
+      fleetUnavailable: 'Не удалось загрузить список действующих машин. Проверьте подключение к базе транспорта.',
       botUpdate: 'Сервер бота не поддерживает эту версию журнала ДТУ. Обновите файлы бота и перезапустите его.',
       journalFailed: 'Ошибка журнала ДТУ. Проверьте запись [DTU] в консоли бота.',
-      journalProxy: 'Запрос журнала попал в раздел заявок. Обновите бота или развёртывание Google Apps Script для ДТУ.',
+      journalProxy: 'Запрос журнала попал в раздел заявок. Обновите бота.',
       retrySection: 'Повторить',
       failedNews: 'Не удалось загрузить редактор новостей. Нажмите на вкладку «Новости» ещё раз.',
       checking: 'Проверяем права доступа…',
@@ -121,6 +122,7 @@
     },
     en: {
       dtu: 'DTC log',
+      'bot-settings': 'Bot',
       staff: 'Staff management',
       disconnected: 'An administrator disconnected the website from the bot. Administration is unavailable.',
       eyebrow: 'TRP RP internal tools', title: 'Administration', accessTitle: 'Access',
@@ -130,10 +132,10 @@
       botOffline: 'The bot server is temporarily unavailable. Try again in a few seconds.',
       connectionLost: 'No response from the server. Check your connection and try again.',
       unconfirmed: 'The action was not confirmed. Check the result before retrying.',
-      fleetUnavailable: 'Could not load active vehicles. Check Apps Script access to the Vehicles sheet.',
+      fleetUnavailable: 'Could not load active vehicles. Check the vehicle database connection.',
       botUpdate: 'This log requires a newer bot version. Update the bot files and restart the bot.',
       journalFailed: 'Shift log error. Check the [DTU] entry in the bot console.',
-      journalProxy: 'The shift log request was routed to applications. Update the bot or the Google Apps Script deployment for the log.',
+      journalProxy: 'The shift log request was routed to applications. Update the bot and try again.',
       retrySection: 'Retry',
       failedNews: 'Could not load the news editor. Select News again to retry.',
       checking: 'Checking your permissions…',
@@ -268,7 +270,8 @@
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
-      || (payload.system === 'admin-staff' && ['config','preview','rights-preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
+      || (payload.system === 'admin-bot' && ['load','lookup'].includes(payload.action))
+      || (payload.system === 'admin-staff' && ['restore-list','restore-preview','config','preview','rights-preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
     const body = new URLSearchParams({ payload: JSON.stringify(payload) });
     const signal = read ? window.AbortSignal?.timeout?.(35000) : undefined;
@@ -735,7 +738,8 @@
     const decision = byId('decision-value').value;
     const note = byId('decision-note').value.trim();
     if (decision === 'rejected' && note.length < 3) return;
-    await post(payload('admin-applications-decision', {
+    const openResignation = state.openResignation;
+    const result = await post(payload('admin-applications-decision', {
       applicationId: byId('decision-application-id').value,
       category: byId('decision-category').value,
       decision,
@@ -748,7 +752,14 @@
     state.decisionAutomaticScores = null;
     byId('decision-dialog').close();
     setNotice('admin-notice', t('decisionSaved'), 'success');
-    await refreshApplications();
+    const refreshed = refreshApplications().catch(error => setNotice('admin-notice', error.message, 'error'));
+    if (decision === 'accepted' && Object.hasOwn(result,'dismissal') && openResignation === state.openResignation) {
+      const shown = result.dismissal && await openResignation?.(result.dismissal).catch(() => false);
+      if (!shown) setNotice('admin-notice', state.language === 'en'
+        ? 'Application approved. An authorized staff member can process the dismissal separately.'
+        : 'Заявление принято. Оформить увольнение можно отдельно с правом на увольнение.', 'success');
+    }
+    await refreshed;
   }
 
   async function submitScores(application, article) {
@@ -1847,7 +1858,9 @@
     document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = true; });
     window.TrpNewsEditor?.reset();
     window.TrpDtu?.reset();
+    state.openResignation = null;
     window.TrpStaff?.reset();
+    window.TrpBot?.reset();
     state.applications = [];
     byId('application-list').replaceChildren();
     state.vehicleSectionFilter = '';
@@ -1867,6 +1880,7 @@
       news: () => window.TrpNewsEditor.authorize(identifier),
       shifts: () => loadShifts(0, true),
       dtu: () => window.TrpDtu.open(byId('dtu'), data => post(payload('admin-dtu', data)), state.language),
+      'bot-settings': () => window.TrpBot.open(byId('bot-settings'), data => post(payload('admin-bot', data)), state.language),
       staff: () => window.TrpStaff.open(byId('staff'), data => post(payload('admin-staff', data)), state.language),
       'server-status': () => loadStatusProfile(true),
       announcements: () => window.TrpAdminAnnouncements.authorize(identifier, state.language),
@@ -1924,6 +1938,16 @@
         tab.removeAttribute('aria-busy');
       }
     }
+    state.openResignation = async source => {
+      const previous = selected;
+      const target = tabs.find(tab => !tab.hidden && tab.dataset.tab === 'staff');
+      if (!target || previous?.dataset.tab !== 'applications' || workspace.hidden) return false;
+      await selectTab(target);
+      if (selected !== target || workspace.hidden) return false;
+      if (!byId('staff').hidden && window.TrpStaff.dismissal({...source,onClose:() => selectTab(previous)})) return true;
+      await selectTab(previous);
+      return false;
+    };
     for (const tab of tabs) {
       const section = tab.dataset.section || tab.dataset.tab;
       tab.hidden = !window.TrpAccount.profile().sections.includes(section);

@@ -1,3 +1,5 @@
+/* An open modal is outside the layout flow. Keep its zero-height ancestors rendered. */
+#admin-workspace, #staff { content-visibility:visible; contain-intrinsic-size:none; }
 #staff {
   color:var(--admin-text);
   overflow-wrap:anywhere;
@@ -158,3 +160,74 @@
 .staff-block input[type="datetime-local"] {width:100%;min-width:0;box-sizing:border-box}
 .staff-block [hidden] {display:none!important}
 .staff-block small {color:var(--trp-scheme-muted,var(--text-light));line-height:1.45}
+
+#staff-record:not([hidden]) {display:grid;gap:12px;min-width:0}
+#staff-record .staff-record-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;align-items:end}
+#staff-record details {border-top:1px solid var(--admin-border);padding-top:12px}
+#staff-record summary {font-weight:600;cursor:pointer}
+#staff-flags {margin-top:14px}
+#staff-record :is(input,select,label) {min-width:0;max-width:100%}
+
+#staff .staff-exit-dialog {
+  box-sizing:border-box;
+  width:min(1120px,calc(100vw - 24px));
+  max-width:none;
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
+  margin:auto;
+  padding:clamp(14px,2.4vw,32px);
+  color:var(--admin-text);
+  background:var(--admin-surface);
+  border:1px solid var(--admin-border);
+  border-radius:22px;
+  overscroll-behavior:contain;
+}
+#staff .staff-exit-dialog::backdrop { background:rgba(5,9,16,.68); }
+body:has(.staff-exit-dialog[open]) { overflow:hidden; }
+#staff .staff-exit-note { color:var(--admin-muted); margin:-6px 0 20px; font-size:14px; }
+#staff-counters label { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+#staff-counters > div { display:flex; gap:5px; margin:9px 0 18px; }
+#staff-counters > div:last-child { margin-bottom:0; }
+#staff-counters span { flex:1; height:7px; border-radius:4px; background:var(--admin-border); }
+#staff-warning-bar .filled { background:#e9a130; }
+#staff-reprimand-bar .filled { background:var(--admin-danger); }
+#staff-offer { border-top:1px solid var(--admin-border); padding-top:16px; }
+#staff-offer strong { color:var(--admin-danger); }
+#staff-offer p { margin:6px 0 14px; }
+#staff-warning-status:empty { display:none; }
+#staff-warning-status { font-size:14px; }
+#staff-warn:disabled { opacity:.5; cursor:default; }
+
+#staff .staff-penalty {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:4px;
+  border-radius:14px;
+  border:1px solid var(--admin-border);
+  background:var(--admin-surface-2);
+}
+#staff .staff-penalty button {
+  flex:1 0 auto;
+  padding:10px 12px;
+  border:0;
+  border-radius:10px;
+  color:var(--admin-muted);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  background:transparent;
+  cursor:pointer;
+}
+#staff .staff-penalty button[aria-pressed=true] {
+  background:var(--admin-surface);
+  color:var(--admin-text);
+  box-shadow:0 1px 5px #0002;
+}
+#staff .staff-penalty button[data-penalty=reprimand][aria-pressed=true] { color:var(--admin-danger); }
+#staff-offer, #staff-warning-status { scroll-margin-block:100px 36px; }
+
+#staff-order-history { margin-top:28px; }
+#staff-entries { display:grid; gap:12px; margin:12px 0; }
+#staff-entries a { color:var(--admin-primary); font-size:14px; }
+#staff-entries p { white-space:pre-wrap; margin:10px 0 0; }

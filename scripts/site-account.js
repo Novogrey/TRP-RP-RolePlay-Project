@@ -3,7 +3,7 @@
   if (window.TrpAccount) return;
   const root = new URL('../', document.currentScript.src);
   const api = window.TRP_APPLICATIONS_API_URL || window.TRP_TRAINING_APPLICATIONS_API_URL ||
-    'https://script.google.com/macros/s/AKfycbxvVIH5tTUNYTlDWHVNv26FQggpRNm-ac4GBmwhrqn_8KcqD2_AGOUt3W6c4v2zPbk9/exec';
+    'https://trp-rp-api.trprpofficial.workers.dev/api';
   const sessionKey = 'trp-employee-session-v1';
   const previewKey = 'trp-employee-avatar-v1';
   const legacyKey = 'trp-rp-worker-identifier';
@@ -96,8 +96,8 @@
         return t('Сервер отклонил запрос сайта. Сообщите администрации об ошибке связи с ботом.',
           'The server rejected the website request. Please contact the administrators.');
       case 'ACCOUNT_PROXY_UNAVAILABLE':
-        return t('Google Apps Script не смог подключиться к боту. Повторите попытку через минуту.',
-          'Google Apps Script could not reach the bot. Try again in a minute.');
+        return t('Сайт не смог подключиться к боту. Повторите попытку через минуту.',
+          'The website could not reach the bot. Try again in a minute.');
       case 'ACCOUNT_UNAVAILABLE':
       case 'DATABASE_UNAVAILABLE':
         return t('Бот временно не может загрузить данные аккаунта. Попробуйте позже.',
@@ -127,6 +127,7 @@
   let tab = 'profile';
   let filter = 'all';
   let applications = null;
+  let penalties = [], penaltiesBusy = false, penaltiesError = '', penaltiesMore = false;
   let historyUpdated = 0;
   let historyBusy = false;
   let historyError = false;
@@ -201,14 +202,36 @@
     }
   }
   async function request(action, fields) {
-    const send = ['profile','history','shifts'].includes(action) ? readAccount : post;
+    const send = ['profile','history','shifts','penalties'].includes(action) ? readAccount : post;
     const { data } = await send({ system: 'site-account', language: language(), action, ...fields });
     if (!data.ok) throw accountError(data.code);
     return data;
   }
+  // Report only a local script name and line. Never send exception text, URLs, input or stacks.
+  let lastErrorAt=0;
+  function reportClientError(event) {
+    if(!profile || !token || Date.now()-lastErrorAt<60000) return;
+    let file='';
+    if(event.filename) {
+      let script;
+      try {script=new URL(event.filename,location.href);} catch {return;}
+      if(script.origin!==location.origin)return;
+      const name=script.pathname.split('/').pop();
+      if(/^[a-z0-9._-]{1,60}\.js$/i.test(name))file=name;
+    }
+    const page=location.pathname.split('/').find(part=>['admin','forms','events','other','news','team','documentation','settings'].includes(part))||'home';
+    lastErrorAt=Date.now();
+    void post({system:'site-account',action:'client-error',token,file,page,
+      line:event.lineno||0,asyncError:event.type==='unhandledrejection'}).catch(()=>{});
+  }
+  window.addEventListener('error',reportClientError);
+  window.addEventListener('unhandledrejection',reportClientError);
   function clearSession() {
     sessionVersion++;
     profile = applications = null;
+    penalties = [];
+    penaltiesError = '';
+    penaltiesBusy = penaltiesMore = false;
     for (const binding of bindings.values()) binding.pending = null;
     rememberAvatar(null);
     tab = 'profile';
@@ -499,6 +522,57 @@
       if (dialog.open && tab === 'history' && version === sessionVersion) render();
     }
   }
+  async function loadPenalties(next = false) {
+    if (penaltiesBusy || !profile) return;
+    const version = sessionVersion;
+    penaltiesBusy = true;
+    penaltiesError = '';
+    if (!next) { penalties = []; penaltiesMore = false; }
+    render();
+    try {
+      const result = await request('penalties', {token, offset:penalties.length});
+      if (version !== sessionVersion) return;
+      if (!Array.isArray(result.entries)) throw new Error('Invalid penalty history');
+      penalties.push(...result.entries);
+      penaltiesMore = result.more;
+    } catch (error) {
+      if (version !== sessionVersion) return;
+      if (deniedCodes.includes(error.code)) return invalidate();
+      penaltiesError = failureMessage(error.code);
+    } finally {
+      if (version === sessionVersion) {
+        penaltiesBusy = false;
+        if (dialog.open && tab === 'penalties') render();
+      }
+    }
+  }
+
+  function penaltiesPanel() {
+    const tools = el('div','ac-tools');
+    const refresh = action(t('Обновить','Refresh'), () => loadPenalties(), 'ac-refresh');
+    refresh.disabled = penaltiesBusy;
+    tools.append(el('strong','',t('Мои взыскания','My penalties')),refresh);
+    main.append(tools);
+    for (const item of penalties) {
+      const card = el('article','ac-application');
+      const heading = item.converted ? t('Пятое предупреждение и выговор','Fifth warning and reprimand')
+        : item.penalty === 'reprimand' ? t('Выговор','Reprimand') : t('Предупреждение','Warning');
+      card.append(el('h3','',heading),el('p','ac-muted',date(item.date,true)),el('p','ac-note',item.reason));
+      const label = t('Приказ №','Order #') + item.number;
+      if (/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(item.url)) {
+        const order = link(label+' ↗',item.url,'ac-order-link');
+        order.target = '_blank';
+        order.rel = 'noopener noreferrer';
+        card.append(order);
+      } else card.append(el('p','ac-muted',label));
+      main.append(card);
+    }
+    if (penaltiesBusy) main.append(el('p','ac-muted',t('Загружаем приказы…','Loading orders…')));
+    else if (penaltiesError) main.append(el('p','ac-warning',penaltiesError));
+    else if (!penalties.length) main.append(el('p','ac-empty',t('Приказов о взысканиях пока нет.','No disciplinary orders yet.')));
+    if (penaltiesMore && !penaltiesBusy) main.append(action(t('Показать ещё','Show more'),()=>loadPenalties(true),'ac-refresh'));
+  }
+
   function historyPanel() {
     const types = {
       all: t('Все','All'), active: t('На проверке','In review'),
@@ -704,10 +778,11 @@
     bio.append(el('strong','',profile.name),el('p','ac-muted', profile.position || profile.roblox));
     identity.append(avatar(), bio);
     const tabs = el('div','ac-tabs');
-    for (const [key, label] of [['profile',t('Профиль','Profile')],['shifts',t('Мои смены','My shifts')],['history',t('Мои заявки','My applications')]]) {
+    for (const [key, label] of [['profile',t('Профиль','Profile')],['shifts',t('Мои смены','My shifts')],['history',t('Мои заявки','My applications')],['penalties',t('Взыскания','Penalties')]]) {
       const b = action(label, () => {
         if (tab === key) return;
         tab = key;
+        if (key === 'penalties') loadPenalties();
         if (key === 'history') {
           filter = 'all';
           if (!applications || historyError || Date.now() - historyUpdated > 20000) loadHistory();
@@ -720,7 +795,8 @@
       tabs.append(b);
     }
     main.append(identity, tabs);
-    if (tab === 'history') historyPanel();
+    if (tab === 'penalties') penaltiesPanel();
+    else if (tab === 'history') historyPanel();
     else if (tab === 'shifts') shiftsPanel();
     else details();
   }

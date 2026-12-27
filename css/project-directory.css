@@ -110,10 +110,14 @@
 #project-directory .pd-row > svg {color:var(--pd-muted)}
 .pd-person {display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr);gap:2px 12px}
 .pd-avatar {
-  --tone:var(--pd-accent); grid-row:1/3;display:grid;place-items:center;
+  --tone:var(--pd-accent); position:relative;overflow:hidden;flex:none;grid-row:1/3;display:grid;place-items:center;
   height:38px;width:38px;border-radius:50%;font-weight:650;letter-spacing:.02em;font-size:13px;
   color:color-mix(in srgb,var(--tone) 60%,var(--pd-fg));background:color-mix(in srgb,var(--tone) 14%,var(--pd-bg))
 }
+.pd-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0}
+.pd-avatar img.pd-loaded {opacity:1;background:var(--pd-bg)}
+#pd-dialog .pd-identity {display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+#pd-dialog .pd-avatar {height:46px;width:46px}
 .pd-avatar[data-tone="1"] {--tone:#42b59b}
 .pd-avatar[data-tone="2"] {--tone:#ac86ea}
 .pd-avatar[data-tone="3"] {--tone:#dca349}

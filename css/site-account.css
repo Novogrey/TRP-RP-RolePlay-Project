@@ -232,3 +232,12 @@ html:has(#trp-account[open]) { overflow: hidden; }
   html:not(.trp-motion-disabled) #trp-account[open] { animation: ac-show .16s ease-out; }
   @keyframes ac-show { from { opacity: .15; transform: translateY(8px); } }
 }
+
+#trp-account .ac-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#trp-account .ac-tools { justify-content:space-between; }
+#trp-account .ac-note { overflow-wrap:anywhere; }
+#trp-account a.ac-order-link { justify-self:start; color:var(--ac-ink); font-size:14px; font-weight:600; }
+@media (max-width:520px) {
+  #trp-account .ac-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #trp-account .ac-tabs button { font-size:14px; }
+}
