@@ -788,6 +788,7 @@
     launcher.classList.toggle('ac-loading', busy);
     if (dialog.open) render();
     for (const [button, binding] of bindings) syncButton(button, binding);
+    document.dispatchEvent(new Event('trp-account-change'));
   }
   async function start() {
     if (stored && !token) {

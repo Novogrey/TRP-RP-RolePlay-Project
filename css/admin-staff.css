@@ -150,3 +150,11 @@
   #staff dl { gap:3px; }
   #staff dt:not(:first-child) { margin-top:10px; }
 }
+
+.staff-block, #staff-ban-fields {display:grid;gap:12px;min-width:0}
+.staff-block {padding:15px;border:1px solid var(--trp-scheme-border,var(--border-color));border-radius:14px}
+.staff-block label:not(.admin-field) {display:flex;align-items:center;gap:9px;font-weight:600;cursor:pointer}
+.staff-block input[type="checkbox"] {width:18px;height:18px;min-height:0;flex:none}
+.staff-block input[type="datetime-local"] {width:100%;min-width:0;box-sizing:border-box}
+.staff-block [hidden] {display:none!important}
+.staff-block small {color:var(--trp-scheme-muted,var(--text-light));line-height:1.45}

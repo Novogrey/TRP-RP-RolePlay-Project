@@ -58,8 +58,16 @@
         '<select id="staff-basis" required></select></label>' +
         '<label class="admin-field">' + t('Полная причина для УПС', 'Detailed reason for the DHSW list') +
         '<textarea id="staff-reason" rows="3" maxlength="1500" required></textarea><small>' +
-        t('Видна всем, у кого есть доступ к таблице. В Discord публикуется только выбранное основание.',
-          'Anyone with access to the spreadsheet can read the reason in the DHSW list. It will be omitted from Discord.') + '</small></label>'
+        t('Видна всем читателям базы проекта. В Discord публикуется только выбранное основание.',
+          'Anyone with access to the project directory can read the reason in the DHSW list. It will be omitted from Discord.') + '</small></label>' +
+        '<div class="staff-block"><label><input id="staff-ban" type="checkbox">' + t('Добавить в ЧС', 'Add to project blacklist') + '</label>' +
+        '<div id="staff-ban-fields" hidden><label class="admin-field">' + t('Начало · МСК','Start · Moscow time') +
+        '<input type="datetime-local" id="staff-ban-start"></label>' +
+        '<label id="staff-ban-until" class="admin-field">' + t('Окончание · МСК','End · Moscow time') +
+        '<input type="datetime-local" id="staff-ban-end"></label>' +
+        '<label><input type="checkbox" id="staff-ban-forever">' + t('Бессрочно','Permanent') + '</label>' +
+        '<small>' + t('В ЧС будет видна причина из УПС. Запрет действует на приём и экзамен бота.',
+          'The reason from the DHSW list will be visible. The restriction applies to hiring and bot exams.') + '</small></div></div>'
       : '<label class="admin-field">' + (transfer ? t('Новая должность','New position') : t('Должность', 'Position')) +
         '<select id="staff-position" required></select></label>' + permissionEditor;
     root.innerHTML = modes + '<div class="staff-heading"><h2>' + heading + '</h2>' +
@@ -93,6 +101,29 @@
 
     const id = get('id'), number = get('number'), position = get('position'), submit = get('submit');
     const reason = get('reason'), basis = get('basis');
+    const ban = get('ban'), start = get('ban-start'), end = get('ban-end'), permanent = get('ban-forever');
+    const banInputs = dismiss ? [ban,start,end,permanent] : [];
+    const moscowNow = () => new Date(Date.now()+10800000).toISOString().slice(0,16);
+    const blacklist = () => ban?.checked ? {start:start.value, end:permanent.checked?'':end.value, permanent:permanent.checked} : null;
+    function showBlock() {
+      if (!dismiss) return;
+      get('ban-fields').hidden = !ban.checked;
+      get('ban-until').hidden = permanent.checked;
+      if (ban.checked && !start.value) start.value = moscowNow();
+      for (const control of banInputs) control.disabled = number.readOnly;
+      start.required = ban.checked;
+      end.required = ban.checked && !permanent.checked;
+      end.disabled ||= !end.required;
+      end.setCustomValidity(!number.readOnly && end.required && end.value &&
+        (end.value<=start.value || end.value<=moscowNow())
+        ? t('Укажите окончание позже начала и текущего времени.', 'End time must be in the future and after the start.') : '');
+    }
+    function blockSummary() {
+      const term = blacklist();
+      const showDate = value => en ? value.replace('T',' ') : value.replace(/^(\d{4})-(\d\d)-(\d\d)T/,'$3.$2.$1 ');
+      return term ? showDate(term.start)+' — '+(term.permanent?t('бессрочно','permanent'):showDate(term.end))+' '+t('МСК','MSK') : '';
+    }
+    for (const field of banInputs) field.oninput = () => { showBlock(); update(); };
     if (number) number.required = !rightsMode;
     if (basis) {
       basis.add(new Option(t('Выберите основание', 'Choose a reason'), ''));
@@ -263,6 +294,7 @@
         ['', t('Снять: ', 'Revoke: ') + (permissionDelta.revoke.map(column => t(rightNames.find(item => item[0] === column)[1], rightNames.find(item => item[0] === column)[2])).join(', ') || unchanged)],
         ['Roblox', t('Бот подберёт роль по классу и допускам.', 'The bot will match the role to the class and permissions.')]
       ] : dismiss && employee ? [
+        [t('Чёрный список проекта','Project blacklist'), blockSummary()],
         [t('Список УПС', 'DHSW list'), candidate.recorded ? t('Запись добавлена', 'Archived') : t('Увольнение, причина и допуски', 'Dismissal, reason and licences')],
         [t('Основная база', 'Main database'), candidate.recorded ? t('Запись удалена', 'Removed') : t('Удалить запись', 'Remove employee')],
         [t('Второй сервер', 'Secondary server'), candidate.kick
@@ -305,9 +337,12 @@
         if (candidate?.employee.discordId !== discordId && candidate) {
           reason.value = '';
           basis.value = '';
+          ban.checked = permanent.checked = false;
+          start.value = end.value = '';
         }
         basis.disabled = false;
         number.readOnly = reason.readOnly = false;
+        showBlock();
       }
       candidate = null;
       editedRights.clear();
@@ -342,6 +377,11 @@
             basis.value = result.basis;
             basis.disabled = true;
             number.readOnly = reason.readOnly = true;
+            ban.checked = Boolean(result.blacklist);
+            start.value = result.blacklist?.start || '';
+            end.value = result.blacklist?.end || '';
+            permanent.checked = Boolean(result.blacklist?.permanent);
+            showBlock();
           }
           placeholder.hidden = true;
           profile.hidden = false;
@@ -405,16 +445,17 @@
           ack.focus();
         }
         submit.textContent = candidate.pendingNumber || candidate.pendingFee ? t('Продолжить оформление', 'Resume') : publish;
+        if (dismiss && ban.checked) get('confirm').querySelector('p').textContent += ' '+t('ЧС — ','Blacklist — ')+blockSummary();
         return;
       }
       const payload = rightsMode ? { action: 'rights', discordId: id.value,
         grants: rightsDelta().grants, revoke: rightsDelta().revoke, revision: candidate.revision }
         : dismiss ? { action: 'dismiss', discordId: id.value, number: number.value,
-          basis: basis.value, reason: reason.value.trim(), revision: candidate.revision } : { action: kind, discordId: id.value, position: config.positions[position.value].title,
+          basis: basis.value, reason: reason.value.trim(), blacklist:blacklist(), revision: candidate.revision } : { action: kind, discordId: id.value, position: config.positions[position.value].title,
           number: number.value, rightsSelection: supportsRights ? selectedRights() : undefined, revision: candidate.options[position.value].revision };
       pending = true;
       const controls = [id, number, position || reason, get('back'), get('refresh'), get('clear'), submit,
-        ...(get('rights-picker') ? [...get('rights-picker').querySelectorAll('input')] : []), ...switches, ...(ack ? [ack, basis] : [])]
+        ...(get('rights-picker') ? [...get('rights-picker').querySelectorAll('input')] : []), ...switches, ...banInputs, ...(ack ? [ack, basis] : [])]
         .filter(control => control && !control.disabled);
       controls.forEach(control => { control.disabled = true; });
       submit.textContent = rightsMode ? t('Сохраняем допуски…', 'Saving permissions…') : t('Оформляем приказ…', 'Processing order…');
@@ -458,6 +499,7 @@
         pending = false;
         controls.forEach(control => { if (control !== submit) control.disabled = false; });
         if (basis && number.readOnly) basis.disabled = true;
+        showBlock();
         if (transfer && (!candidate || candidate.pendingNumber)) position.disabled = true;
         if (!candidate) submit.disabled = true;
       }
