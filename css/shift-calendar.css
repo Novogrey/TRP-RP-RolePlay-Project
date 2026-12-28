@@ -150,6 +150,8 @@
 .sc-note { margin-bottom: 18px; }
 .sc-actions { flex-wrap: wrap; }
 .sc-actions .sc-primary { flex: 1 1 auto; }
+.sc-actions .sc-primary:first-child:nth-last-child(3) { flex-basis: 100%; }
+.sc-actions [data-cancel-shift], .sc-actions [data-cancel-shift] + .sc-link { flex: 1 1 auto; }
 #calendar .sc-link { min-height: 48px; }
 .sc-empty, .sc-message { padding: 64px 8px; text-align: center; }
 .sc-empty > svg { width: 36px; height: 36px; color: var(--sc-muted); }

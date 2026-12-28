@@ -351,8 +351,8 @@ function h(e){const t=Date.parse(String(e||"").trim());if(!Number.isFinite(t))re
     loadAsset('script', { src: siteUrl('scripts/site-controls.js?v=1') })
   ]).then(() => window.TrpSiteControls?.install())
     .catch(() => console.warn('Using native form controls.'));
-  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=4') });
-  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=9') })
+  loadAsset('link', { rel: 'stylesheet', href: siteUrl('css/site-account.css?v=5') });
+  loadAsset('script', { src: siteUrl('scripts/site-account.js?v=11') })
     .catch(() => console.error('Site account unavailable'));
 }());;
 (function () {

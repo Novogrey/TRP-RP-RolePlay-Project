@@ -220,13 +220,18 @@
       if(/^[a-z0-9._-]{1,60}\.js$/i.test(name))file=name;
     }
     const page=location.pathname.split('/').find(part=>['admin','forms','events','other','news','team','documentation','settings'].includes(part))||'home';
+    // Only send a built-in error category and coordinates. Messages and stacks may contain account data.
+    const asyncError=event.type==='unhandledrejection';
+    const error=asyncError ? event.reason : event.error;
+    const type=[ReferenceError,TypeError,SyntaxError,RangeError,URIError,EvalError,Error].find(cls=>error instanceof cls);
     lastErrorAt=Date.now();
     void post({system:'site-account',action:'client-error',token,file,page,
-      line:event.lineno||0,asyncError:event.type==='unhandledrejection'}).catch(()=>{});
+      line:event.lineno||0,column:event.colno||0,errorType:type?.name || '',asyncError}).catch(()=>{});
   }
   window.addEventListener('error',reportClientError);
   window.addEventListener('unhandledrejection',reportClientError);
   function clearSession() {
+    document.getElementById("trp-cancel-registration")?.close();
     sessionVersion++;
     profile = applications = null;
     penalties = [];
@@ -716,6 +721,74 @@
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+  function cancelRegistration(code) {
+    const shift=currentShifts().find(row=>row.code===code);
+    if(!shift || shift.removalPending || !token || document.getElementById('trp-cancel-registration')) return;
+    const owner=token, version=sessionVersion;
+    const prompt=el('dialog');
+    prompt.id='trp-cancel-registration';
+    const title=el('h2','',t('Отменить запись?','Cancel registration?'));
+    title.id='ac-cancel-title';
+    prompt.setAttribute('aria-labelledby',title.id);
+    const summary=el('strong','',shiftDay(shift.startAt)+' · '+shiftRange(shift));
+    summary.append(el('span','',code));
+    const explanation=el('p','',t('Организатор рассмотрит запрос в ветке смены Discord. До одобрения запись остаётся в силе.',
+      'The organizer will review your request in the shift’s Discord thread. You remain registered until approval.'));
+    const label=el('label','',t('Причина для организатора','Reason for the organizer'));
+    const reason=el('textarea');
+    reason.rows=4;
+    reason.minLength=5;
+    reason.maxLength=1000;
+    reason.placeholder=t('От 5 до 1000 символов','5 to 1000 characters');
+    label.append(reason);
+    const status=el('p');
+    status.setAttribute('role','status');
+    const back=action(t('Оставить запись','Keep registration'),()=>prompt.close());
+    const send=action(t('Отправить запрос','Send request'),async()=>{
+      if(send.disabled || version!==sessionVersion || token!==owner)return;
+      if(reason.value.trim().length<5) {
+        status.textContent=t('Укажите причину от 5 символов.','Enter at least 5 characters.');
+        reason.focus();
+        return;
+      }
+      send.disabled=reason.disabled=true;
+      back.textContent=t('Закрыть','Close');
+      status.textContent=t('Отправляем…','Sending…');
+      try {
+        const {data}=await post({system:'shift-registration',action:'cancel',language:language(),
+          workerIdentifier:owner,shiftCode:code,reason:reason.value.trim()});
+        if(version!==sessionVersion || owner!==token)return;
+        if(!data.ok)throw accountError(data.code);
+        if(data.registration?.code!==code || !data.registration.removalPending)throw accountError('INVALID_RESPONSE');
+        window.TrpAccount.shiftRegistered(data.registration);
+        title.textContent=t('Запрос на рассмотрении','Request pending');
+        explanation.textContent=t('Решение организатора придёт в Discord.','You’ll get the organizer’s decision in Discord.');
+        label.remove(); send.remove(); status.remove();
+        if(prompt.open)back.focus();
+      } catch(error) {
+        if(version!==sessionVersion || owner!==token)return;
+        if(deniedCodes.includes(error.code))return invalidate();
+        const ended=['NOT_REGISTERED','SHIFT_NOT_FOUND'].includes(error.code);
+        if(ended) {
+          status.textContent=t('Активная запись не найдена. Обновляем смены.','Registration no longer active. Refreshing shifts.');
+          send.remove();label.remove();
+          void loadShifts();
+        } else {
+          status.textContent=error.code==='THREAD_UNAVAILABLE'?t('Ветка смены недоступна. Обратитесь к организатору.','Shift thread unavailable. Contact the organizer.'):
+            error.code==='SERVICE_PAUSED'?t('Регистрация приостановлена администратором.','An administrator paused registration.'):
+            t('Не удалось подтвердить отправку. Обновите записи или попробуйте ещё раз.','Could not confirm delivery. Refresh your shifts or try again.');
+          send.disabled=reason.disabled=false;
+        }
+      }
+    });
+    const footer=el('div');
+    footer.append(back,send);
+    prompt.append(title,summary,explanation,label,status,footer);
+    prompt.addEventListener('close',()=>prompt.remove(),{once:true});
+    document.body.append(prompt);
+    prompt.showModal();
+    reason.focus();
+  }
   function shiftCard(shift) {
     const { role, vehicle, times } = shiftDetails(shift);
     const card = el('article','ac-shift');
@@ -744,6 +817,7 @@
     if (Date.parse(shift.startAt) > Date.now()) {
       actions.append(action(t('В календарь','Add to calendar'), () => downloadShift(shift), 'ac-export'));
     }
+    if(!shift.removalPending)actions.append(action(t('Отменить запись','Cancel registration'),()=>cancelRegistration(shift.code),'ac-export'));
     if (actions.childElementCount) card.append(actions);
     return card;
   }
@@ -899,11 +973,13 @@
       profile.firstClassTheory = { ...result, status: 'pending', score: null, number: null, date: new Date() };
       if (dialog.open && tab === 'profile') render();
     },
+    cancelRegistration,
     openShift: code => open(false, code),
     shiftRegistered(shift) {
       if (!profile) return;
       if (!shift || !Array.isArray(profile.shifts)) return loadShifts();
       setShifts([...profile.shifts.filter(item => item.code !== shift.code), shift]);
+      if (dialog.open && (tab === 'shifts' || tab === 'profile')) render();
     },
     async fetchProfile(action, lang) {
       if (!profile || !token) throw accountError('INVALID_WORKER_IDENTIFIER');

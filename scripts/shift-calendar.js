@@ -111,6 +111,8 @@
       `<a class="sc-link" href="${escapeHtml(item.publicationUrl)}" rel="noopener noreferrer" target="_blank">Discord ${icon('out')}</a>` : '';
     const action = mine ? `<button class="sc-primary" type="button" data-my-shift="${code}">${t('Моя запись', 'My registration')} ${icon('arrow')}</button>`
       : openForRegistration(item) ? `<button class="sc-primary" type="button" data-register="${code}">${t('Записаться на смену', 'Register for shift')} ${icon('arrow')}</button>` : '';
+    const cancel=mine && !mine.removalPending && window.TrpAccount?.cancelRegistration
+      ? `<button class="sc-link" type="button" data-cancel-shift="${code}">${t('Отменить запись','Cancel registration')}</button>` : '';
     function row(name, label, value) {
       return `<div><dt>${icon(name)}${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
     }
@@ -124,7 +126,7 @@
         ${row('person', t('Организатор', 'Organizer'), item.organizerName || '—')}
       </dl>
       ${rp ? `<p class="sc-note">${t('На РП-сессию можно прийти без записи.', 'No advance registration is needed for an RP session.')}</p>` : ''}
-      <div class="sc-actions">${action}${link}</div>
+      <div class="sc-actions">${action}${cancel}${link}</div>
     </article>`;
   }
 
@@ -338,6 +340,7 @@
     if (!button) return;
     const data = button.dataset;
     if ('retry' in data) return load();
+    if (data.cancelShift) return window.TrpAccount.cancelRegistration(data.cancelShift);
     if (data.myShift) return window.TrpAccount.openShift(data.myShift);
     if (data.register) {
       const item = state.events.find(row => row.code === data.register);

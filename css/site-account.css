@@ -1,7 +1,7 @@
 html:not([data-trp-admin]) [data-trp-admin-link],
 html:not([data-trp-admin]) li:has(> [data-trp-admin-link]),
 button.ac-entry[hidden] { display: none !important; }
-#trp-account-toggle, #trp-account, .ac-entry {
+#trp-account-toggle, #trp-account, #trp-cancel-registration, .ac-entry {
   --ac-bg: var(--trp-scheme-surface, #fff);
   --ac-fg: var(--trp-scheme-text, #182031);
   --ac-muted: var(--trp-scheme-muted, #57657b);
@@ -241,3 +241,26 @@ html:has(#trp-account[open]) { overflow: hidden; }
   #trp-account .ac-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #trp-account .ac-tabs button { font-size:14px; }
 }
+
+#trp-cancel-registration {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(460px,calc(100vw - 28px));
+  padding:clamp(17px,4vw,25px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--ac-line);border-radius:22px;background:var(--ac-bg);color:var(--ac-fg);
+  font:inherit;text-align:left;box-shadow:0 20px 70px #0004;
+}
+#trp-cancel-registration[open] {display:grid;gap:14px}
+#trp-cancel-registration::backdrop {background:rgb(0 0 0 / 55%)}
+#trp-cancel-registration h2 {margin:0;font-size:23px}
+#trp-cancel-registration strong {color:var(--ac-ink);font-size:14px;overflow-wrap:anywhere}
+#trp-cancel-registration strong span {display:block;font-size:12px;color:var(--ac-muted);margin-top:4px}
+#trp-cancel-registration p {font-size:14px;color:var(--ac-muted);line-height:1.55;margin:0}
+#trp-cancel-registration p:empty {display:none}
+#trp-cancel-registration label {display:grid;gap:8px;font-size:14px;font-weight:600;min-width:0}
+#trp-cancel-registration textarea {box-sizing:border-box;min-width:0;width:100%;resize:vertical;font:inherit;font-weight:400;
+  font-size:16px;line-height:1.4;padding:12px;border-radius:12px;border:1px solid var(--ac-line);background:var(--ac-soft);color:inherit}
+#trp-cancel-registration textarea:focus {outline:2px solid var(--ac-ink);outline-offset:1px}
+#trp-cancel-registration div {display:flex;flex-wrap:wrap;gap:9px}
+#trp-cancel-registration button {flex:1 1 152px;border:0;border-radius:12px;min-height:44px;background:var(--ac-soft);
+  color:inherit;padding:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#trp-cancel-registration button:last-child {color:var(--ac-bg);background:var(--ac-fg)}
+#trp-cancel-registration button:disabled {opacity:.55;cursor:progress}
