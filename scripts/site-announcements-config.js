@@ -27,11 +27,12 @@
   async function refresh() {
     if (loading) return;
     loading = true;
+    const requestStatus = withStatus();
     nextCheck = home() ? Infinity : Date.now() + REFRESH_INTERVAL_MS;
     try {
       const url = new URL(endpoint());
       url.searchParams.set('action', 'site-announcements');
-      if (withStatus()) {
+      if (requestStatus) {
         url.searchParams.set('includeStatus', '1');
         let language = 'ru';
         try { if (localStorage.getItem('language') === 'en') language = 'en'; } catch { /* Optional. */ }
@@ -45,10 +46,7 @@
       }
       window.TRP_SITE_ANNOUNCEMENTS = result.announcements;
       if (result.serverTime) window.dispatchEvent(new CustomEvent('trp-server-time', { detail: result.serverTime }));
-      if (result.status && withStatus()) {
-        window.TRP_SERVER_STATUS = result.status;
-        window.dispatchEvent(new CustomEvent('trp-server-status'));
-      }
+      if (requestStatus && result.status?.state) window.TRP_SERVER_STATUS = result.status;
       try {
         sessionStorage.setItem(cacheKey, JSON.stringify({
           endpoint: endpoint(), time: Date.now(), announcements: result.announcements
@@ -61,6 +59,11 @@
     } catch (error) {
       console.warn('[TRP Site Announcements] Failed to load announcements:', error?.message || error);
     } finally {
+      if (requestStatus) {
+        // undefined = still loading, null = the combined request had no status.
+        window.TRP_SERVER_STATUS ??= null;
+        window.dispatchEvent(new CustomEvent('trp-server-status'));
+      }
       loading = false;
       schedule();
     }

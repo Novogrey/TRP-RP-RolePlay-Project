@@ -148,14 +148,22 @@ html body .hero#home::after {
   /* Two narrow strips leave the reading column and the controls clear. */
   html[data-trp-new-year] {
     --snow-column: 1200px;
-    --snow-gutter: clamp(10px, (100% - var(--snow-column)) / 2 - 16px, 480px);
+    --snow-gutter: clamp(12px, (100% - var(--snow-column)) / 2 - 16px, 480px);
   }
   html[data-trp-new-year]:has(body > #calendar) { --snow-column: 1060px; }
   html[data-trp-new-year]:has(body > :is(.commands-section, .forms-section, .legal-shell, .faq-section, .updates-section)) {
     --snow-column: 990px;
   }
-  html[data-trp-new-year]:has(body:is(.vehicle-browser-page, .circuit-page, .editor-page), body > .page, .database-frame-wrap) {
-    --snow-gutter: 0px;
+  /* Full-width workspaces keep a narrow, non-interactive strip at each
+     edge. Use the regular margins for editors with a centered form. */
+  html[data-trp-new-year]:has(body > #project-directory, .database-frame-wrap) {
+    --snow-column: 1250px;
+  }
+  html[data-trp-new-year]:has(body.vehicle-browser-page) {
+    --snow-gutter: clamp(12px, 2.4vw, 36px);
+  }
+  html[data-trp-new-year]:has(body.circuit-page, body > .page) {
+    --snow-gutter: clamp(12px, 1.2vw, 18px);
   }
   html[data-trp-new-year]:not(.trp-motion-disabled):not(:has(body.trp-local-editor))::before,
   html[data-trp-new-year]:not(.trp-motion-disabled) body:not(.trp-local-editor)::after {
@@ -163,7 +171,7 @@ html body .hero#home::after {
     position: fixed;
     inset: -760px auto 0 0;
     width: var(--snow-gutter);
-    z-index: 0;
+    z-index: 3;
     user-select: none;
     pointer-events: none;
     background: color-mix(in srgb, var(--trp-scheme-text, #e1f4ff) 45%, #82caff);

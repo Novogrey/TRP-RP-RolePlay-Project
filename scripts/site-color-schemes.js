@@ -210,7 +210,7 @@
         sheets.forEach(link => link.remove());
         sheets = season ? [
           stylesheet('seasonal.css?v=1'),
-          stylesheet(season === 'halloween' ? 'halloween.css?v=1' : 'new-year.css?v=3')
+          stylesheet(season === 'halloween' ? 'halloween.css?v=1' : 'new-year.css?v=4')
         ] : [];
         active = season;
       }
