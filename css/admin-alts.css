@@ -1,0 +1,73 @@
+#alts {
+  font-size:15px;
+  line-height:1.45;
+  color:var(--admin-text);
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+#alts :is(.ac-view,.ac-card,.ac-grid,.ac-column,.ac-field,.ac-sanctions) {
+  display:grid;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+#alts .ac-wrap {max-width:980px;margin:auto}
+#alts :is(h2,h3,p) {margin:0;color:inherit}
+#alts h2 {font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;line-height:1.2}
+#alts h3 {font-size:16px;font-weight:650}
+#alts :is(.ac-top,.ac-actions,.ac-tags,.ac-search) {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#alts .ac-top {justify-content:space-between}
+#alts .ac-search input {flex:1;min-width:min(210px,100%)}
+#alts :is(.ac-cases,.ac-card) {
+  border-radius:18px;
+  border:1px solid var(--admin-border);
+  overflow:hidden;
+  background:var(--admin-surface);
+}
+#alts .ac-card {padding:clamp(14px,3vw,24px)}
+#alts .ac-case {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 165px 12px;
+  align-items:center;
+  gap:20px;
+  width:100%;
+  border:0;
+  border-radius:0;
+  padding:18px 22px;
+  text-align:left;
+  color:inherit;
+  font:inherit;
+  background:transparent;
+  cursor:pointer;
+  transition:background .15s;
+}
+#alts .ac-case+.ac-case {border-top:1px solid var(--admin-border)}
+#alts .ac-case:hover {background:var(--admin-surface-2)}
+#alts .ac-case:focus-visible {outline:2px solid var(--admin-primary);outline-offset:-3px}
+#alts .ac-info {display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;min-width:0}
+#alts .ac-tags {gap:6px}
+#alts .ac-tag {border-radius:20px;padding:3px 9px;font-size:12px;font-weight:600;background:var(--admin-surface-2);color:var(--admin-primary)}
+#alts .ac-reason {width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#alts :is(.ac-time,.ac-note,.ac-empty,.ac-reason,.ac-arrow,.ac-notice) {font-size:14px;color:var(--admin-muted)}
+#alts .ac-count {white-space:pre;font-size:14px;font-variant-numeric:tabular-nums}
+#alts .ac-time {text-align:right}
+#alts .ac-arrow {font-size:26px}
+#alts .ac-empty {padding:42px 12px;text-align:center}
+#alts .ac-grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#alts .ac-column {gap:7px;background:var(--admin-surface-2);border-radius:12px;padding:14px 16px}
+#alts code {background:none;padding:0;color:inherit;font:14px/1.5 ui-monospace,Consolas,monospace;user-select:all}
+#alts .ac-field {gap:7px;font-size:14px;font-weight:600}
+#alts :is(input,textarea) {width:100%;min-width:0;box-sizing:border-box;font:inherit;font-weight:400;background:var(--admin-surface);color:inherit;border:1px solid var(--admin-border);border-radius:12px;padding:11px 14px}
+#alts textarea {resize:vertical;min-height:84px}
+#alts .ac-sanctions {gap:6px;border-top:1px solid var(--admin-border);padding-top:14px}
+#alts .ac-notice:not(:empty) {margin-bottom:14px}
+#alts .ac-error {color:var(--admin-danger)}
+#alts .ac-alert {padding:12px 16px;border-inline-start:3px solid var(--admin-primary);background:var(--admin-surface-2)}
+@media(max-width:760px) {
+  #alts .ac-case {grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:14px}
+  #alts .ac-info {grid-column:1/-1}
+  #alts .ac-time {grid-column:1/-1;text-align:left}
+  #alts .ac-arrow {grid-area:2/2;line-height:1}
+  #alts .ac-grid {grid-template-columns:minmax(0,1fr)}
+  #alts :is(input,textarea) {font-size:16px}
+}

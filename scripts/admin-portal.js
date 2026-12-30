@@ -23,6 +23,7 @@
   const copy = {
     ru: {
       dtu: 'Журнал ДТУ',
+      alts: 'Твинки',
       'bot-settings': 'Бот',
       staff: 'Управление персоналом',
       disconnected: 'Администратор отключил связь сайта с ботом. Управление недоступно.',
@@ -122,6 +123,7 @@
     },
     en: {
       dtu: 'DTC log',
+      alts: 'Alt accounts',
       'bot-settings': 'Bot',
       staff: 'Staff management',
       disconnected: 'An administrator disconnected the website from the bot. Administration is unavailable.',
@@ -270,6 +272,7 @@
   async function post(payload) {
     if (!API) throw new Error(t('requestFailed'));
     const read = ['admin-applications-list','admin-status-profile','admin-shifts-profile','vehicle-admin-load'].includes(payload.system)
+      || (payload.system === 'admin-alts' && ['list','show'].includes(payload.action))
       || (payload.system === 'admin-bot' && ['load','lookup'].includes(payload.action))
       || (payload.system === 'admin-staff' && ['restore-list','restore-preview','config','preview','rights-preview','dismiss-preview','promote-preview','demote-preview'].includes(payload.action))
       || (payload.system === 'admin-dtu' && ['list','load','sandbox'].includes(payload.action));
@@ -1860,6 +1863,7 @@
     window.TrpDtu?.reset();
     state.openResignation = null;
     window.TrpStaff?.reset();
+    window.TrpAlts?.reset();
     window.TrpBot?.reset();
     state.applications = [];
     byId('application-list').replaceChildren();
@@ -1880,6 +1884,7 @@
       news: () => window.TrpNewsEditor.authorize(identifier),
       shifts: () => loadShifts(0, true),
       dtu: () => window.TrpDtu.open(byId('dtu'), data => post(payload('admin-dtu', data)), state.language),
+      alts: () => window.TrpAlts.open(byId('alts'), data => post(payload('admin-alts', data)), state.language),
       'bot-settings': () => window.TrpBot.open(byId('bot-settings'), data => post(payload('admin-bot', data)), state.language),
       staff: () => window.TrpStaff.open(byId('staff'), data => post(payload('admin-staff', data)), state.language),
       'server-status': () => loadStatusProfile(true),
