@@ -8,23 +8,29 @@ on:
       runner:
         description: Сервер для публикации
         type: choice
-        default: ubuntu-24.04-arm
+        default: ubuntu-slim
         options:
+          - ubuntu-slim
           - ubuntu-24.04-arm
           - ubuntu-latest
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: trp-rp-site
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
     timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,17 +46,5 @@ jobs:
         with:
           path: .
 
-  deploy:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
