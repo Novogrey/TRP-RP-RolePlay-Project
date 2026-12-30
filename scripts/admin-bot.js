@@ -10,7 +10,12 @@
     const t = (ru, en) => language === 'en' ? en : ru;
     const {settings} = await post({action:'load'});
     if (generation !== current) return;
-    let data = settings, area = 'managers';
+    let data = settings, area = 'managers', altAction = 'show';
+    const altLabels = {
+      show:t('Просмотр дела','View cases'), create:t('Создание дела','Create cases'),
+      add:t('Добавление аккаунтов','Add accounts'), remove:t('Отвязка аккаунтов','Unlink accounts'),
+      close:t('Закрытие дела','Close cases')
+    };
     const servers={commands:settings.guilds[0].id,modules:settings.guilds[0].id};
     let binding = '', sheet = 'staff', command = '', group='ADMIN_ROLES_LEVEL_0', option='NEWS_CHANNEL_ID', busy = false;
     const filters = {commands:'', modules:''};
@@ -36,6 +41,7 @@
       pay:'Зарплаты', norms:'Нормативы', rules:'Правила выплат'
     };
     function title(key) {
+      if (key==='ALTS') return t('Дела · Твинки','Cases · Alt accounts');
       if (language === 'en') return key.replaceAll('_',' ').toLowerCase();
       return key.startsWith('APPLICATIONS_') ? 'Заявки · '+(titles[key.slice(13)] || key) : titles[key] || key;
     }
@@ -255,6 +261,8 @@
         manager?{roles:data.managers,users:data.managerUsers}:data.portal[key];
       const hint=isSheet?t('Все могут просматривать лист. Редактирование доступно выбранным ролям и пользователям.','Anyone can view this sheet. Only selected roles and users can edit it.')
         :manager?t('Постоянный доступ у роли ','Permanent access for role ')+data.rootRole+t('. Можно добавить роли и пользователей.','. Add roles or users below.')
+        :key==='ALTS'?t('Открывает вкладку «Твинки» для сотрудников с правом «Просмотр дела». Права на каждое действие задаются в разделе «Команды» → /alts основного сервера.',
+          'Opens Alt accounts for staff with View cases. Set each permission under Commands → /alts on the main server.')
         :t('Пустые списки закрывают доступ по этому правилу.', 'Empty lists grant no access under this rule.');
       body.append(card(isSheet?t('Редактирование листа','Sheet editing'):t('Доступ к разделу','Section access'),
         choose,note(hint),permissions(data.guilds[0],rule,{kind:isSheet?'sheet':manager?'managers':'portal',key},true)));
@@ -473,7 +481,13 @@
               render();
               details.scrollIntoView({block:'nearest'});
             });
-            if(guild.rules[key]) {
+            if(key==='alts' && data.altActions) {
+              const count=data.altActions.filter(op=>{
+                const grant=guild.rules.alts?.actions?.[op];
+                return grant?.roles.length || grant?.users.length;
+              }).length;
+              edit.textContent+=' · '+count+'/'+data.altActions.length;
+            } else if(guild.rules[key]) {
               const rule=guild.rules[key];
               edit.textContent+=' · '+(rule.roles.length+rule.users.length);
             }
@@ -485,6 +499,20 @@
         if(!list.children.length)list.append(note(t('Нет совпадений','No matches')));
         details.replaceChildren();
         if(isCommands && command && names.includes(command)) {
+          if (command==='alts' && data.altActions) {
+            const rules=guild.rules.alts?.actions || {};
+            const choices=Object.fromEntries(data.altActions.map(op=>[op,altLabels[op]+'  ·  /alts '+op]));
+            const choose=select(choices,altAction,value=>{altAction=value;render();});
+            details.append(card('/alts',
+              label(t('Действие','Action'),choose),
+              note(t('Сохранение меняет только выбранное действие. Чтобы его запретить всем, снимите галочки и очистите список пользователей.',
+                'Saving changes only this action. Clear roles and users to deny it to everyone.')),
+              ...(guildId===data.guilds[0].id?[note(t('Для работы на сайте нужны «Просмотр дела» и доступ к разделу «Дела · Твинки».',
+                'The website requires View cases and access to Cases · Alt accounts.'))]:[]),
+              permissions(guild,rules[altAction]||{roles:[],users:[]},
+                {kind:'command',key:'alts',operation:altAction,guildId},true)));
+            return;
+          }
           const special=command==='db-backup' ? t('Резервные копии доступны только владельцу.','Backups are owner-only.') :
             command==='warns'?t('Свои предупреждения можно посмотреть без этой роли.','Everyone can see their own warnings.'):'';
           const override=guild.rules[command.toLowerCase()];

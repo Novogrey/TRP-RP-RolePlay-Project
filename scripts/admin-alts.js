@@ -96,12 +96,12 @@
       return () => { page = number; list(reply); };
     });
     const show = ref => run(async()=>{
-      const {item} = await post({action:'show',ref});
-      return () => detail(item);
+      const {item,actions=[]} = await post({action:'show',ref});
+      return () => detail({...item,actions});
     });
-    function list({items,more}) {
+    function list({items,more,actions=[]}) {
       view.replaceChildren(title(t('Связанные аккаунты','Linked accounts'),
-        button(t('Обновить','Refresh'),()=>load()),button('+ '+labels.create,()=>edit('create'),'primary')));
+        button(t('Обновить','Refresh'),()=>load()),...(actions.includes('create')?[button('+ '+labels.create,()=>edit('create'),'primary')]:[])));
       const search = el('form','ac-search');
       const query = el('input');
       query.type = 'search';
@@ -170,10 +170,12 @@
       view.replaceChildren(title(t('Дело №','Case #')+item.id,
         button(t('← Все дела','← All cases'),()=>load()),button(t('Обновить','Refresh'),()=>show(item.id))),
         card(item),el('div','ac-note',t('Создал ','Created by ')+item.createdBy+' · '+date(item.createdAt)));
-      if (!item.pending) view.append(row(
-        button(labels.add,()=>edit('add',item),'primary'),
-        button(labels.remove,()=>edit('remove',item)),
-        button(labels.close,()=>preview('close',item,{}),'danger')));
+      if (item.pending) return;
+      const controls = [];
+      if (item.actions.includes('add')) controls.push(button(labels.add,()=>edit('add',item),'primary'));
+      if (item.actions.includes('remove')) controls.push(button(labels.remove,()=>edit('remove',item)));
+      if (item.actions.includes('close')) controls.push(button(labels.close,()=>preview('close',item,{}),'danger'));
+      if (controls.length) view.append(row(...controls));
     }
     function edit(operation,item,values={}) {
       clear();
