@@ -188,7 +188,7 @@
       if (item) form.append(accounts(item));
       form.append(el('p','ac-note',operation==='remove'
         ? t('Укажите ID для отвязки. Подтверждённая пара Discord и Roblox отвяжется вместе.','Enter IDs to unlink. Verified Discord and Roblox pairs will be removed together.')
-        : t('Укажите ID через запятую. Подтверждённые привязки добавятся автоматически.','Separate IDs with commas. Verified links are included automatically.')),fields);
+        : t('ID через запятую','Comma-separated IDs')),fields);
       if (!item) {
         reason.control.required = true;
         form.append(reason.field);

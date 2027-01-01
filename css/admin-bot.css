@@ -106,7 +106,11 @@
 #bot-settings .bc-modes button {flex:1 1 125px;border-color:transparent;padding-inline:8px;white-space:normal;overflow-wrap:anywhere}
 #bot-settings .bc-modes button[aria-pressed=true] {border-color:var(--admin-border);background:var(--admin-text);color:var(--admin-surface)}
 #bot-settings .bc-words {resize:vertical;line-height:1.55}
-#bot-settings [data-part=aiModeration] details.bc-card {display:block;padding:14px}
-#bot-settings [data-part=aiModeration] .bc-roles {max-height:250px}
+#bot-settings :is([data-part=aiModeration],[data-part=autoModeration]) details.bc-card {display:block;padding:14px;border-radius:14px}
+#bot-settings :is([data-part=aiModeration],[data-part=autoModeration]) .bc-roles {max-height:250px}
+#bot-settings :is([data-part=aiModeration],[data-part=autoModeration]) summary {cursor:pointer;font-weight:620}
+#bot-settings :is([data-part=aiModeration],[data-part=autoModeration]) details[open]>summary {margin-bottom:14px}
+#bot-settings [data-part=aiModeration] summary small {display:block;margin-top:4px;font-weight:450}
+#bot-settings [data-part=autoModeration] .bc-toggle:disabled {opacity:.55;cursor:default}
 @media(max-width:600px){#bot-settings .bc-modes button {flex-basis:100%}}
 @media(max-width:600px){#bot-settings .bc-channels {max-height:195px}}

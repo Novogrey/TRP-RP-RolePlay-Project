@@ -316,8 +316,6 @@
       const offStation = key => !doc.canEdit && /^\d/.test(key) && !numbers.includes(key);
       dialog(t('Проверки ДКС','Inspections') + ' · ' + (checks.length + (doc.previousCount || 0)) + ' / ' + doc.rules.dksTarget, `
         <p>${esc(row.name)} · ${esc(station ? stationName(station) : row.place)}</p>
-        <p>${t('Записывайте каждую проверку отдельно. Одну машину можно проверить несколько раз.',
-          'Record each inspection separately. A vehicle may be inspected more than once.')}</p>
         <form class="dtu-inspect">
           <label>${labels.vehicle}${fleetSelect('',true)}</label>
           <label>${labels.model}${pick({},'model','models',{check:true})}</label>
@@ -446,8 +444,7 @@
           t('РП-сессия · заполните журнал вручную.','RP session · fill in the log manually.')}</small></div>
         ${emptyFleet}<section id="dtu-drivers">${table('drivers')}</section>
         <section id="dtu-staff">${table('staff')}</section>
-        <div class="dtu-bottom"><div><b>${t('Завершение смены','End shift')}</b>
-          <small>${t('Сначала проверьте выплаты. После подтверждения бот отправит Excel в ветку смены.','Check payments before confirming. The bot will post the Excel file in the shift thread.')}</small></div>
+        <div class="dtu-bottom"><div><b>${t('Завершение смены','End shift')}</b></div>
           <div class="dtu-actions"><span id="dtu-saved"></span>${btn('save',t('Сохранить','Save'))}
           ${btn('review',t('Отправить и закончить смену','Send and end shift'),'primary')}</div></div>`;
       paintChoices(panel);

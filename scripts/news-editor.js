@@ -461,13 +461,8 @@
   function refreshDestinations() {
     const sneakPeek = $('category').value === 'sneak-peeks';
     dialog.querySelector('[data-view="4"]').hidden = sneakPeek;
-    $('hint').textContent = visible(draft)
-      ? t('Изменения на сайте не отправляются повторно в каналы.', 'Editing does not resend a post to channels.')
-      : sneakPeek
-        ? t('Бот отправит карточку только в канал сникпиков в Discord. Для пинга отметьте нужные роли.',
-            'The bot will post only in the Discord sneak peeks channel. Select roles to mention them.')
-        : t('При выходе бот отправит карточку со ссылкой в Discord и Telegram. Без галочек — без упоминаний.',
-            'The bot posts a linked card to Discord and Telegram. Uncheck all to skip mentions.');
+    $('hint').textContent = visible(draft) ? t('Только сайт','Website only')
+      : sneakPeek ? 'Discord · '+t('Сникпики','Sneak peeks') : 'Discord · Telegram';
   }
   async function edit(row) {
     status('');

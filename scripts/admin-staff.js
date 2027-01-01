@@ -310,8 +310,7 @@
         '<input type="search" id="staff-find" placeholder="' + t('Ник Discord, Roblox или ID', 'Discord, Roblox or ID') + '"></label>' +
         '<label class="admin-field">' + t('Запись об увольнении','Dismissal record') +
         '<select required id="staff-source" disabled></select></label><small>' +
-        t('Проверьте актуальные данные, должность и допуски. Повторной оплаты нет. Запись об увольнении сохранится.',
-          'Review the current accounts, position and permissions. No new charge. The dismissal record will be kept.') + '</small>' : '') +
+        t('Без повторной оплаты','No additional charge') + '</small>' : '') +
       '<div class="staff-identifiers">' +
       '<label class="admin-field">Discord ID<input id="staff-id" type="text" inputmode="numeric" required maxlength="20" placeholder="000000000000000000"></label>' +
       '<label id="staff-number-field" class="admin-field"' + (rightsMode ? ' hidden' : '') + '>' + t('№ приказа', 'Order no.') + '<input id="staff-number" type="text" inputmode="numeric" maxlength="15" placeholder="419"></label></div>' +
@@ -321,8 +320,6 @@
         '<input id="staff-roblox-name" required maxlength="32" pattern="[A-Za-z0-9_]+"></label>'+
         '<label class="admin-field">'+t('Ник Discord','Discord username')+
         '<input id="staff-discord-name" required maxlength="32" pattern="[A-Za-z0-9_.]+"></label></div>'+
-        '<small>'+t('Ники изменятся в таблице. Роли и приказ привязаны к проверенному Discord ID.',
-        'These names appear in the register. Roles and orders use the verified Discord ID.')+'</small>'+
         '<details><summary>'+t('Служебные отметки и взыскания','Staff permissions and penalties')+'</summary>'+
         '<div class="staff-record-fields" id="staff-flags"></div></details></section>' : '') +
       '<div class="staff-lookup" aria-live="polite"><div id="staff-placeholder"></div>' +
@@ -424,10 +421,7 @@
       };
     });
     const form = get('form'), profile = get('profile'), placeholder = get('placeholder');
-    const initial = restoring ? t('Выберите сотрудника из журнала УПС.', 'Choose a dismissed employee.') : rightsMode ? t('Введите Discord ID сотрудника, чтобы изменить водительские допуски.', 'Enter the employee Discord ID to change vehicle permissions.')
-      : dismiss ? t('Введите Discord ID сотрудника из основной базы.', 'Enter the Discord ID from the staff register.')
-      : t('Введите Discord ID. Аккаунт Roblox и роли загрузятся автоматически.',
-      'Enter a Discord ID to load the linked Roblox account and roles.');
+    const initial = restoring ? t('Выберите сотрудника', 'Select employee') : t('Введите Discord ID', 'Enter Discord ID');
     const check = submit.textContent;
     function fillPositions(result) {
       if (!position) return;
@@ -462,7 +456,8 @@
       get('rights-hint').textContent = !result
         ? t('Введите Discord ID, чтобы загрузить текущие права.', 'Enter a Discord ID to load current permissions.')
         : locked ? t('Продолжите начатую операцию с выбранными правами.', 'Resume the pending operation with these permissions.')
-        : t('Поставьте галочку, чтобы выдать права. Уберите её, чтобы снять.', 'Check a vehicle to grant permission or uncheck it to revoke permission.');
+        : '';
+      get('rights-hint').hidden = !get('rights-hint').textContent;
       picker.replaceChildren();
       for (const [column, ru, english] of rightNames) {
         const label = document.createElement('label');
