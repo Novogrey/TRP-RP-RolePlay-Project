@@ -16,10 +16,11 @@
       add:t('Добавление аккаунтов','Add accounts'), remove:t('Отвязка аккаунтов','Unlink accounts'),
       close:t('Закрытие дела','Close cases')
     };
-    const servers={commands:settings.guilds[0].id,modules:settings.guilds[0].id};
+    const servers={commands:settings.guilds[0].id,modules:settings.guilds[0].id,aiModeration:settings.guilds[0].id};
     let binding = '', sheet = 'staff', command = '', group='ADMIN_ROLES_LEVEL_0', option='NEWS_CHANNEL_ID', busy = false;
     const filters = {commands:'', modules:''};
     const sections = {
+      aiModeration:t('ИИ-модерация','AI moderation'),
       main:t('Управление','Controls'), commands:t('Команды','Commands'), modules:t('Модули','Modules'),
       access:t('Доступ к сайту','Site access'), sheets:t('Листы базы','Database sheets'),
       groups:t('Роли сервисов','Service roles'), options:t('Каналы и сервисы','Channels and services'),
@@ -113,7 +114,7 @@
             note(t('Включить можно в личной панели бота в Discord.', 'Reconnect in the Discord control panel.'))));
           return;
         }
-        const part={switch:'main',limits:'main',service:'main',presence:'presence',option:'options',binding:'groups',group:'groups',
+        const part={telegramJobSpam:'main',aiModeration:'aiModeration',switch:'main',limits:'main',service:'main',presence:'presence',option:'options',binding:'groups',group:'groups',
           command:'commands',public:'commands',module:'modules',sheet:'sheets',portal:'access',managers:'access',
           guild:change.key==='commandsEnabled'?'commands':'modules'}[change.kind];
         const publicOpen=part==='commands' && panes.get('commands').body.querySelector('details.bc-card')?.open;
@@ -144,6 +145,22 @@
         newsTelegram:t('Отправка новостей в Telegram','News delivery to Telegram'),
         vk:t('Уведомления ВКонтакте','VK notifications')
       };
+      const spamModes={
+        off:t('Выключено','Off'),
+        review:t('На проверку','Review'),
+        delete:t('Автоудаление','Auto-delete')
+      };
+      const spamButtons=el('div','bc-modes');
+      for(const [mode,caption] of Object.entries(spamModes)) {
+        const b=button(caption,()=>{
+          if(mode===data.telegramJobSpam)return;
+          if(mode==='delete' && !confirm(t('Бот сможет удалять рекламу со скрытыми ссылками в основном чате Telegram. Включить?',
+            'Allow the bot to delete job spam with hidden links in the main Telegram chat?')))return;
+          save({kind:'telegramJobSpam',mode,confirm:mode==='delete'});
+        });
+        b.setAttribute('aria-pressed',String((data.telegramJobSpam||'off')===mode));
+        spamButtons.append(b);
+      }
       body.append(card(t('Сервисы','Services'),
         toggle(t('Ответы ИИ на сайте и в боте','AI assistant'),data.projectAssistantEnabled,{kind:'switch',key:'projectAssistantEnabled'}),
         toggle(t('ИИ-экзамен водителей','AI driver exam'),data.trolleyExamAiEnabled,{kind:'switch',key:'trolleyExamAiEnabled'}),
@@ -157,6 +174,9 @@
         card(t('Сайт и интеграции','Website and integrations'),
           ...Object.keys(services).map(key=>toggle(services[key],data.services[key],{kind:'service',key})),
           note(t('Когда рассылка новостей возобновится, бот отправит публикации из очереди.', 'Pending news will be sent when delivery resumes.'))),
+        card(t('Telegram · реклама заработка','Telegram · job spam'),spamButtons,
+          note(t('Фильтр работает без ИИ в основном чате. Подозрительные предложения работы уходят модераторам в ЛС. При автоудалении бот убирает только явную рекламу с несколькими скрытыми ссылками. Мут и бан назначает модератор.',
+            'This local filter sends suspicious job offers to moderators by DM. Auto-delete removes only clear spam with multiple hidden links. Moderators decide on mutes and bans.'))),
         card(t('Аварийное отключение','Emergency disconnect'),
           note(t('Сайт потеряет доступ к данным и управлению. Возобновить связь можно только в панели владельца в Discord.',
             'The site will lose data access and controls. Only the owner can reconnect from Discord.')),
@@ -164,8 +184,8 @@
             if(confirm(t('Отключить сайт для всех пользователей?', 'Disconnect the website for everyone?')))save({kind:'disconnect',confirm:true});
           },'bc-danger')));
     }
-    function permissions(guild,rule,patch,usersAllowed) {
-      const chosen=new Set(rule.roles);
+    function permissions(guild,rule,patch,usersAllowed,embedded=false) {
+      const chosen=new Set(rule.roles.filter(id=>!embedded || guild.roles.some(role=>role.id===id)));
       const direct=patch.kind==='command' && guild.restricted?.includes(patch.key.toLowerCase());
       const senior=patch.kind==='command' && guild.permanent?.includes(patch.key.toLowerCase());
       const permanent=new Set(rule.permanentRoles||[]);
@@ -238,6 +258,15 @@
           row(button(t('Добавить в список','Add to list'),addTypedUsers),
           note(t('Снимите галочку, чтобы отозвать личный доступ.','Uncheck an ID to revoke personal access.'))),entries);
       }
+      if(embedded)return {
+        fields,read:()=>addTypedUsers()?{roles:[...chosen],users:[...selectedUsers]}:null,
+        addRoles(ids) {
+          ids.filter(id=>options.has(id)).forEach(id=>chosen.add(id));
+          filter.value='';
+          render();
+          update();
+        }
+      };
       const actions=el('div','bc-actions',button(t('Сохранить доступ','Save permissions'),()=>{
         if(!addTypedUsers())return;
         const ids=[...selectedUsers];
@@ -336,9 +365,9 @@
       CLOUDFLARE_AI_MODEL:'Модель Workers AI', YOUTUBE_NOTIFIER_ENABLED:'Уведомления YouTube',
       TIKTOK_NOTIFIER_ENABLED:'Уведомления TikTok',ROBLOX_OAUTH_ENABLED:'Верификация Roblox через OAuth'
     };
-    function channelPicker(key, parent, initial, changed) {
-      const info=data.channelOptions[key], guild=data.guilds[info.linked?1:0];
-      const types=data.channelTypes[info.type], multi=info.type==='voices';
+    function channelPicker(key, parent, initial, changed, custom) {
+      const info=custom||data.channelOptions[key], guild=data.guilds[info.linked?1:0];
+      const types=data.channelTypes[info.type], multi=info.type==='voices'||info.multi;
       const channels=(guild.channels||[]).filter(c=>types.includes(c.type)&&(!info.parent||c.parent===parent));
       const ids=new Set(initial.split(',').map(s=>s.trim()).filter(Boolean));
       const field=input('','search',100);
@@ -390,9 +419,89 @@
       };
       render();
       const heading=key===option?t('Выбранный канал','Selected channel'):t(info.ru,info.en);
-      const node=stack(row(el('strong','',multi?t('Без опыта','XP exclusions'):heading),note(guild.name)),selection,field,results);
+      const node=stack(row(el('strong','',info.type==='voices'?t('Без опыта','XP exclusions'):heading),note(guild.name)),selection,field,results);
       node.dataset.channel=key;
       return {node,value,field};
+    }
+    function aiModeration(body) {
+      const guild=data.guilds.find(g=>g.id===servers.aiModeration);
+      const cfg=guild.aiModeration;
+      if(!cfg)return body.append(note(t('Обновите файлы бота на хостинге.','Update the bot on its host.')));
+      const server=select(Object.fromEntries(data.guilds.map(g=>[g.id,g.name])),guild.id,id=>{
+        servers.aiModeration=id;
+        renderPart('aiModeration');
+      });
+      let mode=cfg.mode;
+      const modes={off:t('Выключено','Off'),test:t('Тестовый','Test'),auto:t('Автоматический','Automatic')};
+      const hints={
+        off:t('Сообщения не отправляются ИИ. Решения по карточкам приостановлены.',
+          'Messages are not sent to AI. Review actions are paused.'),
+        test:t('Бот предложит пункт и срок. Наказание будет выдано только после подтверждения в Discord.',
+          'The bot suggests a rule and duration. Only a reviewer can apply a real sanction.'),
+        auto:t('При явном нарушении с однозначным адресатом бот сам применит /наказать. Спорные случаи попадут на проверку.',
+          'The bot applies /punish to clear violations with an identified target. Other suspected violations go to review.')
+      };
+      const description=note(''), buttons=el('div','bc-modes');
+      function choose(value) {
+        mode=value;
+        description.textContent=hints[mode];
+        for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+      }
+      for(const [key,name] of Object.entries(modes)) {
+        const b=button(name,()=>choose(key));
+        b.dataset.mode=key;
+        buttons.append(b);
+      }
+      choose(mode);
+      const headline=card(t('Режим работы','Mode'),label(t('Сервер Discord','Discord server'),server),
+        buttons,description,note(t('Действует сейчас — ','Current mode — ')+modes[cfg.mode]));
+      if(cfg.mode!=='off')headline.append(button(t('Отключить сейчас','Turn off now'),
+        ()=>save({kind:'aiModeration',guildId:guild.id,disable:true}),'bc-danger'));
+      const picker=(multi,ru,en,value)=>channelPicker(multi?'aiSources':'aiReview',null,value,null,
+        {linked:guild!==data.guilds[0],type:'text',multi,ru,en});
+      const channel=picker(false,'Канал проверки','Review channel',cfg.channelId);
+      const sources=picker(true,'Проверять только здесь','Monitor only here',cfg.channels.join(','));
+      const reviewers=permissions(guild,{roles:cfg.reviewerRoles},{},false,true);
+      const staff=permissions(guild,{roles:cfg.staffRoles,users:cfg.staffUsers},{},true,true);
+      const words=el('textarea','bc-words');
+      words.rows=5;
+      words.value=cfg.keywords.join(', ');
+      const fold=(title,...nodes)=>el('details','bc-card',el('summary','',title),stack(...nodes));
+      const saveBtn=button(t('Сохранить настройки','Save settings'),()=>{
+        const admin=staff.read(), review=reviewers.read();
+        if(!admin || !review)return;
+        const keywords=[...new Set(words.value.toLowerCase().split(/[,;\s]+/).filter(Boolean))];
+        if(keywords.length>300 || keywords.some(w=>!/^[\p{L}\d]{2,40}\*?$/u.test(w)))
+          return show(t('До 300 слов, по 2–40 букв или цифр. Звёздочка допустима в конце слова.',
+            'Up to 300 words of 2–40 letters or digits each. Only a trailing wildcard is allowed.'),true);
+        const channels=sources.value().split(',').filter(Boolean);
+        if(mode!=='off' && (!channel.value() || !review.roles.length || !keywords.length))
+          return show(t('Выберите канал проверки, роли проверяющих и ключевые слова.','Choose a review channel, reviewer roles and keywords.'),true);
+        if(channels.includes(channel.value()))return show(t('Уберите канал проверки из списка отслеживаемых.','Exclude the review channel from monitored channels.'),true);
+        if(mode==='auto' && !confirm(t('Бот сможет выдавать реальные муты и баны по пункту 2.1.8, в том числе связанным аккаунтам. Сохранить?',
+          'The bot can issue real mutes and bans under rule 2.1.8, including to linked accounts. Save?')))return;
+        save({kind:'aiModeration',guildId:guild.id,mode,channelId:channel.value(),channels,
+          reviewerRoles:review.roles,staffRoles:admin.roles,staffUsers:admin.users,keywords});
+      },'bc-primary');
+      body.append(headline,card(t('Решения в Discord','Discord decisions'),
+        note(t('Выберите закрытый текстовый канал. Боту нужны доступ к истории и отправка сообщений.',
+          'Choose a private text channel. The bot needs read history and send messages permissions.')),channel.node,
+        fold(t('Кто подтверждает наказания','Who makes decisions'),
+          note(t('Эти роли могут изменить пункт, применить наказание или отклонить проверку. Права выдаются отдельно от /наказать.',
+            'These roles can change the rule, apply a sanction or dismiss a review independently of /punish access.')),reviewers.fields)),
+        fold(t('Кого считать администрацией','Who counts as staff'),
+          note(t('По этим ролям и ID бот определяет, кого оскорбили. Список можно менять.','Roles and IDs identify staff targets. You can edit this list.')),
+          button(t('Добавить найденные роли администрации','Add detected staff roles'),()=>staff.addRoles(cfg.suggested)),staff.fields),
+        fold(t('Какие каналы проверять','Channels to monitor'),
+          note(t('Пустой список — общедоступные текстовые каналы и их открытые ветки. Канал проверки и личные сообщения исключены.',
+            'Leave empty for public text channels and public threads. DMs and the review channel are excluded.')),sources.node),
+        fold(t('Ключевые слова','Keywords'),label(t('Слова через запятую','Comma-separated words'),words),
+          note(t('Звёздочка в конце учитывает разные окончания, например «идиот*». Совпадение запускает проверку.',
+            'Use a trailing * for word endings, e.g. “idiot*”. A match triggers a review.'))),
+        card(t('Что получит ИИ','What AI receives'),
+          note(t('При совпадении бот отправляет в Workers AI текст, до 10 предыдущих реплик, ответ и короткое продолжение. Имена из Discord заменяются метками. Предупредите участников об обработке сообщений.',
+            'On a match, Workers AI receives the text, up to 10 earlier messages, the reply context and brief follow-up. Discord names are masked. Notify members about processing.')),
+          saveBtn));
     }
     function channelForm(key,info) {
       const children=Object.keys(data.channelOptions).filter(k=>data.channelOptions[k].parent===key);
@@ -593,10 +702,11 @@
             type:type.value==='off'?a.type:type.value,name:name.value,url:url.value}}}),'bc-primary')));
     }
     const views={
-      main,commands:body=>features(body,true),modules:body=>features(body,false),
+      main,aiModeration,commands:body=>features(body,true),modules:body=>features(body,false),
       groups,access:body=>access(body,false),sheets:body=>access(body,true),ids:identities,options,presence
     };
     const descriptions={
+      aiModeration:t('Discord · оскорбления и угрозы по п. 2.1.8','Discord · insults and threats under rule 2.1.8'),
       main:t('ИИ, лимиты, заявки, новости и связь с сайтом','AI, limits, applications, news and site connection'),
       commands:t('Включение команд и индивидуальные права','Command switches and individual permissions'),
       modules:t('Обработчики событий на серверах Discord','Event handlers on Discord servers'),
@@ -608,6 +718,7 @@
       presence:t('Статус и активность в Discord','Status and activity on Discord')
     };
     const icons={
+      aiModeration:'M12 3l8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 11h.1M16 11h.1M10 15h4',
       main:'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m4 2v4m-8 2v4',
       commands:'M5 6l6 6-6 6m8 0h6',
       modules:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -633,6 +744,7 @@
     function matches() {
       const query=finder.value.trim().toLowerCase().replace(/^\//,'');
       const keywords={
+        aiModeration:['модерация','наказать','автоматический','тестовый','ключевые слова','проверяющие','оскорбления','punish','moderation','keywords','2.1.8'],
         access:Object.keys(data.portal).map(title),sheets:Object.keys(data.sheets).map(title),
         commands:data.guilds.flatMap(g=>g.commands).concat(data.publicCommands),modules:data.modules,
         groups:['назначения ролей','assignments',...Object.values(data.bindingLabels||{}),...Object.keys(data.roleGroups||{}).flatMap(k=>[k,groupLabel(k)])],
@@ -640,6 +752,7 @@
         ids:['идентификатор','пересоздать','worker','код'],presence:['статус','activity']
       };
       for(const [key,{panel}] of panes){
+        if(key==='main')keywords.main.push('реклама заработка','спам','автоудаление','антиспам','job spam');
         const index=[sections[key],descriptions[key],...(keywords[key]||[])].join(' ').toLowerCase();
         panel.hidden=!query.split(/\s+/).every(word=>index.includes(word));
       }

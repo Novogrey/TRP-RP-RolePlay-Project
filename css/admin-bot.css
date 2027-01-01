@@ -102,4 +102,11 @@
 #bot-settings .bc-channel[aria-pressed=true] {background:var(--admin-surface-2);color:var(--admin-text);border-color:var(--admin-border)}
 #bot-settings .bc-channel[aria-pressed=true]::after {content:"✓";font-size:18px}
 #bot-settings .bc-channel small {margin-top:4px}
+#bot-settings .bc-modes {display:flex;flex-wrap:wrap;gap:6px;padding:5px;background:var(--admin-surface-2);border-radius:16px}
+#bot-settings .bc-modes button {flex:1 1 125px;border-color:transparent;padding-inline:8px;white-space:normal;overflow-wrap:anywhere}
+#bot-settings .bc-modes button[aria-pressed=true] {border-color:var(--admin-border);background:var(--admin-text);color:var(--admin-surface)}
+#bot-settings .bc-words {resize:vertical;line-height:1.55}
+#bot-settings [data-part=aiModeration] details.bc-card {display:block;padding:14px}
+#bot-settings [data-part=aiModeration] .bc-roles {max-height:250px}
+@media(max-width:600px){#bot-settings .bc-modes button {flex-basis:100%}}
 @media(max-width:600px){#bot-settings .bc-channels {max-height:195px}}
