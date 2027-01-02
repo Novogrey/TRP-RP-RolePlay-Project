@@ -139,8 +139,9 @@
     function telegramFilter() {
       const spamModes={
         off:t('Выключено','Off'),
-        review:t('На проверку','Review'),
-        delete:t('Автоудаление','Auto-delete')
+        review:t('Тестовый · спросить','Test · ask first'),
+        delete:t('Удалить и спросить','Delete and ask'),
+        auto:t('Автобан навсегда','Permanent auto-ban')
       };
       const spamButtons=el('div','bc-modes');
       for(const [mode,caption] of Object.entries(spamModes)) {
@@ -148,12 +149,14 @@
           if(mode===data.telegramJobSpam)return;
           if(mode==='delete' && !confirm(t('Бот сможет удалять рекламу со скрытыми ссылками в основном чате Telegram. Включить?',
             'Allow the bot to delete job spam with hidden links in the main Telegram chat?')))return;
-          save({kind:'telegramJobSpam',mode,confirm:mode==='delete'});
+          if(mode==='auto' && !confirm(t('Бессрочно банить за явные скам-рассылки по п. 4.2 без подтверждения? Сомнительные сообщения останутся на проверке.',
+            'Permanently ban clear job scams under rule 4.2 without confirmation? Uncertain cases will still require review.')))return;
+          save({kind:'telegramJobSpam',mode,confirm:mode==='delete'||mode==='auto'});
         });
         b.setAttribute('aria-pressed',String((data.telegramJobSpam||'off')===mode));
         spamButtons.append(b);
       }
-      return card(t('Telegram · реклама заработка','Telegram · job spam'),spamButtons);
+      return card(t('Telegram · скам-рассылки · п. 4.2','Telegram · job scams · rule 4.2'),spamButtons);
     }
     function main(body) {
       const cooldown=input(data.projectAssistantLimits.cooldownSeconds,'number');
@@ -569,6 +572,69 @@
       editor.dataset.filter=key;
       return editor;
     }
+    function commandFilter(guild) {
+      const cfg=guild.autoModeration.commands;
+      const title=t('Команды в каналах','Command channels');
+      if(!cfg || !data.channelTypes.commands || !data.modules.includes('client/commandautomoderator'))
+        return card(title,note(t('Обновите файлы бота на хостинге.','Update the bot on its host.')));
+      const action=select({
+        off:t('Выключено','Off'),
+        delete:t('Удалить ответ и подсказать канал в ЛС','Delete reply and suggest a channel by DM'),
+        mute:t('Удалить ответ и выдать мут по п. 2.1.10','Delete reply and mute under rule 2.1.10')
+      },cfg.action);
+      const others=input('','checkbox');
+      others.checked=cfg.otherBots;
+      const selected=new Set(cfg.allow.filter(name=>guild.commands.includes(name)));
+      const search=input('','search');
+      search.placeholder=t('Поиск по командам','Search commands');
+      search.setAttribute('aria-label',search.placeholder);
+      const list=el('div','bc-roles');
+      const names=fold('',search,list);
+      const nameCount=()=>{names.firstChild.textContent=t('Исключения для команд TRP RP','TRP RP command exceptions')+' · '+selected.size;};
+      function draw() {
+        const q=search.value.trim().toLowerCase().replace(/^\//,'');
+        list.replaceChildren();
+        for(const name of [...guild.commands].sort((a,b)=>Number(selected.has(b))-Number(selected.has(a)))) {
+          const ru=data.commandNamesRu?.[name];
+          if(![name,ru].some(n=>n?.toLowerCase().includes(q)))continue;
+          const box=input('','checkbox');
+          box.checked=selected.has(name);
+          box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);nameCount();};
+          const caption=el('span','','/'+name);
+          if(ru && ru!==name && language!=='en')caption.append(note('/'+ru));
+          list.append(el('label','bc-role',box,caption));
+        }
+        if(!list.children.length)list.append(note(t('Нет совпадений','No matches')));
+      }
+      search.oninput=draw;
+      draw();nameCount();
+      const exceptions=permissions(guild,cfg,{kind:'filter'},true,true);
+      const channelTitle=t('Каналы для любых команд','Channels allowing all commands');
+      const channels=channelPicker('commandChannels',null,cfg.channels.join(','),value=>countChannels(value),
+        {linked:guild!==data.guilds[0],type:'commands',multi:true,ru:'Разрешённые каналы и их ветки',en:'Allowed channels and their threads'});
+      const places=fold('',channels.node);
+      function countChannels(value){places.firstChild.textContent=channelTitle+' · '+value.split(',').filter(Boolean).length;}
+      countChannels(channels.value());
+      const apply=button(t('Сохранить настройки команд','Save command settings'),()=>{
+        const exempt=exceptions.read();
+        if(!exempt)return;
+        const ids=channels.value().split(',').filter(Boolean);
+        if(channels.field.value.trim() || (!ids.length && action.value!=='off') || ids.length>100) {
+          places.open=true;
+          channels.field.focus();
+          return show(t('Выберите от 1 до 100 разрешённых каналов из списка.','Select 1–100 allowed channels from the list.'),true);
+        }
+        if(action.value==='mute' && !confirm(t('За публичную команду вне разрешённых каналов бот удалит ответ и выдаст мут на 1 час, при повторе — на 6 часов. Сохранить?',
+          'Outside allowed channels the bot will delete public replies and mute the user for 1 hour, or 6 hours for repeat violations. Save?')))return;
+        save({kind:'autoModeration',key:'commands',guildId:guild.id,filterAction:action.value,confirm:action.value==='mute',
+          channels:ids,allow:[...selected],otherBots:others.checked,...exempt});
+      },'bc-primary');
+      const form=card(title,label(t('Публичная команда вне разрешённых каналов','Public command outside allowed channels'),action),
+        el('label','bc-role',others,el('span','',t('Проверять также ответы других ботов','Include replies from other bots'))),
+        places,fold(t('Исключения по ролям и ID','Exempt roles and users'),exceptions.fields),names,apply);
+      form.dataset.filter='commands';
+      return form;
+    }
     function refreshAutoControls() {
       const {body}=panes.get('autoModeration');
       const guild=data.guilds.find(g=>g.id===servers.autoModeration);
@@ -621,7 +687,12 @@
       trap.dataset.current=data.options[key]||'';
       const tg=stack();
       tg.dataset.telegramFilter='';
-      body.append(card(t('Модули Discord','Discord modules'),label(t('Сервер','Server'),server),disabled),
+      const commands=commandFilter(guild);
+      if(guild.disabledModules?.includes('client/commandautomoderator'))
+        commands.append(feature('commandAutomoderator','Модуль проверки команд','Command filter module'));
+      if(guild.disabledModules?.includes('client/commandautomoderatoredit'))
+        commands.append(feature('commandAutomoderatorEdit','Отложенные ответы','Deferred replies'));
+      body.append(card(t('Модули Discord','Discord modules'),label(t('Сервер','Server'),server),disabled),commands,
         card(t('Спам и приглашения','Spam and invites'),
           feature('spamAutomoderator','Повторяющиеся сообщения','Repeated messages'),filterForm(guild,'spam'),
           feature('inviteAutomoderator','Ссылки-приглашения Discord','Discord invite links'),filterForm(guild,'invites')),
@@ -843,7 +914,7 @@
     };
     const descriptions={
       aiModeration:t('Общий канал проверок, роли и правило 2.1.8','Shared review channel, roles and rule 2.1.8'),
-      autoModeration:t('Спам, приглашения, защита чата и Telegram','Spam, invites, chat protection and Telegram'),
+      autoModeration:t('Команды в каналах, спам, приглашения и Telegram','Command channels, spam, invites and Telegram'),
       main:t('ИИ, лимиты, заявки, новости и связь с сайтом','AI, limits, applications, news and site connection'),
       commands:t('Включение команд и индивидуальные права','Command switches and individual permissions'),
       modules:t('Обработчики событий на серверах Discord','Event handlers on Discord servers'),
@@ -891,7 +962,8 @@
         ids:['идентификатор','пересоздать','worker','код'],presence:['статус','activity']
       };
       for(const [key,{panel}] of panes){
-        if(key==='main')keywords.main.push('реклама заработка','спам','автоудаление','антиспам','job spam');
+        if(key==='autoModeration')keywords[key].push('команды ботов','оффтоп','каналы','исключения команд','2.1.10','command channels','bots');
+        if(key==='main'||key==='autoModeration')keywords[key].push('реклама заработка','спам','автоудаление','антиспам','скам-рассылки','автобан навсегда','тестовый','4.2','job spam','job scams','permanent auto-ban');
         const index=[sections[key],descriptions[key],...(keywords[key]||[])].join(' ').toLowerCase();
         panel.hidden=!query.split(/\s+/).every(word=>index.includes(word));
       }
