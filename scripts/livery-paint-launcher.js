@@ -10,7 +10,7 @@
     if (resources.has(file)) return resources.get(file);
     const task = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = new URL(`${file}?v=20261204h`, scriptUrl);
+      script.src = new URL(`${file}?v=confirm-1`, scriptUrl);
       script.onload = resolve;
       script.onerror = () => {
         script.remove();

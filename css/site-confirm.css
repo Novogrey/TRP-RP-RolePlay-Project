@@ -1,0 +1,104 @@
+#trp-confirm {
+  --paper: var(--trp-scheme-surface, var(--trp-field-paper, #fff));
+  --ink: var(--trp-scheme-text, var(--trp-field-ink, #1b2535));
+  --accent: var(--trp-scheme-accent, var(--trp-field-accent, #2468cc));
+  --on-accent: var(--trp-scheme-on-accent, var(--trp-field-on-accent, #fff));
+  --edge: color-mix(in srgb, var(--ink) 15%, transparent);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  border-radius: var(--trp-card-radius, 16px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 70px #0004;
+  font: 400 15px/1.5 var(--trp-interface-font, system-ui, sans-serif);
+  text-align: left;
+  letter-spacing: normal;
+}
+
+#trp-confirm.is-danger {
+  --accent: #c43140;
+  --on-accent: white;
+}
+
+#trp-confirm::backdrop { background: rgb(5 10 20 / 58%); }
+html:has(#trp-confirm[open]) { overflow: hidden; }
+
+#trp-confirm .trp-confirm-panel {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 24px);
+}
+
+#trp-confirm .trp-confirm-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+#trp-confirm svg { color: color-mix(in srgb, var(--accent) 80%, var(--ink)); flex: none; }
+#trp-confirm-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: color-mix(in srgb, var(--ink) 86%, var(--paper));
+}
+
+#trp-confirm .trp-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+#trp-confirm button {
+  min-height: 42px;
+  width: auto;
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--trp-control-radius, 10px);
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1.35 var(--trp-interface-font, system-ui, sans-serif);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+#trp-confirm .trp-confirm-accept {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+#trp-confirm button:hover { box-shadow: inset 0 0 0 40px rgb(128 128 128 / 15%); }
+#trp-confirm button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+
+@media (max-width: 430px) {
+  #trp-confirm .trp-confirm-actions { flex-direction: column-reverse; }
+  #trp-confirm button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.trp-motion-disabled) #trp-confirm[open] { animation: trp-confirm-in 140ms ease-out; }
+}
+
+@keyframes trp-confirm-in {
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+}

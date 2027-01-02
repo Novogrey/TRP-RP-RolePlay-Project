@@ -187,7 +187,7 @@
 
   async function openTemplate(key) {
     const template = templates.find(item => item.key === key && item.model === selectedModel);
-    if (!template || (project?.dirty && !window.confirm(t('replace')))) return;
+    if (!template || (project?.dirty && !await window.trpConfirm('replace', t('replace')))) return;
     const sequence = ++loadSequence;
     refs.libraryStatus.textContent = t('loading');
     try {
@@ -1238,8 +1238,8 @@
         button.addEventListener('click', handler);
         actions.append(button);
       };
-      action('open', 'slotOpen', () => {
-        if (project?.dirty && !window.confirm(t('slotOpenConfirm'))) return;
+      action('open', 'slotOpen', async () => {
+        if (project?.dirty && !await window.trpConfirm('open', t('slotOpenConfirm'))) return;
         void runSlotTask(panel, '', async () => {
           const slot = await slots.load(record.id);
           if (popup !== panel) return;
@@ -1248,15 +1248,15 @@
           status('slotLoaded');
         });
       });
-      if (panel.canSave) action('update', current ? 'slotSaveChanges' : 'slotUpdate', () => {
-        if (!current && !window.confirm(t('slotReplaceConfirm'))) return;
+      if (panel.canSave) action('update', current ? 'slotSaveChanges' : 'slotUpdate', async () => {
+        if (!current && !await window.trpConfirm('replace', t('slotReplaceConfirm'))) return;
         void runSlotTask(panel, 'slotSaved', async () => {
           await saveSlot(record.name, record.id);
           await renderSlotList(panel);
         });
       });
-      action('delete', 'slotDelete', () => {
-        if (!window.confirm(t('slotDeleteConfirm'))) return;
+      action('delete', 'slotDelete', async () => {
+        if (!await window.trpConfirm('delete', t('slotDeleteConfirm'))) return;
         void runSlotTask(panel, 'slotRemoved', async () => {
           await slots.remove(record.id);
           if (currentSlot?.id === record.id) {

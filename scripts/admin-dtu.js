@@ -537,7 +537,7 @@
         const tr = target.closest('tr');
         const type = tr?.dataset.type || (action === 'add-driver' ? 'drivers' : 'staff');
         if (tr) {
-          if (!confirm(t('Убрать строку только из журнала? Регистрация сохранится.','Remove this row from the log only? Registration will remain.'))) return;
+          if (!await window.trpConfirm('remove', t('Убрать строку только из журнала? Регистрация сохранится.','Remove this row from the log only? Registration will remain.'))) return;
           doc[type].splice(Number(tr.dataset.row),1);
         } else {
           const row = type === 'drivers' ? {status:'active'} : {position:target.closest('[data-team]').dataset.team};
@@ -557,16 +557,16 @@
       if (action === 'remove') {
         extra.userIds = [...modal.querySelectorAll('[name=participant]:checked')].map(el=>el.value);
         if (!extra.userIds.length || extra.userIds.length > 25) return alert(t('Выберите от 1 до 25 участников.','Select 1–25 participants.'));
-        if (!confirm(t('Снять с регистрации выбранных участников?','Remove selected participants?')+' ('+extra.userIds.length+')')) return;
+        if (!await window.trpConfirm('unregister', t('Снять с регистрации выбранных участников?','Remove selected participants?')+' ('+extra.userIds.length+')')) return;
       }
       if (action === 'transfer') {
         const owner = get('[name=owner]');
         if (!owner.reportValidity()) return;
         extra.userId = owner.value;
-        if (!confirm(t('Передать смену участнику с ID ','Transfer shift to user ID ')+extra.userId+'?')) return;
+        if (!await window.trpConfirm('transfer', t('Передать смену участнику с ID ','Transfer shift to user ID ')+extra.userId+'?')) return;
       }
-      if (action === 'start' && !confirm(t('Начать смену в Discord?','Start this shift in Discord?'))) return;
-      if (action === 'cancel' && !confirm(t('Отменить смену без выплат и архивировать ветку?','Cancel without payment and archive the thread?'))) return;
+      if (action === 'start' && !await window.trpConfirm('start', t('Начать смену в Discord?','Start this shift in Discord?'))) return;
+      if (action === 'cancel' && !await window.trpConfirm('cancelShift', t('Отменить смену без выплат и архивировать ветку?','Cancel without payment and archive the thread?'))) return;
       if (modal.open) modal.close();
       const selected = picker.value;
       busy = true;
@@ -618,7 +618,7 @@
       } catch (e) {
         if (!mine()) return;
         if (current) picker.value = current;
-        if (e.code === 'STALE_DRAFT' && confirm(t('Черновик изменён в другой вкладке. Загрузить его вместо ваших правок?',
+        if (e.code === 'STALE_DRAFT' && await window.trpConfirm('load', t('Черновик изменён в другой вкладке. Загрузить его вместо ваших правок?',
           'The draft changed in another tab. Replace your changes with the saved version?'))) {
           await load(current);
           notice();

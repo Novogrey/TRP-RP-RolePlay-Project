@@ -1354,7 +1354,7 @@
     const status = byId('vehicle-bulk-status').value;
     const vehicleIds = [...state.selectedVehicleIds];
     if (state.savingVehicles || !vehicleIds.length || !vehicleStatusValues().includes(status)) return;
-    if (!confirm(t('bulkConfirm').replace('{count}', vehicleIds.length).replace('{status}', vehicleStatusLabel(status)))) return;
+    if (!await window.trpConfirm('change', t('bulkConfirm').replace('{count}', vehicleIds.length).replace('{status}', vehicleStatusLabel(status)))) return;
     setNotice('vehicle-notice', '', '');
     try {
       await saveVehicleOperation({ action: 'bulkVehicleStatus', vehicleIds, status });
@@ -1440,7 +1440,7 @@
   }
 
   async function deleteSection(section) {
-    if (!confirm(t('deleteConfirm'))) return;
+    if (!await window.trpConfirm('delete', t('deleteConfirm'))) return;
     await saveVehicleOperation({ action: 'deleteSection', sectionId: section.id });
   }
 
@@ -1548,7 +1548,7 @@
       if (!id || (count && !replacement)) return;
       const message = t(count ? 'confirmReplaceVehicleStatus' : 'confirmDeleteVehicleStatus')
         .replace('{status}', vehicleStatusLabel(id)).replace('{replacement}', vehicleStatusLabel(replacement)).replace('{count}', count);
-      if (!confirm(message)) return;
+      if (!await window.trpConfirm('delete', message)) return;
     }
     const operation = remove ? { action: 'deleteVehicleStatus', statusId: id, replacementStatusId: replacement } : {
       action: 'upsertVehicleStatus',
@@ -1805,12 +1805,12 @@
   }
 
   async function deleteVehicle(vehicle) {
-    if (!confirm(t('deleteConfirm'))) return;
+    if (!await window.trpConfirm('delete', t('deleteConfirm'))) return;
     await saveVehicleOperation({ action: 'deleteVehicle', vehicleId: vehicle.id, boardNumber: vehicle.boardNumber });
   }
 
   async function importCurrentVehicleList() {
-    if (!confirm(t('importConfirm'))) return;
+    if (!await window.trpConfirm('import', t('importConfirm'))) return;
     const url = new URL('../other/vehicle_list/', location.href);
     const html = await fetch(url).then(response => response.text());
     const parsed = new DOMParser().parseFromString(html, 'text/html');

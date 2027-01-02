@@ -323,8 +323,8 @@
   }
   async function save(action) {
     if (saving || !canEdit || auth()!==credential) return;
-    if (action==='release' && !confirm(t('Снять ограничение? Запись останется в архиве ЧС.', 'Lift the restriction? The record will remain in the archive.'))) return;
-    if (action==='delete' && !confirm(t('Удалить эту запись из базы проекта?','Delete this record from the directory?'))) return;
+    if (action==='release' && !await window.trpConfirm('release', t('Снять ограничение? Запись останется в архиве ЧС.', 'Lift the restriction? The record will remain in the archive.'))) return;
+    if (action==='delete' && !await window.trpConfirm('delete', t('Удалить эту запись из базы проекта?','Delete this record from the directory?'))) return;
     const form = dialog.querySelector('form');
     const input = new FormData(form);
     const feedback = form.querySelector('.pd-feedback');

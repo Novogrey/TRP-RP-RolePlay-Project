@@ -145,11 +145,11 @@
       };
       const spamButtons=el('div','bc-modes');
       for(const [mode,caption] of Object.entries(spamModes)) {
-        const b=button(caption,()=>{
+        const b=button(caption,async ()=>{
           if(mode===data.telegramJobSpam)return;
-          if(mode==='delete' && !confirm(t('Бот сможет удалять рекламу со скрытыми ссылками в основном чате Telegram. Включить?',
+          if(mode==='delete' && !await window.trpConfirm('enable', t('Бот сможет удалять рекламу со скрытыми ссылками в основном чате Telegram. Включить?',
             'Allow the bot to delete job spam with hidden links in the main Telegram chat?')))return;
-          if(mode==='auto' && !confirm(t('Бессрочно банить за явные скам-рассылки по п. 4.2 без подтверждения? Сомнительные сообщения останутся на проверке.',
+          if(mode==='auto' && !await window.trpConfirm('enableBans', t('Бессрочно банить за явные скам-рассылки по п. 4.2 без подтверждения? Сомнительные сообщения останутся на проверке.',
             'Permanently ban clear job scams under rule 4.2 without confirmation? Uncertain cases will still require review.')))return;
           save({kind:'telegramJobSpam',mode,confirm:mode==='delete'||mode==='auto'});
         });
@@ -185,8 +185,8 @@
           ...Object.keys(services).map(key=>toggle(services[key],data.services[key],{kind:'service',key}))),
         telegramFilter(),
         card(t('Аварийное отключение','Emergency disconnect'),
-          button(t('Отключить сайт от бота','Disconnect website'),()=>{
-            if(confirm(t('Отключить сайт для всех пользователей?', 'Disconnect the website for everyone?')))save({kind:'disconnect',confirm:true});
+          button(t('Отключить сайт от бота','Disconnect website'),async ()=>{
+            if(await window.trpConfirm('disconnect', t('Отключить сайт для всех пользователей?', 'Disconnect the website for everyone?')))save({kind:'disconnect',confirm:true});
           },'bc-danger')));
     }
     function permissions(guild,rule,patch,usersAllowed,embedded=false) {
@@ -271,11 +271,11 @@
           update();
         }
       };
-      const actions=el('div','bc-actions',button(t('Сохранить доступ','Save permissions'),()=>{
+      const actions=el('div','bc-actions',button(t('Сохранить доступ','Save permissions'),async ()=>{
         if(!addTypedUsers())return;
         const ids=[...selectedUsers];
         if(patch.kind==='command'&&!direct&&!chosen.size&&!ids.length)return show(t('Выберите роли, укажите ID или верните обычный доступ.','Choose roles, add IDs or reset the rule.'),true);
-        if(patch.kind==='managers'&&!confirm(t('Выбранные роли и пользователи смогут управлять ботом и назначать других администраторов. Сохранить?','Selected roles and users can manage the bot and delegate access. Save?')))return;
+        if(patch.kind==='managers'&&!await window.trpConfirm('grant', t('Выбранные роли и пользователи смогут управлять ботом и назначать других администраторов. Сохранить?','Selected roles and users can manage the bot and delegate access. Save?')))return;
         save({...patch,roles:[...chosen],...(senior?{permanentRoles:[...permanent]}:{}),...(usersAllowed?{users:ids}:{})});
       },'bc-primary'));
       if(patch.kind==='command'&&!direct)actions.append(button(t('Вернуть обычный доступ','Reset access'),()=>save({...patch,reset:true})));
@@ -441,13 +441,13 @@
           label(t('Где принимать решения','Review server'),host),channel.node,
           fold(t('Кто подтверждает наказания','Who makes decisions'),
             reviewers.fields),
-          button(t('Сохранить общий канал и роли','Save review channel and roles'),()=>{
+          button(t('Сохранить общий канал и роли','Save review channel and roles'),async ()=>{
             const review=reviewers.read();
             if(!review?.roles.length || !channel.value() || channel.field.value.trim())
               return show(t('Выберите канал и хотя бы одну роль проверяющих.','Select a channel and at least one reviewer role.'),true);
             if(guild.aiModeration.channels.includes(channel.value()))
               return show(t('Сначала уберите канал проверки из списка отслеживаемых.','First remove the review channel from monitored channels.'),true);
-            if(current.channelId && current.channelId!==channel.value() && !confirm(t(
+            if(current.channelId && current.channelId!==channel.value() && !await window.trpConfirm('save', t(
               'Новые проверки обоих серверов поступят в этот канал. Кнопки в прежнем канале перестанут работать. Продолжить?',
               'Both servers will send new reviews here. Old channel buttons will stop working. Continue?')))return;
             save({kind:'aiReview',guildId:id,channelId:channel.value(),reviewerRoles:review.roles},()=>panel.replaceWith(aiDestination()));
@@ -498,7 +498,7 @@
       const words=el('textarea','bc-words');
       words.rows=5;
       words.value=cfg.keywords.join(', ');
-      const saveBtn=button(t('Сохранить настройки','Save settings'),()=>{
+      const saveBtn=button(t('Сохранить настройки','Save settings'),async ()=>{
         const admin=staff.read();
         if(!admin)return;
         const keywords=[...new Set(words.value.toLowerCase().split(/[,;\s]+/).filter(Boolean))];
@@ -510,7 +510,7 @@
           return show(t('Сначала сохраните общий канал и роли проверяющих. Укажите ключевые слова.','Save the shared channel and reviewers first. Provide keywords.'),true);
         if(channels.includes(data.aiReview.channelId))return show(t('Уберите канал проверки из списка отслеживаемых.','Exclude the review channel from monitored channels.'),true);
         if(sources.field.value.trim())return show(t('Выберите канал из результатов поиска.','Select a channel in the search results.'),true);
-        if(mode==='auto' && !confirm(t('Бот сможет выдавать реальные муты и баны по пункту 2.1.8, в том числе связанным аккаунтам. Сохранить?',
+        if(mode==='auto' && !await window.trpConfirm('save', t('Бот сможет выдавать реальные муты и баны по пункту 2.1.8, в том числе связанным аккаунтам. Сохранить?',
           'The bot can issue real mutes and bans under rule 2.1.8, including to linked accounts. Save?')))return;
         save({kind:'aiModeration',guildId:guild.id,mode,channels,staffRoles:admin.roles,staffUsers:admin.users,keywords});
       },'bc-primary');
@@ -615,7 +615,7 @@
       const places=fold('',channels.node);
       function countChannels(value){places.firstChild.textContent=channelTitle+' · '+value.split(',').filter(Boolean).length;}
       countChannels(channels.value());
-      const apply=button(t('Сохранить настройки команд','Save command settings'),()=>{
+      const apply=button(t('Сохранить настройки команд','Save command settings'),async ()=>{
         const exempt=exceptions.read();
         if(!exempt)return;
         const ids=channels.value().split(',').filter(Boolean);
@@ -624,7 +624,7 @@
           channels.field.focus();
           return show(t('Выберите от 1 до 100 разрешённых каналов из списка.','Select 1–100 allowed channels from the list.'),true);
         }
-        if(action.value==='mute' && !confirm(t('За публичную команду вне разрешённых каналов бот удалит ответ и выдаст мут на 1 час, при повторе — на 6 часов. Сохранить?',
+        if(action.value==='mute' && !await window.trpConfirm('save', t('За публичную команду вне разрешённых каналов бот удалит ответ и выдаст мут на 1 час, при повторе — на 6 часов. Сохранить?',
           'Outside allowed channels the bot will delete public replies and mute the user for 1 hour, or 6 hours for repeat violations. Save?')))return;
         save({kind:'autoModeration',key:'commands',guildId:guild.id,filterAction:action.value,confirm:action.value==='mute',
           channels:ids,allow:[...selected],otherBots:others.checked,...exempt});
@@ -669,9 +669,9 @@
       disabled.dataset.paused='';
       const feature=(file,ru,en)=>{
         const key='client/'+file.toLowerCase(),caption=t(ru,en);
-        const b=button('',()=>{
+        const b=button('',async ()=>{
           const enabled=b.getAttribute('aria-pressed')!=='true';
-          if(enabled && key.startsWith('client/scamad') && !confirm(t('Этот модуль выдаёт бессрочные баны за публикацию в канале-ловушке. Включить?',
+          if(enabled && key.startsWith('client/scamad') && !await window.trpConfirm('enableBans', t('Этот модуль выдаёт бессрочные баны за публикацию в канале-ловушке. Включить?',
             'This module permanently bans users for posting in the trap channel. Enable it?')))return;
           save({kind:'module',guildId:guild.id,key,enabled});
         },'bc-toggle');
@@ -731,13 +731,13 @@
           related.append(threads[child].node);
         }
       });
-      const submit=button(t('Сохранить','Save'),()=>{
+      const submit=button(t('Сохранить','Save'),async ()=>{
         const value=picker.value();
         if([picker,...Object.values(threads)].some(p=>p.field.value.trim()))
           return show(t('Выберите канал из результатов поиска.','Select a channel in the search results.'),true);
         if((!value&&info.type!=='voices')||Object.values(threads).some(p=>!p.value()))
           return show(t('Выберите канал и все необходимые ветки.','Select a channel and all required threads.'),true);
-        if(key.endsWith('SCAM_AD_CHANNEL_ID') && value!==current && !confirm(t(
+        if(key.endsWith('SCAM_AD_CHANNEL_ID') && value!==current && !await window.trpConfirm('save', t(
           'Выбранный канал станет ловушкой. При включённой защите сообщения и ветки в нём приводят к бессрочному бану. Сохранить?',
           'This channel will become a trap. With protection enabled, posting here triggers a permanent ban. Save?')))return;
         const change={kind:'option',key,value};
@@ -873,11 +873,11 @@
             const image=el('img');image.src=p.avatar;image.alt='';image.width=image.height=52;
             info.prepend(image);
           }
-          function send(rotate) {
+          async function send(rotate) {
             const prompt=rotate?t('Пересоздать код для '+p.discord+'? Старый код и сеансы перестанут работать.',
               'Rotate the code for '+p.discord+'? The old code and sessions will stop working.'):
               t('Отправить код в ЛС '+p.discord+'?', 'Send code to '+p.discord+' by DM?');
-            if(!confirm(prompt))return;
+            if(!await window.trpConfirm(rotate ? 'rotate' : 'send', prompt))return;
             request({action:rotate?'rotate':'send',discordId:p.id,confirm:true},()=>{
               result.replaceChildren(info,note(t('Код отправлен в Discord.','Code sent via Discord.')));
             });

@@ -326,7 +326,7 @@
   }
 
   async function removeAnnouncement(announcement) {
-    if (!window.confirm(t('deleteConfirm'))) return;
+    if (!await window.trpConfirm('delete', t('deleteConfirm'))) return;
     await post('admin-announcements-delete', { announcementId: announcement.id });
     await loadAnnouncements();
     setNotice('announcement-notice', t('deleted'), 'success');

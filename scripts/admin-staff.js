@@ -245,7 +245,7 @@
             t('Предупреждения сохранятся.', 'Warnings will be retained.')
           : t('Выдать предупреждение @','Issue a warning to @') + person.employee.discord + '?' +
             (person.warnings >= 4 ? t(' Будет оформлен выговор №',' This will issue reprimand #') + (person.reprimands+1) + '.' : '');
-        if (!window.confirm([t('Приказ №','Order #') + number.value, prompt,
+        if (!await window.trpConfirm('order', [t('Приказ №','Order #') + number.value, prompt,
           t('Причина в Discord','Reason in Discord'),reason.value.trim()].join('\n\n'))) return;
         const controls = [id,number,reason,get('refresh'),...switches,...types];
         session.busy = warn.disabled = true;

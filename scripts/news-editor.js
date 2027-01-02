@@ -100,7 +100,7 @@
             text.append(el('div', 'ne-row-info', 'Telegram · ' + telegramStatus(row)));
           }
           if (state === 'failed') actions.append(button(t('Повторить в ', 'Retry in ') + name, async () => {
-            if (!confirm(t('Перед повтором убедитесь, что поста нет в канале. Повторить отправку?', 'Check for an existing message first. Retry?'))) return;
+            if (!await window.trpConfirm('retry', t('Перед повтором убедитесь, что поста нет в канале. Повторить отправку?', 'Check for an existing message first. Retry?'))) return;
             await request('retry', { id: row.id, channel });
             await load();
           }));
@@ -109,7 +109,7 @@
       }
       actions.append(button(t('Изменить', 'Edit'), () => edit(row)),
         button(t('Удалить', 'Delete'), async () => {
-          if (!confirm(t('Удалить с сайта «', 'Remove from site “') + row.title + t('»?', '”?'))) return;
+          if (!await window.trpConfirm('delete', t('Удалить с сайта «', 'Remove from site “') + row.title + t('»?', '”?'))) return;
           await request('delete', { id: row.id, revision: row.revision });
           rows = rows.filter(r => r.id !== row.id);
           updateIndex(row.id);
@@ -446,8 +446,8 @@
     $('url-dialog').showModal();
     $('url').focus();
   }
-  function close() {
-    if (!saving && (!dirty || confirm(t('Закрыть без сохранения?', 'Discard changes?')))) {
+  async function close() {
+    if (!saving && (!dirty || await window.trpConfirm('discard', t('Закрыть без сохранения?', 'Discard changes?')))) {
       dirty = false;
       dialog.close();
     }
@@ -553,10 +553,10 @@
         const destination = data.category === 'sneak-peeks'
           ? t(' на сайте и в канале сникпиков в Discord?', ' on the website and in the Discord sneak peeks channel?')
           : t(' на сайте, в Discord и Telegram?', ' on the website, Discord and Telegram?');
-        if (!confirm((scheduled ? t('Запланировать на ', 'Schedule for ') + date(data.publishedAt) : t('Опубликовать сейчас', 'Publish now')) +
+        if (!await window.trpConfirm(scheduled ? 'schedule' : 'publish', (scheduled ? t('Запланировать на ', 'Schedule for ') + date(data.publishedAt) : t('Опубликовать сейчас', 'Publish now')) +
             destination + (pings ? '\nDiscord — ' + pings : ''))) return;
       }
-    } else if (draft.publishedAt && !confirm(t('Перевести в черновик? Уже отправленные сообщения останутся в каналах.', 'Move to drafts? Sent messages will stay in their channels.'))) return;
+    } else if (draft.publishedAt && !await window.trpConfirm('unpublish', t('Перевести в черновик? Уже отправленные сообщения останутся в каналах.', 'Move to drafts? Sent messages will stay in their channels.'))) return;
     saving = true;
     $('scroll').inert = true;
     $('publish').disabled = $('save').disabled = $('preview').disabled = true;

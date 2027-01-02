@@ -351,8 +351,8 @@ function delWire(wid){
   if(selW===wid){selW=null;renderProps();}
   renderWires();propagate();notify(UI.nWireDeleted,'ok');
 }
-function delWireBus(wireId){
-  if(!confirm(UI.nBusDeleted+wireId+UI.nBusDeletedMid.replace('(','')+'?'))return;
+async function delWireBus(wireId){
+  if(!await window.trpConfirm('delete', UI.nDelConfirm+UI.nBusDeleted+wireId+UI.nDelConfirmSfx))return;
   const n=wires.filter(x=>x.wireId===wireId).length;
   wires=wires.filter(x=>x.wireId!==wireId);usedW.delete(wireId);selW=null;
   renderWires();propagate();renderProps();notify(UI.nBusDeleted+wireId+UI.nBusDeletedMid+n+UI.nBusDeletedSfx,'ok');
@@ -745,8 +745,8 @@ function doLoadCircuit(name){
     renderWires();propagate();closeModal('modal-load');notify('«'+name+'»'+UI.nLoaded,'ok');
   }catch(e){notify(UI.nLoadErr+e.message,'err');}
 }
-function doDeleteCircuit(name){
-  if(!confirm(UI.nDelConfirm+name+UI.nDelConfirmSfx))return;
+async function doDeleteCircuit(name){
+  if(!await window.trpConfirm('delete', UI.nDelConfirm+name+UI.nDelConfirmSfx))return;
   const all=lsGetAll();delete all[name];lsSetAll(all);
   notify('«'+name+'»'+UI.nDeleted2,'ok');refreshCircuitsList();
 }
